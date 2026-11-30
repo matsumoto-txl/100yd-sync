@@ -3,8 +3,9 @@
         新バージョンは waiting のまま待機し、ページ側の「更新する」操作（SKIP_WAITING メッセージ）で初めて適用する。
         localhost/127.0.0.1（開発）は「ネットワーク優先」＝編集が即反映。
    ★リリースごとに CACHE の版数を上げること（新SWのinstallを発火させるため）。 */
-const CACHE = '100yd-sync-3.03';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = '100yd-sync-3.10';
+const TILES = '100yd-tiles'; /* v3.10 地理院の写真タイル専用。版に紐づけない＝リリースのたびに消さない */
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './courses-bundled.json'];
 const DEV = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 
 self.addEventListener('install', e => {
@@ -14,7 +15,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== TILES).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -25,6 +26,18 @@ self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAIT
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  let url; try { url = new URL(req.url); } catch (x) { return; }
+  // v3.10 地理院の写真タイルは専用キャッシュへ（本体の版を上げても消さない＝電波の弱いコースでも地図が出る）
+  if (url.hostname === 'cyberjapandata.gsi.go.jp') {
+    e.respondWith(
+      caches.open(TILES).then(c => c.match(req).then(hit => hit ||
+        fetch(req).then(res => { if (res && res.ok) { c.put(req, res.clone()); } return res; })
+      )).catch(() => fetch(req))
+    );
+    return;
+  }
+  // 自分のところ以外は触らない（外部への通信をSWが横取りしない）
+  if (url.origin !== self.location.origin) return;
   if (DEV) {
     // 開発：ネットワーク優先（編集が即反映）。失敗時のみキャッシュ。
     e.respondWith(

@@ -172,6 +172,38 @@
 
   .savechip{ position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:30; background:rgba(62,203,122,.16); border:1px solid rgba(62,203,122,.5); color:var(--good); font-size:12px; font-weight:800; padding:8px 14px; border-radius:999px; pointer-events:none; opacity:0; transition:opacity .15s; }
   .savechip.on{ opacity:1; }
+  /* ===== v3.10 グリーンまでの距離・地図（追加のみ） ===== */
+  .distbar{ display:flex; align-items:center; gap:10px; margin:0 4px 10px; padding:10px 12px;
+    background:var(--surface2); border:1px solid var(--border); border-radius:14px; }
+  .distbar .big{ font-size:34px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+  .distbar .unit{ font-size:14px; font-weight:700; color:var(--muted); margin-left:3px; }
+  .distbar .lab{ font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.03em; }
+  .gpick{ display:flex; gap:8px; flex:0 0 auto; }
+  .gpick button{ appearance:none; border:1px solid var(--border); background:var(--surface3); color:var(--text);
+    border-radius:10px; min-height:48px; min-width:48px; padding:6px 10px; font-size:15px; font-weight:800; cursor:pointer; }
+  .gpick button.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  /* まだ選んでいないが、いま実際に使われている方（＝先頭のグリーン）。明示的に選んだ on とは区別する */
+  .gpick button.eff{ border-color:var(--accent); color:var(--accent); background:var(--surface2); }
+  .gpswarn{ font-size:13px; font-weight:700; color:var(--bad); margin-top:3px; line-height:1.45; }
+  .gpsnote{ font-size:12px; color:var(--muted); font-weight:700; margin-top:2px; }
+  .gpsdot{ width:10px; height:10px; border-radius:50%; background:var(--muted); flex:0 0 auto; }
+  .gpsdot.ok{ background:var(--good); } .gpsdot.weak{ background:var(--amber); } .gpsdot.ng{ background:var(--bad); }
+  .mapwrap{ position:relative; margin:0 2px 10px; border:1px solid var(--border); border-radius:14px; overflow:hidden; background:#0b0d10; }
+  .mapwrap canvas{ display:block; width:100%; touch-action:none; }
+  .maphud{ position:absolute; left:8px; top:8px; background:rgba(15,17,21,.82); border:1px solid var(--border);
+    border-radius:10px; padding:6px 10px; font-size:13px; font-weight:800; pointer-events:none; }
+  .mapzoom{ position:absolute; right:8px; bottom:8px; display:flex; flex-direction:column; gap:6px; }
+  .mapzoom button{ appearance:none; width:44px; height:44px; border-radius:11px; border:1px solid var(--border);
+    background:rgba(25,28,35,.92); color:var(--text); font-size:19px; font-weight:800; cursor:pointer; }
+  .mapzoom button:active{ transform:scale(.95); }
+  .mapcred{ position:absolute; right:6px; top:6px; font-size:10px; background:rgba(15,17,21,.68);
+    padding:3px 7px; border-radius:6px; }
+  .mapcred a{ color:#cfd3da; text-decoration:underline; }
+  .mapmode{ display:flex; gap:6px; margin:0 2px 10px; }
+  .mapmode button{ appearance:none; flex:1 1 0; border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:12px; min-height:48px; padding:8px 6px; font-size:13px; font-weight:700; cursor:pointer; line-height:1.3; }
+  /* 編集モードは琥珀。「いま地図を触ると動いてしまう」状態を、選択ボタンの青と区別する */
+  .mapmode button.on{ background:var(--amber); border-color:var(--amber); color:#17191f; }
 </style>
 </head>
 <body>
@@ -232,8 +264,8 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.03';
-const APP_BUILD='2026-11-15';/*v3.03 メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
+const APP_VERSION='3.10';
+const APP_BUILD='2026-11-30';/*v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
 const NS='golf.v2.';
@@ -270,7 +302,13 @@ const DB={
   courses(){ try{ return JSON.parse(localStorage.getItem(NS+'courses')||'[]'); }catch(e){ return []; } },
   saveCourses(arr){ const j=JSON.stringify(arr||[]); localStorage.setItem(NS+'courses', j);
     /* 設定と同じ防御：自動バックアップ（CLAUDE.md §12） */
-    try{ localStorage.setItem('golf.v2.bak.courses', j); localStorage.setItem('golf.v2.bak.courses.at', new Date().toISOString()); }catch(e){} }
+    /* ★v3.10 バックアップは「書き込む前の値」を残す。以前は保存後の値を書いていたので、
+       誤った保存をするとバックアップも同時に壊れ、直前の状態に戻せなかった（CLAUDE.md §12） */
+    try{ const prev=localStorage.getItem(NS+'courses');
+         if(prev && prev!==j){ localStorage.setItem('golf.v2.bak.courses', prev);
+           localStorage.setItem('golf.v2.bak.courses.at', new Date().toISOString()); }
+         else if(!prev){ localStorage.setItem('golf.v2.bak.courses', j); localStorage.setItem('golf.v2.bak.courses.at', new Date().toISOString()); } }catch(e){}
+    try{ coursesCacheClear(); }catch(e){} /* v3.10 距離計算用のキャッシュを捨てる */ }
 };
 /* ============ コースマスター：ID発行・自動保存（upsert）・復元マージ ============ */
 /* 9hの開始ホール（任意・1〜18の整数。無ければ未設定＝ラウンドの既定 前半1/後半10） */
@@ -305,7 +343,12 @@ function mergeCoursesFromRestore(incoming){ try{
     let fac=list.find(c=>(c.name||'').trim()===nm);
     if(!fac){ fac={id:ic.id||cmUid('c-'), name:nm, nines:[]}; list.push(fac); }
     (ic.nines||[]).forEach(inn=>{ const nn=(inn&&inn.name||'').trim(); if(!nn) return;
-      if(!fac.nines.some(n=>(n.name||'').trim()===nn)){ const nw={id:inn.id||cmUid('n-'), name:nn, pars:(inn.pars||[]).slice(0,9), yards:(inn.yards||[]).slice(0,9)}; const sh=nineStart(inn.startHole); if(sh)nw.startHole=sh; fac.nines.push(nw); } }); });
+      const ex=fac.nines.find(n=>(n.name||'').trim()===nn);
+      if(!ex){ const nw={id:inn.id||cmUid('n-'), name:nn, pars:(inn.pars||[]).slice(0,9), yards:(inn.yards||[]).slice(0,9)}; const sh=nineStart(inn.startHole); if(sh)nw.startHole=sh;
+        const g0=normGreens(inn.greens); if(g0)nw.greens=g0; const t0=normTees(inn.tees); if(t0)nw.tees=t0;
+        fac.nines.push(nw); }
+      else { const g1=normGreens(inn.greens); if(g1&&!ex.greens)ex.greens=g1;
+        const t1=normTees(inn.tees); if(t1&&!ex.tees)ex.tees=t1; } }); });
   DB.saveCourses(list);
 }catch(e){} }
 /* コース情報のインポート（JSON・非破壊）／エクスポート。編集中の coursesEdit に add-only でマージし、ユーザーが「保存」で確定 */
@@ -315,7 +358,7 @@ function extractCourses(j){ /* 寛容に取り出す：配列／{courses:[]}／�
     if(j && j.data && j.data['golf.v2.courses']) return JSON.parse(j.data['golf.v2.courses'])||[];
     if(j && typeof j['golf.v2.courses']==='string') return JSON.parse(j['golf.v2.courses'])||[];
   }catch(e){} return []; }
-function cmMergeInto(inc){ if(!coursesEdit)coursesEdit=[]; const st=DB.settings(); let addF=0,addN=0;
+function cmMergeInto(inc){ if(!coursesEdit)coursesEdit=[]; const st=DB.settings(); let addF=0,addN=0,addG=0;
   (inc||[]).forEach(function(ic){ var nm=((ic&&ic.name)||'').trim(); if(!nm)return;
     var fac=coursesEdit.find(function(c){return (c.name||'').trim()===nm;});
     if(!fac){ fac={id:cmUid('c-'), name:nm, nines:[]}; coursesEdit.push(fac); addF++; }
@@ -324,17 +367,37 @@ function cmMergeInto(inc){ if(!coursesEdit)coursesEdit=[]; const st=DB.settings(
       if(pars.length<9 || pars.some(function(p){return !(p>=3&&p<=6);})) return; /* 妥当なPar9個のみ */
       var yards=(inn.yards||[]).slice(0,9).map(function(y){return (y!=null&&y!=='')?+y:null;});
       for(var i=0;i<9;i++){ if(yards[i]==null||isNaN(yards[i])) yards[i]=st.teeDefault[pars[i]]||350; }
-      if(!fac.nines.some(function(n){return (n.name||'').trim()===nn;})){ var nw={id:inn.id||cmUid('n-'), name:nn, pars:pars, yards:yards}; var sh=nineStart(inn.startHole); if(sh)nw.startHole=sh; fac.nines.push(nw); addN++; }
+      var ex=fac.nines.find(function(n){return (n.name||'').trim()===nn;});
+      if(!ex){ var nw={id:inn.id||cmUid('n-'), name:nn, pars:pars, yards:yards}; var sh=nineStart(inn.startHole); if(sh)nw.startHole=sh;
+        var g0=normGreens(inn.greens); if(g0){ nw.greens=g0; addG++; }
+        var t0=normTees(inn.tees); if(t0) nw.tees=t0;
+        fac.nines.push(nw); addN++; }
+      else { /* v3.10 既存の9hは Par・距離・名前を一切触らない。グリーン／ティー座標だけ「まだ無ければ」足す（非破壊の追加） */
+        var g1=normGreens(inn.greens); if(g1&&!ex.greens){ ex.greens=g1; addG++; }
+        var t1=normTees(inn.tees); if(t1&&!ex.tees){ ex.tees=t1; } }
     }); });
-  return {addF:addF, addN:addN}; }
+  return {addF:addF, addN:addN, addG:addG}; }
 function cmImportFile(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
   inp.onchange=function(){ const f=inp.files&&inp.files[0]; if(!f)return; const rd=new FileReader();
     rd.onload=function(){ let j; try{ j=JSON.parse(rd.result); }catch(e){ alert('JSONを読み込めませんでした'); return; }
       var inc=extractCourses(j); if(!inc.length){ alert('コースデータが見つかりませんでした。形式をご確認ください。'); return; }
       var res=cmMergeInto(inc); render();
-      alert('取り込みました（施設'+res.addF+'件・9h'+res.addN+'個を追加／既存は不変）。内容を確認し「保存」で確定してください。'); };
+      alert('取り込みました（施設'+res.addF+'件・9h'+res.addN+'個を追加'+(res.addG?('／グリーン座標を '+res.addG+'個の9hに反映'):'')+'／既存のPar・距離は不変）。内容を確認し「保存」で確定してください。'); };
     rd.readAsText(f); };
   inp.click(); }
+/* v3.10 アプリに同梱したグリーン座標（courses-bundled.json）を読み込む。
+   スマホにファイルを移さなくても入れられるようにするため。中身は通常の取り込みと同じ非破壊マージ。 */
+function cmImportBundled(){
+  fetch('./courses-bundled.json', {cache:'no-cache'})
+    .then(function(r){ if(!r.ok) throw new Error('not ok'); return r.json(); })
+    .then(function(j){ var inc=extractCourses(j);
+      if(!inc.length){ alert('コースデータが見つかりませんでした。'); return; }
+      var res=cmMergeInto(inc); render();
+      alert('読み込みました（施設'+res.addF+'件・9h'+res.addN+'個を追加'
+        +(res.addG?('／グリーン座標を '+res.addG+'個の9hに反映'):'')
+        +'／既存のPar・距離は不変）。内容を確認し「保存」で確定してください。'); })
+    .catch(function(){ alert('グリーン座標のファイルを読み込めませんでした。一度オンラインでアプリを開いてからお試しください。'); });
+}
 function cmExportFile(){ try{ var arr=coursesEdit||DB.courses();
   var blob=new Blob([JSON.stringify({app:'100yd-sync-courses', exported:todayStr(), courses:arr},null,2)],{type:'application/json'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='100yd-sync-courses-'+todayStr()+'.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -1492,7 +1555,10 @@ function mkNine(){ const st=DB.settings(); return { id:cmUid('n-'), name:'', par
 function backFromCourses(){ S.view=S.returnView||'appset'; S.returnView=null; render(); }
 function cmCancel(){ coursesEdit=null; cmSel=null; cmWarn={}; backFromCourses(); }
 function cmSave(){ const clean=(coursesEdit||[]).map(c=>({ id:c.id||cmUid('c-'), name:(c.name||'').trim(),
-    nines:(c.nines||[]).map(n=>{ const o={ id:n.id||cmUid('n-'), name:(n.name||'').trim(), pars:n.pars.slice(0,9), yards:n.yards.slice(0,9) }; const sh=nineStart(n.startHole); if(sh)o.startHole=sh; return o; }) }))
+    nines:(c.nines||[]).map(n=>{ const o={ id:n.id||cmUid('n-'), name:(n.name||'').trim(), pars:n.pars.slice(0,9), yards:n.yards.slice(0,9) }; const sh=nineStart(n.startHole); if(sh)o.startHole=sh;
+      /* ★v3.10 グリーン・ティーの座標を必ず引き継ぐ。ここで落とすと、取り込んだ座標が「保存」で消える（CLAUDE.md §12） */
+      if(n.greens)o.greens=n.greens; if(n.tees)o.tees=n.tees;
+      return o; }) }))
     .filter(c=>c.name || c.nines.length);
   DB.saveCourses(clean); coursesEdit=null; cmSel=null; cmWarn={}; backFromCourses(); }
 function cmOpenFac(ci){ cmSel=ci; S.view='courseEdit'; render(); }
@@ -1644,6 +1710,7 @@ function renderCourses(){ const list=coursesEdit||[];
   $('app').innerHTML=`
     <div class="card" style="border-color:var(--accent); background:rgba(79,140,255,.06)"><div class="sm">施設（コース）ごとに 9h を束ねて保存します（<b>18h=2・27h=3・36h=4</b>）。施設をタップすると 9h の編集に入ります。<b>過去のラウンド記録には影響しません</b>。</div></div>
     <div class="frow" style="gap:8px; margin:0 0 4px"><button class="ghostbtn" style="flex:1" onclick="cmImportFile()">📥 JSONから取り込み</button><button class="ghostbtn" style="flex:1" onclick="cmExportFile()">📤 JSONで書き出し</button></div>
+    <button class="ghostbtn" style="margin:0 0 4px" onclick="cmImportBundled()">🛰 グリーン座標を読み込む（このアプリに入っている4コース）</button>
     <button class="ghostbtn" style="margin:0 0 4px; border-color:var(--accent); color:var(--accent); font-weight:800" onclick="cmPhotoStart()">📷 写真から取り込み（スコアカードをAIで読み取り）</button>
     <div class="sm muted" style="margin:0 2px 8px">取り込みは<b>非破壊</b>（同名の施設・9hは追加せず既存を維持）。確認後「保存」で確定。</div>
     ${list.length?list.map((_,ci)=>facRow(ci)).join(''):'<div class="card"><div class="sm muted">まだコースマスターがありません。ラウンドを開始/保存すると自動保存されます。手動追加は下のボタンから。</div></div>'}
@@ -1664,6 +1731,9 @@ function renderCourseEdit(){ const list=coursesEdit||[], ci=cmSel;
       <div class="setline"><span class="slab">9h名</span><input type="text" value="${esc(n.name)}" placeholder="例：梅／OUT" oninput="cmSetNineName(${ci},${ni},this.value)"><button class="trash" style="min-width:40px" onclick="cmDelNine(${ci},${ni})">✕</button></div>
       <div class="setline"><span class="slab">開始ホール</span><select onchange="cmSetNineStart(${ci},${ni},this.value)"><option value="" ${sh?'':'selected'}>未設定（前半1／後半10）</option>${[...Array(18)].map((_,k)=>`<option value="${k+1}" ${sh===k+1?'selected':''}>${k+1}</option>`).join('')}</select></div>
       ${cmWarn[n.id]?'<div class="sm cmwarn" style="margin:4px 2px 6px; font-weight:700">！ 写真の読み取りで要確認：'+esc(cmWarn[n.id])+'</div>':''}
+      ${(()=>{ const gi=greensInfo(n); return gi
+        ?`<div class="sm" style="margin:4px 2px 6px; color:var(--good); font-weight:700">🛰 グリーン座標 ${gi.cnt}/9${gi.keys.length>1?`（${esc(gi.keys.join('/'))} の2グリーン）`:''}</div>`
+        :'<div class="sm muted" style="margin:4px 2px 6px">🛰 グリーン座標は未登録（📥 JSONから取り込むか、ラウンド中の地図で登録できます）</div>'; })()}
       <div class="cardwrap"><table class="holetbl"><tr><th>ホール</th><th>3</th><th>4</th><th>5</th><th>距離(y)</th></tr>${rows}</table></div>
       <div class="sm muted center" style="margin-top:6px">パー計 ${n.pars.reduce((a,b)=>a+b,0)}</div></div>`; };
   $('app').innerHTML=`
@@ -1722,14 +1792,23 @@ function renderCard(){
   const totalsHtml = S.half===0 ? totRow('計',pid=>halfTot(0,pid),()=>halfDet(0),'',[0])
     : totRow('計',pid=>halfTot(1,pid),()=>halfDet(1),'',[1])+totRow('前半',pid=>halfTot(0,pid),()=>halfDet(0),'sub',[0])+totRow('合計',grand,grandDet,'grand',[0,1]);
   const hn=hf=>(r.course.halves[hf]&&r.course.halves[hf].name)||(hf===0?'OUT':'IN');
+  /* v3.10 2グリーンのコースだけ「本日のグリーン」を出す（ラウンド全体の既定。ホールごとの切替は距離バー側） */
+  const gks=roundGreenKeys();
+  const ovN=r.holes.filter(h=>h.greenPick).length;
+  const gbar=gks.length>1?`<div class="card" style="margin:0 4px 10px; padding:9px 12px; display:flex; align-items:center; gap:10px">
+      <div style="flex:1; min-width:0"><div class="taglab" style="margin:0">本日のグリーン</div>
+      ${ovN?`<div class="sm" style="color:var(--amber); font-weight:700">${ovN}ホールだけ別</div>`:'<div class="sm muted">ホール別の切替は距離表示から</div>'}</div>
+      <div class="gpick">${gks.map(k=>`<button class="${r.greenPick===k?'on':((r.greenPick||gks[0])===k?'eff':'')}" onclick="setRoundGreenPick('${k}')">${esc(k)}</button>`).join('')}</div></div>`:'';
   $('app').innerHTML=`
     <div class="halfsw"><button class="${S.half===0?'on':''}" onclick="setHalf(0)">前半 ${esc(hn(0))}</button><button class="${S.half===1?'on':''}" onclick="setHalf(1)">後半 ${esc(hn(1))}</button></div>
+    ${gbar}
     <div class="card" style="margin:0 4px 12px; padding:10px"><div class="taglab" style="margin:0 0 4px">${S.half===0?'前半':'後半'}の目標・テーマ</div>
       <input type="text" value="${esc(themeOf(S.half))}" placeholder="例：3パットしない／曲げても林に入れない" oninput="setTheme(${S.half},this.value)"></div>
     <div class="sc"><div class="scrow schead"><div class="cell" style="text-align:left; padding-left:8px;">ホール</div><div class="cell">番手</div>
       ${ps.map(p=>`<div class="cell">${esc(p.name)}${p.owner?' ★':''}</div>`).join('')}</div>
       ${rows}${totalsHtml}</div>
-    <div class="addrow" style="margin:12px 4px 24px"><button class="ghostbtn" style="margin-top:0" onclick="openMemos()">📝 メモを見返す</button><button class="ghostbtn" style="margin-top:0" onclick="openShareCard()">🖼 画像で共有</button></div>`;
+    <button class="ghostbtn" style="margin:12px 4px 0; width:calc(100% - 8px)" onclick="openGmap()">🛰 地図・グリーンまでの距離</button>
+    <div class="addrow" style="margin:8px 4px 24px"><button class="ghostbtn" style="margin-top:0" onclick="openMemos()">📝 メモを見返す</button><button class="ghostbtn" style="margin-top:0" onclick="openShareCard()">🖼 画像で共有</button></div>`;
   $('topsub').textContent=esc(r.course.name||'ラウンド')+' ・ '+r.date;
   $('topbtns').innerHTML=`<button class="iconbtn" onclick="openStats()">📈 スタッツ</button> <button class="iconbtn" onclick="aiBulkStart()">🤖 一括解析</button> <button class="iconbtn" onclick="openAnalysis()">📊 パット分析</button> <button class="iconbtn" onclick="editSetup()">⚙ 設定</button>`;
 }
@@ -2096,6 +2175,7 @@ function renderDetail(){
       <button class="navh" onclick="navDetail(1)" ${S.detailHole===17?'disabled':''}>次 ›</button>
       <select class="ydsel" style="margin-left:0" onchange="setYardHole(this.value)">${yardOpts(h.yard)}</select></div>
     ${themeOf(h.half)?`<div class="themebar">🎯 ${esc(themeOf(h.half))}</div>`:''}
+    ${(nineOfHalf(h.half)&&nineOfHalf(h.half).greens)?distBarHtml(h):''}
     <div class="card" style="margin-bottom:10px"><div class="taglab" style="margin:0 0 6px">ホールメモ（テキスト／音声）</div>
       <textarea class="holememo" rows="7" placeholder="このホールのメモ（ショット・パットのこと）" oninput="setHoleNote(this.value)">${esc(h.note)}</textarea>
       ${singleBtn}${clipBtn}${clipCtrl}
@@ -2118,10 +2198,526 @@ function renderDetail(){
 }
 function backToCard(){ if(!clipsGuard())return; S.view='card'; render(); refreshClipCounts(); }
 
+/* ============ v3.10 グリーンまでの距離・地図（ここから） ============
+   ★データ保全（CLAUDE.md §12）：既存の保存キー・既存フィールドは一切変更しない。増えるのは次だけで、
+     いずれも「無ければ従来どおり」で動く＝古いデータをそのまま読める。
+       nine.greens[9] … コースマスターのグリーン座標（{lat,lng} / {A:{},B:{}} / {R:{},L:{}}）
+       nine.tees[9]   … 同・ティー座標（任意。地図の初期範囲に使うだけ）
+       round.greenPick / hole.greenPick … 今日どちらのグリーンか（A/B・R/L）
+       hole.greenOv   … そのラウンドだけのグリーン位置の上書き
+       round.track[]  … 軌跡 [{lat,lng,t}]
+       shot.pos / shot.carry … ショット位置と実飛距離
+*/
+const M2Y=1.0936133;
+function geoM(a,b){ if(!a||!b||a.lat==null||b.lat==null)return null;
+  var R=6378137, rad=Math.PI/180;
+  var dLa=(b.lat-a.lat)*rad, dLo=(b.lng-a.lng)*rad;
+  var s=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(s))); }
+function geoY(a,b){ var m=geoM(a,b); return m==null?null:m*M2Y; }
+function distUnit(){ try{ return DB.settings().units.toGreen==='m'?'m':'y'; }catch(e){ return 'y'; } }
+function distNum(a,b){ var m=geoM(a,b); return m==null?null:Math.round(distUnit()==='m'?m:m*M2Y); }
+
+/* --- グリーンの形を吸収する。1グリーン {lat,lng} ／ 2グリーン {A:{..},B:{..}}・{R:{..},L:{..}} --- */
+function greenKeys(g){ if(!g||typeof g!=='object')return [];
+  if(g.lat!=null)return [];
+  return Object.keys(g).filter(function(k){ return g[k]&&typeof g[k]==='object'&&g[k].lat!=null; }); }
+function greenPt(g,key){ if(!g||typeof g!=='object')return null;
+  if(g.lat!=null)return {lat:+g.lat,lng:+g.lng};
+  var ks=greenKeys(g); if(!ks.length)return null;
+  var k=(key&&ks.indexOf(key)>=0)?key:ks[0];
+  return {lat:+g[k].lat,lng:+g[k].lng}; }
+/* 取り込み用：9要素にそろえ、妥当な座標だけ残す。1件も無ければ null（＝座標なしとして扱う） */
+function okLL(p){ return p&&typeof p==='object'&&p.lat!=null&&isFinite(+p.lat)&&isFinite(+p.lng)
+  && Math.abs(+p.lat)<=90 && Math.abs(+p.lng)<=180; }
+function normGreens(arr){ if(!Array.isArray(arr))return null;
+  var out=[], any=false;
+  for(var i=0;i<9;i++){ var g=arr[i], v=null;
+    if(g&&typeof g==='object'){
+      if(okLL(g)) v={lat:+g.lat,lng:+g.lng};
+      else { var o={}, n=0;
+        Object.keys(g).forEach(function(k){ var p=g[k];
+          if(okLL(p)){ o[k]={lat:+p.lat,lng:+p.lng}; if(p.side)o[k].side=String(p.side); n++; } });
+        if(n)v=o; } }
+    if(v)any=true; out.push(v); }
+  return any?out:null; }
+function normTees(arr){ if(!Array.isArray(arr))return null;
+  var out=[], any=false;
+  for(var i=0;i<9;i++){ var t=arr[i], v=null;
+    if(okLL(t)) v={lat:+t.lat,lng:+t.lng};
+    if(v)any=true; out.push(v); }
+  return any?out:null; }
+/* 9h の座標の入り具合（編集画面の表示用） */
+function greensInfo(n){ if(!n||!Array.isArray(n.greens))return null;
+  var cnt=0, keys=[];
+  n.greens.forEach(function(g){ if(!g)return; cnt++;
+    greenKeys(g).forEach(function(k){ if(keys.indexOf(k)<0)keys.push(k); }); });
+  return cnt?{cnt:cnt, keys:keys}:null; }
+
+/* --- いま開いているラウンドのハーフ → コースマスターの nine を引く（名前一致。既存 upsert と同じ規則） --- */
+/* スコアカードは入力のたびに全ホールを描き直すので、マスターの JSON.parse を毎回やると重い。短時間だけ使い回す */
+var _csCache={t:0, v:null};
+function coursesCached(){ var now=Date.now();
+  if(_csCache.v && now-_csCache.t<3000) return _csCache.v;
+  _csCache.v=DB.courses(); _csCache.t=now; return _csCache.v; }
+function coursesCacheClear(){ _csCache.t=0; _csCache.v=null; }
+function nineOfHalf(hf){ try{ var r=S.round; if(!r)return null;
+  var fac=coursesCached().find(function(c){ return (c.name||'').trim()===(r.course.name||'').trim(); }); if(!fac)return null;
+  var HH=r.course.halves[hf], nm=((HH&&HH.name)||'').trim()||(hf===0?'OUT':'IN');
+  return fac.nines.find(function(n){ return (n.name||'').trim()===nm; })||null; }catch(e){ return null; } }
+function holeGreenRaw(h){ var n=h?nineOfHalf(h.half):null; if(!n||!n.greens)return null; return n.greens[h.posInHalf]||null; }
+function holeTeePt(h){ var n=h?nineOfHalf(h.half):null; if(!n||!n.tees)return null;
+  var t=n.tees[h.posInHalf]; return (t&&t.lat!=null)?{lat:+t.lat,lng:+t.lng}:null; }
+/* 今日どちらのグリーンか：ホール個別 → ラウンド既定 → 先頭 */
+function holeGreenKey(h){ return (h&&h.greenPick)||(S.round&&S.round.greenPick)||null; }
+function holeGreen(h){ if(!h)return null;
+  if(h.greenOv&&h.greenOv.lat!=null)return {lat:+h.greenOv.lat,lng:+h.greenOv.lng};
+  return greenPt(holeGreenRaw(h), holeGreenKey(h)); }
+/* このラウンドに出てくるグリーンのキーを集める（コースによって A/B だったり R/L だったり） */
+function roundGreenKeys(){ try{ var r=S.round; if(!r)return []; var set=[];
+  r.holes.forEach(function(h){ greenKeys(holeGreenRaw(h)).forEach(function(k){ if(set.indexOf(k)<0)set.push(k); }); });
+  return set; }catch(e){ return []; } }
+function greenCount(){ try{ var r=S.round; if(!r)return 0; var n=0;
+  r.holes.forEach(function(h){ if(holeGreen(h))n++; }); return n; }catch(e){ return 0; } }
+
+/* --- GPS（距離表示・地図を開いている間だけ回す。閉じたら止める＝電池を食わない） --- */
+var gps={id:null, pos:null, err:null, at:0};
+function gpsOn(){ if(gps.id!=null)return;
+  if(!navigator.geolocation){ gps.err='この端末では位置情報が使えません'; return; }
+  if(!window.isSecureContext && location.hostname!=='localhost' && location.hostname!=='127.0.0.1'){ gps.err='https でないため位置情報を使えません'; return; }
+  gps.err=null;
+  try{
+    gps.id=navigator.geolocation.watchPosition(function(p){
+      gps.pos={lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy||99};
+      gps.at=Date.now(); gps.err=null; gpsPaint();
+    }, function(e){
+      /* 距離バーに収まる長さにする。長いとバーが伸びて下の内容がずれる */
+      gps.err=(e.code===1?'位置情報が許可されていません'
+             :e.code===3?'位置を取得できません（空の見える所で）':'位置情報のエラー');
+      gpsPaint();
+    }, {enableHighAccuracy:true, maximumAge:2000, timeout:20000});
+  }catch(e){ gps.err='位置情報を開始できませんでした'; }
+}
+function gpsOff(){ if(gps.id!=null){ try{ navigator.geolocation.clearWatch(gps.id); }catch(e){} gps.id=null; } }
+/* ★測位の精度がこれより悪いときは距離を断定しない。±25m＝±27y＝番手2本ぶん違う */
+var ACC_LIMIT=25;
+function gpsBad(){ return !!(gps.pos && gps.pos.acc>ACC_LIMIT); }
+function gpsDotCls(){ return 'gpsdot '+(gps.err?'ng':!gps.pos?'':gps.pos.acc<=10?'ok':gps.pos.acc<=ACC_LIMIT?'weak':'ng'); }
+function gpsStatText(){ return gps.pos?('±'+Math.round(gps.pos.acc)+'m'):(gps.err?'':'測位中…'); }
+function gpsWarnText(){ if(gps.err) return gps.err;
+  if(gpsBad()) return '測位が粗いです（±'+Math.round(gps.pos.acc)+'m）。この距離は目安です';
+  return ''; }
+function gpsRetry(){ gpsOff(); gps.err=null; gps.pos=null; render(); setTimeout(function(){ gpsOn(); },60); }
+/* 画面まるごと描き直すと入力中のフォーカスが飛ぶので、数字とランプだけ差し替える */
+function gpsPaint(){
+  try{
+    var h=(S.round&&(S.view==='detail'||S.view==='gmap'))?S.round.holes[S.detailHole]:null;
+    var g=h?holeGreen(h):null, bad=gpsBad();
+    var el=document.getElementById('distnum');
+    if(el){ var d=(g&&gps.pos)?distNum(gps.pos,g):null;
+      el.textContent=(d==null)?'–':(bad?('約'+d):String(d));
+      el.style.color=bad?'var(--muted)':''; }
+    var dot=document.getElementById('gpsdot'); if(dot) dot.className=gpsDotCls();
+    var st=document.getElementById('gpsstat'); if(st) st.textContent=gpsStatText();
+    var w=document.getElementById('gpswarn');
+    if(w){ var t=gpsWarnText(); w.textContent=t; w.style.display=t?'':'none'; }
+    /* エラーになった／直った、で「もう一度試す」ボタンの有無が変わる。そのときだけ描き直す */
+    if((!!gps.err)!==(!!document.getElementById('gpsretry')) && (S.view==='detail'||S.view==='gmap')){ render(); return; }
+    if(S.view==='gmap'){
+      /* 最初に測位が入った時点で1回だけ、このホールに合わせ直す（開いた直後は現在地が無く範囲を決められないため） */
+      if(!gmapS.gotFix && gps.pos){ gmapS.gotFix=true; gmapFit(); } else gmapDraw();
+    }
+    gpsTrack();
+  }catch(e){}
+}
+/* 軌跡：距離表示・地図を開いている間だけ、10m以上動いたら1点足す（精度の悪い点は捨てる）。
+   ★時計や Arccos から取り込んだ軌跡も、同じ round.track に入れれば地図に出る。 */
+function gpsTrack(){ try{ var r=S.round; if(!r||!gps.pos||gps.pos.acc>40)return;
+  if(!r.track) r.track=[];
+  var last=r.track[r.track.length-1];
+  if(last && geoM(last,gps.pos)<10) return;
+  r.track.push({lat:+gps.pos.lat.toFixed(6), lng:+gps.pos.lng.toFixed(6), t:Date.now()});
+  if(r.track.length>6000) r.track.splice(0, r.track.length-6000);
+  saveDebounced(); }catch(e){} }
+
+/* --- 距離バー（ホール詳細と地図の両方で使う） --- */
+function distBarHtml(h, compact){
+  var raw=holeGreenRaw(h), ks=greenKeys(raw), cur=holeGreenKey(h), eff=cur||ks[0]||null;
+  /* on＝自分で選んだ方 ／ eff＝まだ選んでいないが、いま実際に使われている方 */
+  var pick=ks.length>1?('<div style="display:flex; flex-direction:column; align-items:center; gap:3px; flex:0 0 auto">'
+      +'<div class="gpick">'+ks.map(function(k){
+        return '<button class="'+(cur===k?'on':(eff===k?'eff':''))+'" onclick="setHoleGreenPick(&#39;'+k+'&#39;)">'+esc(k)+'</button>'; }).join('')+'</div>'
+      +'<div style="font-size:10px; color:var(--muted); font-weight:700; white-space:nowrap">このホール</div></div>'):'';
+  var g=holeGreen(h);
+  if(!g){
+    return '<div class="distbar"><div style="flex:1; min-width:0"><div class="lab">グリーンまで</div>'
+      +'<div class="sm muted" style="margin-top:3px">このホールのグリーン座標が未登録です</div></div>'
+      +(S.view==='gmap'?'':'<button class="iconbtn" onclick="openGmap()">🛰 地図で登録</button>')+'</div>';
+  }
+  var d=gps.pos?distNum(gps.pos,g):null, bad=gpsBad(), warn=gpsWarnText();
+  /* compact（地図画面）では大きな数字を出さない。地図の左上に同じ数字が出ているため */
+  var num=compact?'':('<div><span class="big" id="distnum" style="'+(bad?'color:var(--muted)':'')+'">'
+      +(d==null?'–':(bad?('約'+d):String(d)))+'</span><span class="unit">'+distUnit()+'</span></div>');
+  return '<div class="distbar">'
+    +'<span class="'+gpsDotCls()+'" id="gpsdot"></span>'
+    +'<div style="flex:1; min-width:0"><div class="lab">グリーンまで <span id="gpsstat" class="muted" style="font-weight:700">'+esc(gpsStatText())+'</span></div>'
+    +num
+    +'<div id="gpswarn" class="gpswarn"'+(warn?'':' style="display:none"')+'>'+esc(warn)+'</div>'
+    +(h.greenOv?'<div class="gpsnote" style="color:var(--amber)">グリーンを手直し中（このラウンドだけ）</div>':'')
+    +'</div>'
+    +(gps.err?'<button class="iconbtn" id="gpsretry" onclick="gpsRetry()">もう一度</button>':pick)
+    +(gps.err||S.view==='gmap'?'':'<button class="iconbtn" onclick="openGmap()">🛰 地図</button>')+'</div>';
+}
+/* グリーンの切替：バーのボタンはそのホールだけ。ラウンド全部の切替はスコアカードと地図画面から。
+   ★2択なので「同じボタンをもう一度押しても解除しない」。手袋での二度押しで逆のグリーンに変わると、番手を2本間違える */
+function setHoleGreenPick(k){ var h=H(), ks=greenKeys(holeGreenRaw(h));
+  if(ks.indexOf(k)<0) return;
+  var cur=holeGreenKey(h)||ks[0];
+  if(cur===k) return; /* すでにそのグリーン。何もしない */
+  if(h.greenOv && !confirm('このホールで手直ししたグリーンの位置を取り消して、「'+k+'」に切り替えますか？\n（手直しした位置には戻せません）')) return;
+  var def=(S.round&&S.round.greenPick)||ks[0];
+  if(k===def) delete h.greenPick; else h.greenPick=k; /* 既定と同じなら個別指定を持たない */
+  if(h.greenOv) delete h.greenOv;
+  save(); render(); }
+function setRoundGreenPick(k){ var r=S.round; if(!r) return;
+  if(r.greenPick===k) return;
+  var ov=r.holes.filter(function(h){ return h.greenPick; }).length;
+  if(ov && !confirm(ov+'ホールで、ホールごとに別のグリーンを指定しています。すべて「'+k+'」に揃えますか？')) return;
+  r.greenPick=k||null;
+  r.holes.forEach(function(h){ delete h.greenPick; }); save(); render(); }
+
+/* --- ショット位置 --- */
+function shotsWithPos(h){ var out=[]; nonPuttShots(h).forEach(function(s,i){
+    if(s&&s.pos&&s.pos.lat!=null) out.push({pos:s.pos, n:i+1, i:i, s:s}); }); return out; }
+/* 実飛距離＝次のショット地点までの距離。最終打はグリーンまでの残りと区別がつかないので入れない */
+function recalcCarry(h){ try{ var all=nonPuttShots(h);
+  all.forEach(function(a,i){ var b=all[i+1];
+    if(a&&a.pos&&b&&b.pos) a.carry=Math.round(geoY(a.pos,b.pos)); }); }catch(e){} }
+function markShotHere(){
+  if(!gps.pos){ alert('まだ位置が取れていません。空の見える場所で少しお待ちください。'); return; }
+  var h=H(); OWN(); var all=nonPuttShots(h);
+  var t=null; for(var i=0;i<all.length;i++){ if(all[i]&&!all[i].pos){ t=all[i]; break; } }
+  if(!t){
+    if(!confirm('このホールのショットには全部位置が入っています。ショットを1つ足して、いまの位置を記録しますか？')) return;
+    h.owner.through.shots.push(mkShot()); t=h.owner.through.shots[h.owner.through.shots.length-1];
+  }
+  t.pos={lat:+gps.pos.lat.toFixed(6), lng:+gps.pos.lng.toFixed(6), acc:Math.round(gps.pos.acc), t:Date.now()};
+  recalcCarry(h); save(); render();
+}
+function clearShotPos(i){ var h=H(); var s=nonPuttShots(h)[i];
+  if(!s||!s.pos)return; if(!confirm((i+1)+'打目の位置を消しますか？')) return;
+  delete s.pos; delete s.carry; recalcCarry(h); save(); render(); }
+
+/* --- グリーン位置の手直し --- */
+function greenHere(){
+  if(!gps.pos){ alert('まだ位置が取れていません。'); return; }
+  if(gps.pos.acc>15 && !confirm('いまの測位精度は ±'+Math.round(gps.pos.acc)+'m です。このまま、いる場所をグリーン中心として登録しますか？')) return;
+  var h=H(); h.greenOv={lat:+gps.pos.lat.toFixed(6), lng:+gps.pos.lng.toFixed(6)};
+  save(); render();
+}
+function greenReset(){ var h=H(); if(!h.greenOv)return;
+  if(!confirm('このホールの手直しを取り消して、コースマスターの位置に戻しますか？')) return;
+  delete h.greenOv; save(); render(); }
+function greenToMaster(){
+  var h=H(), p=holeGreen(h);
+  if(!p){ alert('座標がありません。'); return; }
+  var n=nineOfHalf(h.half);
+  if(!n){ alert('このコースがコースマスターに見つかりません。ラウンド設定のコース名・ハーフ名を、マスターと同じにしてください。'); return; }
+  var list=DB.courses(), fac=null, nine=null;
+  list.forEach(function(c){ (c.nines||[]).forEach(function(x){ if(x.id===n.id){ fac=c; nine=x; } }); });
+  if(!nine){ alert('コースマスターを特定できませんでした。'); return; }
+  if(!Array.isArray(nine.greens)) nine.greens=[null,null,null,null,null,null,null,null,null];
+  var i=h.posInHalf, cur=nine.greens[i], ks=greenKeys(cur), k=holeGreenKey(h);
+  var tgt=(ks.length && k && ks.indexOf(k)>=0)?k:(ks.length?ks[0]:null);
+  var old=cur?greenPt(cur, tgt):null;
+  if(!confirm('このホールのグリーン位置を、コースマスター「'+(fac.name||'')+' / '+(nine.name||'')+'」'
+      +(tgt?('の「'+tgt+'」'):'')+'に保存します。次回のラウンドからもこの位置を使います。\n\n'
+      +(old?('★いまの座標 '+old.lat.toFixed(6)+', '+old.lng.toFixed(6)+' は上書きされ、元には戻せません。\n\n'):'')
+      +'よろしいですか？')) return;
+  if(tgt){ cur[tgt]=Object.assign({}, cur[tgt], {lat:p.lat, lng:p.lng}); nine.greens[i]=cur; }
+  else {
+    /* このホールはまだ座標が無い。同じ9hの他のホールが2グリーンなら、同じ形（A/B・R/L）で書く。
+       単一の {lat,lng} で書くと、このホールだけ切替ボタンが消えてしまうため */
+    var sib=null;
+    (nine.greens||[]).forEach(function(gg){ if(!sib && greenKeys(gg).length>1) sib=greenKeys(gg); });
+    if(sib){ var o={}, kk=(k&&sib.indexOf(k)>=0)?k:sib[0]; o[kk]={lat:p.lat, lng:p.lng}; nine.greens[i]=o;
+      alert('「'+kk+'」グリーンとして登録します。もう一方（'+sib.filter(function(x){return x!==kk;}).join('/')+'）は未登録のままです。'); }
+    else nine.greens[i]={lat:p.lat, lng:p.lng};
+  }
+  DB.saveCourses(list); coursesCacheClear();
+  delete h.greenOv; save(); render();
+  alert('コースマスターに保存しました。');
+}
+
+/* ============ 地図（国土地理院の写真タイル・外部ライブラリなし） ============ */
+var TZ=18, TS=256;
+var gmapS={cx:0, cy:0, sc:1, w:360, h:380, dpr:1, ready:false, tiles:{}, mode:'view', drag:null, pinch:null, sel:null};
+function wx(lng){ return (lng+180)/360*Math.pow(2,TZ)*TS; }
+function wy(lat){ var r=Math.max(-85,Math.min(85,lat))*Math.PI/180;
+  return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,TZ)*TS; }
+function xw(x){ return x/(Math.pow(2,TZ)*TS)*360-180; }
+function yw(y){ var n=Math.PI-2*Math.PI*y/(Math.pow(2,TZ)*TS);
+  return 180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n))); }
+function mPerPx(lat){ return 156543.03392*Math.cos(lat*Math.PI/180)/Math.pow(2,TZ); }
+function w2s(x,y){ return { x:(x-gmapS.cx)*gmapS.sc+gmapS.w/2, y:(y-gmapS.cy)*gmapS.sc+gmapS.h/2 }; }
+function s2w(sx,sy){ return { x:gmapS.cx+(sx-gmapS.w/2)/gmapS.sc, y:gmapS.cy+(sy-gmapS.h/2)/gmapS.sc }; }
+function ll2s(p){ return w2s(wx(p.lng), wy(p.lat)); }
+function s2ll(sx,sy){ var w=s2w(sx,sy); return { lat:yw(w.y), lng:xw(w.x) }; }
+
+function openGmap(){ if(!S.round)return; S.gmapBack=(S.view==='gmap'?(S.gmapBack||'detail'):S.view);
+  S.view='gmap'; gmapS.ready=false; gmapS.gotFix=!!gps.pos; gmapS.sel=null; gmapS.mode='view'; gpsOn(); render(); }
+function closeGmap(){ S.view=S.gmapBack||'detail';
+  if(S.view==='detail'){ try{ loadPutDraft(); }catch(e){} }
+  render(); }
+function gmapMode(m){ gmapS.mode=(gmapS.mode===m?'view':m); gmapS.sel=null; render(); }
+function gmapZoom(d){ gmapS.sc=Math.max(0.15, Math.min(6, gmapS.sc*(d>0?1.6:1/1.6))); gmapDraw(); }
+function gmapNav(d){ var n=S.detailHole+d; if(n<0||n>17)return;
+  try{ if(typeof clipsGuard==='function' && !clipsGuard()) return; }catch(e){}
+  S.detailHole=n; S.half=S.round.holes[n].half;
+  /* ★手直しモードのままホールを移ると、次のホールで軽く触っただけでグリーンが飛ぶ。必ず「見るだけ」に戻す */
+  gmapS.ready=false; gmapS.gotFix=!!gps.pos; gmapS.sel=null; gmapS.mode='view'; render(); }
+
+function gmapFit(){
+  var h=S.round.holes[S.detailHole], pts=[];
+  var g=holeGreen(h); if(g)pts.push(g);
+  var t=holeTeePt(h); if(t)pts.push(t);
+  shotsWithPos(h).forEach(function(s){ pts.push(s.pos); });
+  if(gps.pos)pts.push(gps.pos);
+  /* 現在地もグリーンもティーも無い＝どこを映せばよいか分からない。適当な場所を映さず、その旨を出す */
+  if(!pts.length){ gmapS.noRef=true; gmapS.cx=wx(135.0); gmapS.cy=wy(35.0); gmapS.sc=1; gmapDraw(); return; }
+  gmapS.noRef=false;
+  var x0=1e18,x1=-1e18,y0=1e18,y1=-1e18;
+  pts.forEach(function(p){ var x=wx(p.lng), y=wy(p.lat);
+    if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; });
+  gmapS.cx=(x0+x1)/2; gmapS.cy=(y0+y1)/2;
+  /* 左上の距離表示（高さ約34px）・右下のボタン（44px×3）に点がかぶらないよう、上下に広めの余白を取る */
+  var padX=80, padY=120;
+  var sw=(gmapS.w-padX)/Math.max(8,(x1-x0)), sh=(gmapS.h-padY)/Math.max(8,(y1-y0));
+  gmapS.sc=Math.max(0.15, Math.min(4, Math.min(sw,sh))); /* 下限0.15＝700m級のホールでも収まる */
+  gmapDraw();
+}
+function gmapInit(){
+  var cv=document.getElementById('gcv'); if(!cv)return;
+  var w=cv.clientWidth||360;
+  var hgt=Math.round(Math.min(Math.max(w*1.1,300), Math.max(300, (window.innerHeight||700)*0.56)));
+  var dpr=Math.min(window.devicePixelRatio||1, 2);
+  cv.width=Math.round(w*dpr); cv.height=Math.round(hgt*dpr); cv.style.height=hgt+'px';
+  gmapS.w=w; gmapS.h=hgt; gmapS.dpr=dpr;
+  gmapWire(cv);
+  if(!gmapS.ready){ gmapS.ready=true; gmapFit(); } else gmapDraw();
+  /* 画面の幅が確定する前に描くと canvas のリサイズで消えることがあるので、落ち着いてからもう一度 */
+  setTimeout(function(){ if(S.view==='gmap') gmapDraw(); }, 150);
+}
+/* タイルは何十枚も同時に届く。1枚ごとに描き直すと無駄が多いうえ、
+   canvas のリサイズと重なると描画が取りこぼされる。少し待ってから1回だけ描き直す */
+var _tileT=null;
+function tileLoaded(){ if(_tileT)return;
+  _tileT=setTimeout(function(){ _tileT=null; if(S.view==='gmap') gmapDraw(); }, 80); }
+function gmapDraw(){
+  var cv=document.getElementById('gcv'); if(!cv||!S.round)return;
+  var ctx=cv.getContext('2d'), dpr=gmapS.dpr||1;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#0b0d10'; ctx.fillRect(0,0,gmapS.w,gmapS.h);
+  /* 映す場所が決まらないとき（測位前かつ座標なし）は、関係のない土地を映さない */
+  if(gmapS.noRef){
+    ctx.fillStyle='#9aa0aa'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    /* 右下のズームボタンに文字がかからないよう、上寄りに置く */
+    ctx.font='bold 15px sans-serif';
+    ctx.fillText(gps.err?'位置情報が使えません':'位置を取得しています…', gmapS.w/2, gmapS.h*0.34);
+    ctx.font='13px sans-serif';
+    ctx.fillText(gps.err?'許可すると地図が出ます':'グリーンに立って、下のボタンで登録できます', gmapS.w/2, gmapS.h*0.34+26);
+    var hud0=document.getElementById('ghud');
+    if(hud0) hud0.textContent=gps.err?gps.err:'測位中…';
+    return;
+  }
+  /* 写真タイル */
+  var tl=s2w(0,0), br=s2w(gmapS.w,gmapS.h), max=Math.pow(2,TZ);
+  var i0=Math.floor(tl.x/TS), i1=Math.floor(br.x/TS), j0=Math.floor(tl.y/TS), j1=Math.floor(br.y/TS);
+  if((i1-i0+1)*(j1-j0+1)<=200){
+    for(var i=i0;i<=i1;i++) for(var j=j0;j<=j1;j++){
+      if(j<0||j>=max)continue;
+      var ti=((i%max)+max)%max, key=ti+'_'+j, im=gmapS.tiles[key];
+      if(im===undefined){ im=new Image(); im.crossOrigin='anonymous'; gmapS.tiles[key]=im;
+        im.onload=function(){ this.__ok=true; tileLoaded(); };
+        im.onerror=function(){ this.__ok=false; };
+        im.src='https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/'+TZ+'/'+ti+'/'+j+'.jpg'; }
+      if(im&&im.__ok){ var sp=w2s(i*TS, j*TS);
+        ctx.drawImage(im, sp.x, sp.y, TS*gmapS.sc+1, TS*gmapS.sc+1); }
+    }
+  }
+  var h=S.round.holes[S.detailHole], r=S.round;
+  /* 軌跡 */
+  if(r.track&&r.track.length>1){
+    ctx.strokeStyle='rgba(45,212,191,.8)'; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.beginPath(); var started=false;
+    r.track.forEach(function(p){ var s=ll2s(p); if(!started){ ctx.moveTo(s.x,s.y); started=true; } else ctx.lineTo(s.x,s.y); });
+    ctx.stroke();
+  }
+  /* ティー */
+  var tee=holeTeePt(h);
+  if(tee){ var tp=ll2s(tee);
+    ctx.beginPath(); ctx.rect(tp.x-7,tp.y-7,14,14); ctx.fillStyle='rgba(232,234,237,.85)'; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle='#0f1115'; ctx.stroke(); }
+  /* 現在地（ショット点より先に描く＝打った直後でもショット点を掴める） */
+  if(gps.pos){ var q=ll2s(gps.pos);
+    var rr2=(gps.pos.acc||0)/mPerPx(gps.pos.lat)*gmapS.sc;
+    if(rr2>6&&rr2<500){ ctx.beginPath(); ctx.arc(q.x,q.y,rr2,0,6.2832); ctx.fillStyle='rgba(79,140,255,.13)'; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(q.x,q.y,9,0,6.2832); ctx.fillStyle='#4f8cff'; ctx.fill();
+    ctx.lineWidth=2.5; ctx.strokeStyle='#ffffff'; ctx.stroke(); }
+  /* ショット点と打球線 */
+  var ss=shotsWithPos(h);
+  if(ss.length){
+    ctx.strokeStyle='rgba(240,180,41,.95)'; ctx.lineWidth=2.5; ctx.setLineDash([7,5]); ctx.beginPath();
+    if(tee){ var t0=ll2s(tee); ctx.moveTo(t0.x,t0.y); }
+    ss.forEach(function(s,k){ var p=ll2s(s.pos); if(k===0&&!tee) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+    var gg=holeGreen(h); if(gg){ var gp0=ll2s(gg); ctx.lineTo(gp0.x,gp0.y); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ss.forEach(function(s){ var p=ll2s(s.pos), on=(gmapS.sel===s.i), rr=on?14:11;
+      ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,6.2832);
+      ctx.fillStyle=on?'#ffd266':'rgba(240,180,41,.92)'; ctx.fill();
+      ctx.lineWidth=2.5; ctx.strokeStyle='#0f1115'; ctx.stroke();
+      ctx.fillStyle='#0f1115'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(String(s.n), p.x, p.y+0.5); });
+  }
+  /* グリーン（旗） */
+  var g=holeGreen(h);
+  if(g){ var p=ll2s(g), moving=(gmapS.mode==='green');
+    if(moving){ ctx.beginPath(); ctx.arc(p.x,p.y,22,0,6.2832); ctx.fillStyle='rgba(62,203,122,.18)'; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(p.x,p.y,moving?11:9,0,6.2832);
+    ctx.fillStyle=h.greenOv?'#f0b429':'rgba(62,203,122,.95)'; ctx.fill();
+    ctx.lineWidth=2.5; ctx.strokeStyle='#0f1115'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x,p.y-9); ctx.lineTo(p.x,p.y-30); ctx.lineWidth=2.5; ctx.strokeStyle='#ffffff'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x,p.y-30); ctx.lineTo(p.x+15,p.y-24); ctx.lineTo(p.x,p.y-18); ctx.closePath();
+    ctx.fillStyle='#ff5d5d'; ctx.fill(); }
+  /* 左上の表示 */
+  var hud=document.getElementById('ghud');
+  if(hud){ var d=(g&&gps.pos)?distNum(gps.pos,g):null, bad2=gpsBad();
+    hud.innerHTML=(d!=null?('グリーンまで '+(bad2?'約':'')+d+distUnit())
+        : gps.err?esc(gps.err)
+        : !g?'グリーンが未登録です'
+        : '測位中…')
+      +(gps.pos?(' <span style="color:'+(bad2?'var(--bad)':'var(--muted)')+'; font-weight:700">±'+Math.round(gps.pos.acc)+'m</span>'):''); }
+}
+function pinchDist(ps){ var k=Object.keys(ps); if(k.length<2)return 0;
+  var a=ps[k[0]], b=ps[k[1]]; return Math.sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y)); }
+function gmapHit(sx,sy){
+  var h=S.round.holes[S.detailHole];
+  if(gmapS.mode==='green'){ var g=holeGreen(h); if(g){ var p=ll2s(g);
+      if(Math.sqrt((p.x-sx)*(p.x-sx)+(p.y-sy)*(p.y-sy))<=30) return {t:'green'}; } return null; }
+  if(gmapS.mode==='shot'){ var ss=shotsWithPos(h);
+    for(var k=ss.length-1;k>=0;k--){ var q=ll2s(ss[k].pos);
+      if(Math.sqrt((q.x-sx)*(q.x-sx)+(q.y-sy)*(q.y-sy))<=30){ gmapS.sel=ss[k].i; return {t:'shot', i:ss[k].i}; } } return null; }
+  return null;
+}
+function gmapMoveTo(hit,sx,sy){
+  var ll=s2ll(sx,sy), h=S.round.holes[S.detailHole];
+  if(hit.t==='green'){ h.greenOv={lat:+ll.lat.toFixed(6), lng:+ll.lng.toFixed(6)}; }
+  else if(hit.t==='shot'){ var s=nonPuttShots(h)[hit.i];
+    if(s) s.pos=Object.assign({}, s.pos||{}, {lat:+ll.lat.toFixed(6), lng:+ll.lng.toFixed(6), fix:true}); }
+}
+function gmapWire(cv){
+  if(cv.__wired)return; cv.__wired=true;
+  var ptrs={};
+  cv.addEventListener('pointerdown', function(e){
+    try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+    ptrs[e.pointerId]={x:e.offsetX,y:e.offsetY};
+    if(Object.keys(ptrs).length===1){ gmapS.drag={x:e.offsetX,y:e.offsetY,x0:e.offsetX,y0:e.offsetY,moved:false,hit:gmapHit(e.offsetX,e.offsetY)}; if(gmapS.drag.hit) gmapDraw(); }
+    else { gmapS.pinch={d:pinchDist(ptrs), sc:gmapS.sc}; gmapS.drag=null; }
+  });
+  cv.addEventListener('pointermove', function(e){
+    if(!ptrs[e.pointerId])return;
+    ptrs[e.pointerId]={x:e.offsetX,y:e.offsetY};
+    if(Object.keys(ptrs).length>=2 && gmapS.pinch){
+      var d=pinchDist(ptrs);
+      gmapS.sc=Math.max(0.15, Math.min(6, gmapS.pinch.sc*d/Math.max(1,gmapS.pinch.d))); gmapDraw(); return; }
+    var dg=gmapS.drag; if(!dg)return;
+    var dx=e.offsetX-dg.x, dy=e.offsetY-dg.y;
+    if(Math.abs(e.offsetX-dg.x0)>4||Math.abs(e.offsetY-dg.y0)>4) dg.moved=true;
+    if(dg.hit) gmapMoveTo(dg.hit, e.offsetX, e.offsetY);
+    else { gmapS.cx-=dx/gmapS.sc; gmapS.cy-=dy/gmapS.sc; }
+    dg.x=e.offsetX; dg.y=e.offsetY; gmapDraw();
+  });
+  var up=function(e){
+    delete ptrs[e.pointerId];
+    if(Object.keys(ptrs).length<2) gmapS.pinch=null;
+    var dg=gmapS.drag;
+    if(dg && dg.hit && dg.moved){ var h=S.round.holes[S.detailHole];
+      if(dg.hit.t==='shot') recalcCarry(h);
+      save(); render(); }
+    else if(dg && !dg.moved && gmapS.mode!=='view'){ gmapTap(dg.x0, dg.y0); }
+    gmapS.drag=null;
+  };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', function(e){ e.preventDefault(); gmapZoom(e.deltaY<0?1:-1); }, {passive:false});
+}
+/* 掴める点のないところを押したとき：グリーン手直しモードなら、そこへグリーンを置く */
+function gmapTap(sx,sy){
+  var h=S.round.holes[S.detailHole], ll=s2ll(sx,sy);
+  if(gmapS.mode==='green'){
+    h.greenOv={lat:+ll.lat.toFixed(6), lng:+ll.lng.toFixed(6)}; save(); render(); return; }
+  if(gmapS.mode==='shot'){ gmapS.sel=null; gmapDraw(); }
+}
+function renderGmap(){
+  var h=S.round.holes[S.detailHole];
+  var hn=(S.round.course.halves[h.half]&&S.round.course.halves[h.half].name)||(h.half===0?'OUT':'IN');
+  var ss=shotsWithPos(h), ks=roundGreenKeys(), rk=S.round.greenPick||null;
+  var hint=gmapS.mode==='shot'
+      ? 'ショットの丸を指で動かすと位置が直せます。'
+      : gmapS.mode==='green'
+      ? '旗を動かすか、正しい場所を押すとグリーンが移ります。直した位置は、下の「コースマスターに保存」でこのコースに覚えさせられます。'
+      : '指でなぞると動きます。2本指または ＋－ で拡大・縮小します。位置を直すときは上のボタンを押してください（もう一度押すと戻ります）。';
+  var shotRows=ss.length? ss.map(function(s){ var on=(gmapS.sel===s.i);
+      return '<div class="frow" style="margin-top:6px; align-items:center; gap:8px'+(on?'; background:var(--surface3); border-radius:10px; padding:5px 7px':'')+'">'
+        +'<span class="cntbadge" style="flex:0 0 auto'+(on?'; color:var(--amber); border-color:var(--amber)':'')+'">'+s.n+'打目'+(on?'（選択中）':'')+'</span>'
+        +'<span class="sm" style="flex:1">'+(s.s.club?esc(s.s.club):'<span class="muted">番手なし</span>')
+        +(s.s.carry!=null?(' ・実測 '+s.s.carry+'y'):'')+'</span>'
+        +'<button class="ghostbtn" style="margin-top:0; flex:0 0 auto; width:auto; padding:8px 12px" onclick="clearShotPos('+s.i+')">位置を消す</button></div>'; }).join('')
+    : '<div class="sm muted" style="margin-top:6px">まだショット位置がありません。「📍 いまの場所で打った」を押すと、このホールの未記録のショットに今の位置が入ります。</div>';
+  $('app').innerHTML=''
+    +'<div class="backbar"><button class="backbtn" onclick="closeGmap()">‹ 戻る</button><div class="sp"></div>'
+    +'<button class="navh" onclick="gmapNav(-1)" '+(S.detailHole===0?'disabled':'')+'>‹ 前</button>'
+    +'<b style="padding:0 6px; font-size:15px">'+esc(hn)+' No.'+h.holeNo+'</b>'
+    +'<button class="navh" onclick="gmapNav(1)" '+(S.detailHole===17?'disabled':'')+'>次 ›</button></div>'
+    +distBarHtml(h, true)
+    +'<div class="mapwrap"><canvas id="gcv"></canvas><div class="maphud" id="ghud"></div>'
+    +'<div class="mapcred"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a></div>'
+    +'<div class="mapzoom"><button onclick="gmapZoom(1)" aria-label="拡大">＋</button>'
+    +'<button onclick="gmapZoom(-1)" aria-label="縮小">－</button>'
+    +'<button onclick="gmapFit()" aria-label="このホールに合わせる">⤢</button></div></div>'
+    +'<div class="mapmode">'
+    +'<button class="'+(gmapS.mode==='shot'?'on':'')+'" onclick="gmapMode(&#39;shot&#39;)">📍 ショットを直す</button>'
+    +'<button class="'+(gmapS.mode==='green'?'on':'')+'" onclick="gmapMode(&#39;green&#39;)">⛳ グリーンを直す</button></div>'
+    +'<div class="sm muted" style="margin:0 6px 10px">'+hint+'</div>'
+    +'<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">ショット位置</div>'
+    +'<button class="iconbtn primary" style="width:100%; min-height:54px; font-size:15px" onclick="markShotHere()">📍 いまの場所で打った</button>'
+    +shotRows+'</div>'
+    +'<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">グリーンの位置</div>'
+    +'<button class="ghostbtn" style="margin-top:0" onclick="greenHere()">⛳ ここをグリーンの中心にする</button>'
+    +'<div class="sm muted" style="margin-top:4px">グリーンの真ん中に立って押してください。押しただけでは、このラウンドにしか効きません。</div>'
+    +(h.greenOv?('<button class="ghostbtn" style="margin-top:8px" onclick="greenToMaster()">💾 この位置をコースマスターに保存（次回から使う）</button>'
+                +'<button class="ghostbtn" style="margin-top:8px" onclick="greenReset()">↩ 手直しを取り消す</button>'):'')
+    +'</div>'
+    +(ks.length>1?('<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">本日のグリーン（ラウンド全体）</div>'
+      +'<div class="gpick">'+ks.map(function(k){ var effk=rk||ks[0];
+        return '<button class="'+(rk===k?'on':(effk===k?'eff':''))+'" style="flex:1" onclick="setRoundGreenPick(&#39;'+k+'&#39;)">'+esc(k)+'</button>'; }).join('')
+      +'</div><div class="sm muted" style="margin-top:6px">ここで選ぶと全ホールがこのグリーンになります。上の距離バーの '+esc(ks.join('/'))+' は、そのホールだけの切替です。</div></div>'):'')
+    +'<div class="sm muted" style="margin:0 6px 10px; line-height:1.5">航空写真の出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" style="color:var(--muted); text-decoration:underline">地理院タイル</a>（国土地理院）。一部に Landsat-8 画像および GRUS 画像（© Axelspace）を使用しています。</div>'
+    +'<div style="height:24px"></div>';
+  $('topsub').textContent=esc(S.round.course.name||'ラウンド')+' ・ 地図';
+  $('topbtns').innerHTML='';
+  requestAnimationFrame(gmapInit);
+}
+/* ============ v3.10 ここまで ============ */
+
 /* ============ ルート ============ */
 let _lastView=null, _lastHole=null;
 function render(){
-  if(S.view==='home') renderHome();
+  /* v3.10 位置情報は「距離を出す画面にいる間」だけ回す。座標が無いコースでは一切起動しない（従来どおりの動作） */
+  try{ var _ng=(S.view==='gmap'&&S.round) || (S.view==='detail'&&S.round&&!!holeGreen(S.round.holes[S.detailHole]));
+       if(_ng) gpsOn(); else gpsOff(); }catch(e){}
+  if(S.view==='gmap'&&S.round) renderGmap();
+  else if(S.view==='home') renderHome();
   else if(S.view==='setup') renderSetup();
   else if(S.view==='appset') renderAppSettings();
   else if(S.view==='courses') renderCourses();
