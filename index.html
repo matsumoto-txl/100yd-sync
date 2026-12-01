@@ -908,14 +908,17 @@ function mkOwner(par){ return {
   putt:{ okOn:false, chipIn:false, num:0, details:[], first:null, note2:'' } }; }
 function playersOf(names,rec,mp){ return names.map((n,i)=>{ const p={id:'p'+(i+1),name:(n||'').trim(),owner:i===0};
     if(i>0 && rec && rec[i]) p.puttRec=true; /* v3.03 同伴者のパット記録（後方互換：無ければ記録しない） */
-    /* v3.13 マイパー（+1＝ボギー／+2＝ダブルボギー）。無い＝コースの Par どおり（従来の動き） */
-    const m=mp?+mp[i]:0; if(m===1||m===2) p.myPar=m;
+    /* v3.13 マイパー（+1〜+4）。無い＝コースの Par どおり（従来の動き） */
+    const m=mp?+mp[i]:0; if(m>=1&&m<=MYPAR_MAX) p.myPar=m;
     return p; }).filter((p,i)=>i===0||p.name); }
 /* マイパーのずらし幅と呼び名 */
-function myParOff(p){ const m=p?+(p.myPar||0):0; return (m===1||m===2)?m:0; }
-function myParName(off){ return off===1?'ボギー':off===2?'ダブルボギー':'パー'; }
+const MYPAR_MAX=4, MYPAR=[0,1,2,3,4];
+const MYPAR_NAME=['パー','ボギー','ダブルボギー','トリプルボギー','クワドラプルボギー'];
+function myParOff(p){ const m=p?+(p.myPar||0):0; return (m>=1&&m<=MYPAR_MAX)?m:0; }
+function myParName(off){ return MYPAR_NAME[off]||'パー'; }
+function myParLabel(m){ return m===0?'パー（設定なし）':MYPAR_NAME[m]+'（＋'+m+'）'; }
 /* 設定画面用：いま選ばれている値（setup がまだ無い・古い下書きでも 0 を返す） */
-function myParOf(i){ try{ const v=setup&&setup.myPar?+setup.myPar[i]:0; return (v===1||v===2)?v:0; }catch(e){ return 0; } }
+function myParOf(i){ try{ const v=setup&&setup.myPar?+setup.myPar[i]:0; return (v>=1&&v<=MYPAR_MAX)?v:0; }catch(e){ return 0; } }
 /* v3.03 同伴者のパット記録：ホールの matePutt[pid]={puttScore,first,note2}（新キー・後方互換）。本人は従来どおり h.owner.putt／h.puttScore */
 function matePuttOf(h,pid,create){ if(!h.matePutt){ if(!create)return null; h.matePutt={}; }
   if(!h.matePutt[pid]){ if(!create)return null; h.matePutt[pid]={puttScore:null,first:null,note2:''}; } return h.matePutt[pid]; }
@@ -1412,7 +1415,7 @@ function renderSetup(){
     ${masterCard}
     ${block(0)}${block(1)}
     <h2>プレイヤー（最大4人）</h2><div class="card grid2">${setup.players.map((p,i)=>`<div class="prow"><span class="chip">${i===0?'自分':'同伴'+i}</span><input type="text" value="${esc(p)}" placeholder="${i===0?'自分の名前':'同伴者名（空欄で不参加）'}" oninput="setup.players[${i}]=this.value">${i===0?`<span class="sm muted" style="white-space:nowrap">パット記録 ✓</span>`:`<label class="sm" style="display:flex; align-items:center; gap:4px; white-space:nowrap"><input type="checkbox" style="width:20px; height:20px; flex:0 0 auto" ${(setup.puttRec&&setup.puttRec[i])?'checked':''} onchange="if(!setup.puttRec)setup.puttRec=[true,false,false,false]; setup.puttRec[${i}]=this.checked">パット記録</label>`}</div>
-      ${(i===0||setup.players[i])?`<div class="prow" style="margin:-2px 0 2px 0"><span class="sm muted" style="min-width:72px; white-space:nowrap">マイパー</span><select style="flex:1" onchange="if(!setup.myPar)setup.myPar=[0,0,0,0]; setup.myPar[${i}]=+this.value">${[0,1,2].map(m=>`<option value="${m}" ${myParOf(i)===m?'selected':''}>${m===0?'パー（設定なし）':m===1?'ボギー（＋1）':'ダブルボギー（＋2）'}</option>`).join('')}</select></div>`:''}`).join('')}
+      ${(i===0||setup.players[i])?`<div class="prow" style="margin:-2px 0 2px 0"><span class="sm muted" style="min-width:72px; white-space:nowrap">マイパー</span><select style="flex:1" onchange="if(!setup.myPar)setup.myPar=[0,0,0,0]; setup.myPar[${i}]=+this.value">${MYPAR.map(m=>`<option value="${m}" ${myParOf(i)===m?'selected':''}>${myParLabel(m)}</option>`).join('')}</select></div>`:''}`).join('')}
     <div class="sm muted" style="margin-top:2px; line-height:1.5">マイパーを決めると、<b style="color:var(--text)">「🖼 画像で共有」のスコアカードだけ</b>、その人の○□がマイパー基準になります（ボギーなら、ボギーでマークなし・パーで○）。合計の ± はこれまでどおりコースの Par に対する差です。</div>
       <div class="sm muted">「パット記録」に✓を付けた同伴者は、スコアカードでパット数を、ホール詳細のパットで1stパットを記録できます（自分は常に記録）。</div></div>
     <h2>記録レベル</h2><div class="card"><div class="seg">${LV.map(([v,l])=>`<div class="segopt ${lvNorm(setup.logLevel)===v?'on':''}" onclick="setup.logLevel=${v};render()">${l}</div>`).join('')}</div></div>`;
