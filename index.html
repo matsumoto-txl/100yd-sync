@@ -269,7 +269,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.13';
+const APP_VERSION='3.14';
 const APP_BUILD='2026-12-01';/*v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -1763,8 +1763,8 @@ function renderCourseEdit(){ const list=coursesEdit||[], ci=cmSel;
         ?`<div class="sm" style="margin:0 2px 6px; color:var(--good); font-weight:700">⛳ ティー座標 ${ti.cnt}/9</div>`
         :(hasG
           ?'<div class="sm muted" style="margin:0 2px 6px">⛳ ティー座標は未登録（下の「地図でレイアウトを見る」から置けます。置くとホール図がティー下・グリーン上にそろいます）</div>'
-          :'<div class="sm muted" style="margin:0 2px 6px">⛳ ティー座標は未登録（先にグリーン座標を入れると、地図から置けるようになります）</div>'); })()}
-      ${greensInfo(n)?`<button class="ghostbtn" style="margin:0 0 8px" onclick="openGmapPreview(${ci},${ni},0)">🛰 地図でレイアウトを見る／ティーを置く</button>`:''}
+          :'<div class="sm muted" style="margin:0 2px 6px">⛳ ティー座標は未登録（下の地図で、グリーンを置いたあとに置けます）</div>'); })()}
+      <button class="ghostbtn" style="margin:0 0 8px" onclick="openGmapPreview(${ci},${ni},0)">${greensInfo(n)?'🛰 地図でレイアウトを見る／ティーを置く':'🛰 地図でグリーンを置く（住所から探せます）'}</button>
       <div class="cardwrap"><table class="holetbl"><tr><th>ホール</th><th>3</th><th>4</th><th>5</th><th>距離(y)</th></tr>${rows}</table></div>
       <div class="sm muted center" style="margin-top:6px">パー計 ${n.pars.reduce((a,b)=>a+b,0)}</div></div>`; };
   $('app').innerHTML=`
@@ -2363,6 +2363,10 @@ function gpsStatText(){ if(gps.err) return '';
   if(gpsStale()) return '位置が古いです';
   return gps.pos?('±'+Math.round(gps.pos.acc)+'m'):'測位中…'; }
 function gpsWarnText(){ if(gps.err) return gps.err;
+  /* v3.14 コースの外から開いたとき。距離の数字そのものは嘘ではないが、見て驚くので断っておく */
+  try{ var h=(S.round&&(S.view==='detail'||S.view==='gmap'))?S.round.holes[S.detailHole]:null;
+       var g=h?holeGreen(h):null;
+       if(gps.pos&&g&&!nearHole(h)) return 'コースから離れています（約'+Math.round(geoM(gps.pos,g)/100)/10+'km）。コースに着くと距離が出ます'; }catch(e){}
   if(gpsBad()) return '測位が粗いです（±'+Math.round(gps.pos.acc)+'m）。この距離は目安です';
   return ''; }
 function gpsRetry(){ gpsOff(); gps.err=null; gps.pos=null; render(); setTimeout(function(){ gpsOn(); },60); }
@@ -2554,7 +2558,10 @@ function openGmapPreview(ci,ni,i){
   var cp=function(v){ return v?JSON.parse(JSON.stringify(v)):null; };
   /* 同じ 9h を見ている間は「保存したホール」の覚えを引き継ぐ（次 › で移っても消さない） */
   var keep=(gprev && gprev.ci===ci && gprev.ni===ni && gprev.saved)?gprev.saved:[];
-  gprev={ ci:ci, ni:ni, i:i, fac:c.name||'', nine:n, gkey:null, saved:keep,
+  /* 住所・座標から探した場所も、同じ 9h を見ている間は引き継ぐ */
+  var keepC=(gprev && gprev.ci===ci && gprev.ni===ni)?gprev.center:null;
+  if(!gprev || gprev.ci!==ci || gprev.ni!==ni){ findState={q:'', busy:false, msg:'', hits:null}; }
+  gprev={ ci:ci, ni:ni, i:i, fac:c.name||'', nine:n, gkey:null, saved:keep, center:keepC,
           orig:{ tee:cp(n.tees&&n.tees[i]), green:cp(n.greens&&n.greens[i]) },
           changed:{ tee:false, green:false },
           hole:{ __nine:n, __prev:true, posInHalf:i, half:0,
@@ -2581,6 +2588,17 @@ function gmapNav(d){
   /* ★手直しモードのままホールを移ると、次のホールで軽く触っただけでグリーンが飛ぶ。必ず「見るだけ」に戻す */
   gmapS.ready=false; gmapS.gotFix=!!gps.pos; gmapS.sel=null; gmapS.mode='view'; gmapS.aimFix=null; render(); }
 
+/* v3.14 いまコースにいるか（ホールのグリーン／ティーから1.5km以内なら「近く」とみなす）。
+   1.5km＝どんなに長いホールでも収まる距離。これより遠ければ、現在地は地図に入れない */
+var NEAR_M=1500;
+function nearHole(h){
+  if(!gps.pos||!h)return false;
+  var g=holeGreen(h), t=holeTeePt(h);
+  var d1=g?geoM(gps.pos,g):null, d2=t?geoM(gps.pos,t):null;
+  if(d1==null&&d2==null)return false;
+  var d=(d1==null)?d2:(d2==null?d1:Math.min(d1,d2));
+  return d<=NEAR_M;
+}
 /* v3.11 画面の向きを決める。ティー→グリーンが下→上になるように回す。
    ティーが無いホールは「開いた時点の現在地→グリーン」で一度だけ決めて固定する（歩くたびに地図が回ると読めないため） */
 function gmapAim(){
@@ -2588,7 +2606,9 @@ function gmapAim(){
   var h=gmapHole(); if(!h){ gmapS.rot=0; return; }
   var g=holeGreen(h); if(!g){ gmapS.rot=0; return; }
   var from=holeTeePt(h);
-  if(!from){ if(!gmapS.aimFix && gps.pos && !gpsBad()) gmapS.aimFix={lat:gps.pos.lat,lng:gps.pos.lng};
+  /* ★現在地で向きを決めるのは、ホールの近くにいるときだけ。
+     家から開くと「家→グリーン」の方角で回ってしまい、ホールの形が読めない（v3.14） */
+  if(!from){ if(!gmapS.aimFix && gps.pos && !gpsBad() && nearHole(h)) gmapS.aimFix={lat:gps.pos.lat,lng:gps.pos.lng};
              from=gmapS.aimFix; }
   if(!from){ gmapS.rot=0; return; }
   var vx=wx(g.lng)-wx(from.lng), vy=wy(g.lat)-wy(from.lat);
@@ -2604,7 +2624,20 @@ function gmapFit(){
   var t=holeTeePt(h); if(t)pts.push(t);
   if(gmapIsRound()){
     shotsWithPos(h).forEach(function(s){ pts.push(s.pos); });
-    if(gps.pos)pts.push(gps.pos);
+    /* ★現在地は、ホールの近くにいるときだけ入れる。
+       家からラウンドを開いたとき（数十km離れている）に入れると、両方を収めようとして倍率が
+       下限に張り付き、ホールでも家でもない途中の土地が映る（真っ黒に見える）。v3.14 */
+    if(gps.pos && nearHole(h)) pts.push(gps.pos);
+  }
+  /* v3.14 このホールにまだ座標が無いとき。同じ 9h で既に入れたホールのうち、いちばん近い番号の
+     グリーンを基準にする（1番から順に入れていけば、常にその隣が映る）。無ければ、住所・座標で探した場所 */
+  if(!pts.length){
+    var nn=holeNine(h), near2=null, bd=99;
+    if(nn&&Array.isArray(nn.greens)) nn.greens.forEach(function(gg,k){
+      var p2=greenPt(gg, null); if(!p2)return;
+      var dd=Math.abs(k-h.posInHalf); if(dd<bd){ bd=dd; near2=p2; } });
+    if(near2) pts.push(near2);
+    else if(gprev && gprev.center) pts.push(gprev.center);
   }
   /* 現在地もグリーンもティーも無い＝どこを映せばよいか分からない。適当な場所を映さず、その旨を出す */
   if(!pts.length){ gmapS.noRef=true; gmapS.cx=wx(135.0); gmapS.cy=wy(35.0); gmapS.sc=1; gmapDraw(); return; }
@@ -2664,7 +2697,7 @@ function gmapDraw(){
     ctx.font='bold 15px sans-serif';
     var l1=gmapIsRound()?(gps.err?'位置情報が使えません':'位置を取得しています…'):'このホールは座標が未登録です';
     var l2=gmapIsRound()?(gps.err?'許可すると地図が出ます':'グリーンに立って、下のボタンで登録できます')
-                        :'グリーン座標を取り込むと、ここに写真が出ます';
+                        :'下の「このコースの場所を決める」に住所を入れてください';
     ctx.fillText(l1, gmapS.w/2, gmapS.h*0.34);
     ctx.font='13px sans-serif';
     ctx.fillText(l2, gmapS.w/2, gmapS.h*0.34+26);
@@ -2790,11 +2823,12 @@ function gmapDraw(){
       +((tee&&g)?('　実測 '+distNum(tee,g)+distUnit()):'')+'</span>';
     /* ★測位が落ちた／古いときに、前の位置のままの距離を出し続けない。
        下の距離バーが「位置を取得できません」と出しているのに、ここだけ距離を断定していた（v3.11 の点検） */
-    var stale=gpsStale();
+    var stale=gpsStale(), far=!!(gps.pos&&g&&!nearHole(h));
     var line=gmapIsRound()
       ? (gps.err?esc(gps.err)
           : !g?'グリーンが未登録です'
           : stale?'位置が古いです（測位し直しています）'
+          : far?('コースから離れています（約'+Math.round(geoM(gps.pos,g)/100)/10+'km）')
           : d!=null?('グリーンまで '+(bad2?'約':'')+d+distUnit())
           : '測位中…')
         +((gps.pos&&!gps.err&&!stale)?(' <span style="color:'+(bad2?'var(--bad)':'var(--muted)')+'; font-weight:700">±'+Math.round(gps.pos.acc)+'m</span>'):'')
@@ -2880,6 +2914,46 @@ function gmapPrevSaveHole(){
   render();
   alert('保存しました。');
 }
+/* ===== v3.14 住所・座標からコースの場所を探す（グリーン座標がゼロの 9h を、ここから作れるようにする） ===== */
+var findState={q:'', busy:false, msg:'', hits:null};
+function setFindQ(v){ findState.q=v; }
+/* 「34.871,135.113」のような緯度経度をそのまま受ける */
+function parseLL(s){
+  var m=String(s||'').trim().match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,，\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+  if(!m)return null;
+  var la=+m[1], ln=+m[2];
+  if(!isFinite(la)||!isFinite(ln)||Math.abs(la)>90||Math.abs(ln)>180)return null;
+  return {lat:la, lng:ln};
+}
+function gmapFind(){
+  var q=(findState.q||'').trim();
+  if(!q){ findState.msg='ゴルフ場の住所か、「緯度,経度」を入れてください。'; render(); return; }
+  var ll=parseLL(q);
+  if(ll){ gmapGoTo(ll, '入力した座標'); return; }
+  findState.busy=true; findState.msg=''; findState.hits=null; render();
+  /* 国土地理院の住所検索（APIキー不要・CORS 可。2026-12-01 実測）。ゴルフ場の名前では引けないので住所で探す */
+  fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q))
+    .then(function(r){ if(!r.ok)throw new Error('ng'); return r.json(); })
+    .then(function(j){
+      findState.busy=false;
+      var hits=(j||[]).filter(function(x){ return x&&x.geometry&&x.geometry.coordinates; }).slice(0,5)
+        .map(function(x){ return { name:(x.properties&&x.properties.title)||'', lng:+x.geometry.coordinates[0], lat:+x.geometry.coordinates[1] }; });
+      if(!hits.length){ findState.msg='見つかりませんでした。市区町村までの住所で試すか、Googleマップで出た「緯度,経度」を貼ってください。'; }
+      else if(hits.length===1){ gmapGoTo(hits[0], hits[0].name); return; }
+      findState.hits=hits; render();
+    })
+    .catch(function(){ findState.busy=false;
+      findState.msg='住所を調べられませんでした（通信が無いかもしれません）。Googleマップで出た「緯度,経度」を貼る方法も使えます。';
+      render(); });
+}
+function gmapGoTo(p, label){
+  if(!gprev)return;
+  gprev.center={lat:+(+p.lat).toFixed(6), lng:+(+p.lng).toFixed(6)};
+  findState.hits=null; findState.busy=false;
+  findState.msg=(label?('「'+label+'」'):'')+'に移動しました。写真を見ながらグリーンを置いてください。';
+  gmapS.ready=false; gmapS.north=false; gmapS.aimFix=null; render();
+}
+function gmapPickHit(i){ var h=findState.hits&&findState.hits[i]; if(h) gmapGoTo(h, h.name); }
 /* ラウンド外の地図での A/B 切替（このホールだけ。下書きの中の表示用） */
 function setPrevGreenPick(k){ if(!gprev)return; if(gprev.gkey===k)return;
   gprev.gkey=k; gmapS.ready=false; render(); }
@@ -3044,6 +3118,19 @@ function renderGmap(){
     +'<div class="mapmode" style="margin-bottom:12px">'
     +'<button onclick="gmapNav(-1)" '+(atFirst?'disabled style="opacity:.4"':'')+'>‹ 前のホール</button>'
     +'<button onclick="gmapNav(1)" '+(atLast?'disabled style="opacity:.4"':'')+'>次のホール ›</button></div>'
+    /* v3.14 グリーンもティーも無い 9h は、どこを映せばよいか分からない。住所か座標で場所を決める */
+    +((prev&&!holeGreen(h)&&!holeTeePt(h))?('<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">このコースの場所を決める</div>'
+      +'<div class="sm muted" style="margin-bottom:8px; line-height:1.5">ゴルフ場の<b style="color:var(--text)">住所</b>（例：兵庫県三木市吉川町上荒川）か、'
+      +'Googleマップで右クリックして出る<b style="color:var(--text)">「緯度,経度」</b>（例：34.871,135.113）を入れてください。'
+      +'<br>★ゴルフ場の<b style="color:var(--text)">名前では引けません</b>（住所の検索のため）。</div>'
+      +'<input type="text" value="'+esc(findState.q||'')+'" placeholder="住所、または 34.871,135.113" oninput="setFindQ(this.value)" style="width:100%">'
+      +'<button class="iconbtn primary" style="width:100%; min-height:50px; margin-top:8px; font-size:15px" '+(findState.busy?'disabled':'')+' onclick="gmapFind()">'+(findState.busy?'探しています…':'🔎 この場所を映す')+'</button>'
+      +(findState.hits?('<div class="sm" style="margin-top:8px; font-weight:700">候補（押すとそこへ移ります）</div>'
+          +findState.hits.map(function(x,k){ return '<button class="ghostbtn" style="margin-top:6px; text-align:left" onclick="gmapPickHit('+k+')">'+esc(x.name||'（名称なし）')+'　<span style="color:var(--muted)">'+x.lat.toFixed(5)+', '+x.lng.toFixed(5)+'</span></button>'; }).join('')):'')
+      +(findState.msg?('<div class="sm" style="margin-top:8px; color:var(--muted); line-height:1.5">'+esc(findState.msg)+'</div>'):'')
+      +'<div class="sm muted" style="margin-top:8px; line-height:1.5">映ったら「🚩 グリーン」を押して、グリーンの真ん中を押します。'
+      +'そのあと「💾 このホールをコースマスターに保存」→「次のホール ›」で18ホールぶん入れられます。</div>'
+      +'<div class="sm muted" style="margin-top:6px">出典：国土地理院の住所検索</div></div>'):'')
     +(prev?((function(){
         var pks=greenKeys(holeGreenRaw(h)), pk=holeGreenKey(h)||pks[0]||null, chg=(gprev.changed.tee||gprev.changed.green);
         return (pks.length>1?('<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">このホールのグリーン（'+esc(pks.join('/'))+' の2グリーン）</div>'
