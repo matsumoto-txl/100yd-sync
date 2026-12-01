@@ -269,7 +269,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.12';
+const APP_VERSION='3.13';
 const APP_BUILD='2026-12-01';/*v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -906,9 +906,16 @@ function mkOwner(par){ return {
   through:{ shots:[...Array(parOn(par))].map(mkShot), eval:{result:null,intent:null}, res:null, remain:null },
   approach:{ shots:[], eval:{result:null,intent:null} },
   putt:{ okOn:false, chipIn:false, num:0, details:[], first:null, note2:'' } }; }
-function playersOf(names,rec){ return names.map((n,i)=>{ const p={id:'p'+(i+1),name:(n||'').trim(),owner:i===0};
+function playersOf(names,rec,mp){ return names.map((n,i)=>{ const p={id:'p'+(i+1),name:(n||'').trim(),owner:i===0};
     if(i>0 && rec && rec[i]) p.puttRec=true; /* v3.03 同伴者のパット記録（後方互換：無ければ記録しない） */
+    /* v3.13 マイパー（+1＝ボギー／+2＝ダブルボギー）。無い＝コースの Par どおり（従来の動き） */
+    const m=mp?+mp[i]:0; if(m===1||m===2) p.myPar=m;
     return p; }).filter((p,i)=>i===0||p.name); }
+/* マイパーのずらし幅と呼び名 */
+function myParOff(p){ const m=p?+(p.myPar||0):0; return (m===1||m===2)?m:0; }
+function myParName(off){ return off===1?'ボギー':off===2?'ダブルボギー':'パー'; }
+/* 設定画面用：いま選ばれている値（setup がまだ無い・古い下書きでも 0 を返す） */
+function myParOf(i){ try{ const v=setup&&setup.myPar?+setup.myPar[i]:0; return (v===1||v===2)?v:0; }catch(e){ return 0; } }
 /* v3.03 同伴者のパット記録：ホールの matePutt[pid]={puttScore,first,note2}（新キー・後方互換）。本人は従来どおり h.owner.putt／h.puttScore */
 function matePuttOf(h,pid,create){ if(!h.matePutt){ if(!create)return null; h.matePutt={}; }
   if(!h.matePutt[pid]){ if(!create)return null; h.matePutt[pid]={puttScore:null,first:null,note2:''}; } return h.matePutt[pid]; }
@@ -1349,13 +1356,14 @@ function pastCourses(){ const seen={}, out=[];
 function newRound(){ const st=DB.settings();
   setup={ editing:null, date:todayStr(), courseName:'', tpl:null,
     halves:[ mkSetupHalf(1,st), mkSetupHalf(10,st) ],
-    players:[st.nickname||'自分','','',''], puttRec:[true,false,false,false], logLevel:st.logLevel };
+    players:[st.nickname||'自分','','',''], puttRec:[true,false,false,false], myPar:[0,0,0,0], logLevel:st.logLevel };
   S.view='setup'; render(); }
 function mkSetupHalf(startHole,st){ return { name:'', startHole, pars:Array(9).fill(4), yards:Array(9).fill(st.teeDefault[4]||350) }; }
 function editSetup(){ const r=S.round, st=DB.settings();
   setup={ editing:r.roundId, date:r.date, courseName:(r.course.name||''), tpl:null,
     halves:r.course.halves.map(hf=>({ name:hf.name, startHole:hf.startHole, pars:hf.pars.slice(), yards:(hf.yards||hf.pars.map(p=>st.teeDefault[p]||350)).slice() })),
-    players:[0,1,2,3].map(i=>(r.players[i]&&r.players[i].name)||''), puttRec:[0,1,2,3].map(i=>i===0||!!(r.players[i]&&r.players[i].puttRec)), logLevel:r.logLevel };
+    players:[0,1,2,3].map(i=>(r.players[i]&&r.players[i].name)||''), puttRec:[0,1,2,3].map(i=>i===0||!!(r.players[i]&&r.players[i].puttRec)),
+    myPar:[0,1,2,3].map(i=>myParOff(r.players[i])), logLevel:r.logLevel };
   setup.players[0]=setup.players[0]||'自分';
   S.view='setup'; render(); }
 function loadTpl(id){ const r=DB.round(id); if(!r)return;
@@ -1403,7 +1411,9 @@ function renderSetup(){
       ${pc.length?`<div class="sm muted" style="margin:10px 0 6px">履歴から同じ設定で開始</div><div class="seg">${pc.map(c=>`<div class="segopt ${setup.tpl===c.id?'on':''}" onclick="loadTpl('${c.id}')">${esc(c.name)}<span class="sm muted"> ${c.date}</span></div>`).join('')}</div>`:''}</div>
     ${masterCard}
     ${block(0)}${block(1)}
-    <h2>プレイヤー（最大4人）</h2><div class="card grid2">${setup.players.map((p,i)=>`<div class="prow"><span class="chip">${i===0?'自分':'同伴'+i}</span><input type="text" value="${esc(p)}" placeholder="${i===0?'自分の名前':'同伴者名（空欄で不参加）'}" oninput="setup.players[${i}]=this.value">${i===0?`<span class="sm muted" style="white-space:nowrap">パット記録 ✓</span>`:`<label class="sm" style="display:flex; align-items:center; gap:4px; white-space:nowrap"><input type="checkbox" style="width:20px; height:20px; flex:0 0 auto" ${(setup.puttRec&&setup.puttRec[i])?'checked':''} onchange="if(!setup.puttRec)setup.puttRec=[true,false,false,false]; setup.puttRec[${i}]=this.checked">パット記録</label>`}</div>`).join('')}
+    <h2>プレイヤー（最大4人）</h2><div class="card grid2">${setup.players.map((p,i)=>`<div class="prow"><span class="chip">${i===0?'自分':'同伴'+i}</span><input type="text" value="${esc(p)}" placeholder="${i===0?'自分の名前':'同伴者名（空欄で不参加）'}" oninput="setup.players[${i}]=this.value">${i===0?`<span class="sm muted" style="white-space:nowrap">パット記録 ✓</span>`:`<label class="sm" style="display:flex; align-items:center; gap:4px; white-space:nowrap"><input type="checkbox" style="width:20px; height:20px; flex:0 0 auto" ${(setup.puttRec&&setup.puttRec[i])?'checked':''} onchange="if(!setup.puttRec)setup.puttRec=[true,false,false,false]; setup.puttRec[${i}]=this.checked">パット記録</label>`}</div>
+      ${(i===0||setup.players[i])?`<div class="prow" style="margin:-2px 0 2px 0"><span class="sm muted" style="min-width:72px; white-space:nowrap">マイパー</span><select style="flex:1" onchange="if(!setup.myPar)setup.myPar=[0,0,0,0]; setup.myPar[${i}]=+this.value">${[0,1,2].map(m=>`<option value="${m}" ${myParOf(i)===m?'selected':''}>${m===0?'パー（設定なし）':m===1?'ボギー（＋1）':'ダブルボギー（＋2）'}</option>`).join('')}</select></div>`:''}`).join('')}
+    <div class="sm muted" style="margin-top:2px; line-height:1.5">マイパーを決めると、<b style="color:var(--text)">「🖼 画像で共有」のスコアカードだけ</b>、その人の○□がマイパー基準になります（ボギーなら、ボギーでマークなし・パーで○）。合計の ± はこれまでどおりコースの Par に対する差です。</div>
       <div class="sm muted">「パット記録」に✓を付けた同伴者は、スコアカードでパット数を、ホール詳細のパットで1stパットを記録できます（自分は常に記録）。</div></div>
     <h2>記録レベル</h2><div class="card"><div class="seg">${LV.map(([v,l])=>`<div class="segopt ${lvNorm(setup.logLevel)===v?'on':''}" onclick="setup.logLevel=${v};render()">${l}</div>`).join('')}</div></div>`;
   $('topsub').textContent=editing?'ラウンド設定':'新規ラウンド';
@@ -1412,7 +1422,7 @@ function renderSetup(){
 function commitSetup(){
   const halves=setup.halves.map(h=>({ name:(h.name||'').trim(), startHole:+h.startHole||1, pars:h.pars.slice(), yards:h.yards.slice() }));
   const cname=(setup.courseName||'').trim() || [halves[0].name,halves[1].name].filter(Boolean).join(' / ') || 'コース未設定';
-  const players=playersOf(setup.players, setup.puttRec);
+  const players=playersOf(setup.players, setup.puttRec, setup.myPar);
   if(setup.editing){ const r=S.round;
     r.date=setup.date; r.logLevel=setup.logLevel; r.course={name:cname,halves}; r.players=players;
     r.holes.forEach((h,i)=>{ const hi=i<9?0:1, pos=i%9, HH=halves[hi];
@@ -1909,8 +1919,14 @@ function drawScorecard(r){ const SC=2, F='"Hiragino Sans","Hiragino Kaku Gothic 
     hs.forEach((h,i)=>txt(h.holeNo,colX(i),y+HROW/2,18,C.headInk,'center',true)); txt(hf===0?'OUT':'IN',totX,y+HROW/2,18,C.headInk,'center',true); y+=HROW;
     rect(PAD,y,W-PAD*2,PROW*2,C.par); txt('Par',PAD+10,y+PROW/2,17,C.sub,'left',true); hs.forEach((h,i)=>txt(h.par,colX(i),y+PROW/2,18,C.ink,'center',true)); txt(hs.reduce((a,h)=>a+h.par,0),totX,y+PROW/2,18,C.ink,'center',true);
     txt('距離',PAD+10,y+PROW*1.5,15,C.sub,'left',false); hs.forEach((h,i)=>txt(h.yard!=null?h.yard:'',colX(i),y+PROW*1.5,15,C.sub,'center')); txt(hs.reduce((a,h)=>a+(+h.yard||0),0)||'',totX,y+PROW*1.5,15,C.sub,'center'); y+=PROW*2;
-    ps.forEach(p=>{ hline(y); txt(p.name||'自分',PAD+10,y+SROW/2,20,C.ink,'left',true,LW-16);
-      hs.forEach((h,i)=>{ const v=h.scores[p.id]; if(v==null){ txt('·',colX(i),y+SROW/2,22,C.line,'center'); return; } const d=v-h.par;
+    ps.forEach(p=>{ hline(y); const off=myParOff(p);
+      /* v3.13 マイパーを決めている人は、名前の下に何基準かを出す（見た人が誤解しないように） */
+      if(off){ txt(p.name||'自分',PAD+10,y+SROW/2-9,20,C.ink,'left',true,LW-16);
+               txt('マイパー '+myParName(off),PAD+10,y+SROW/2+13,13,C.sub,'left',false,LW-16); }
+      else txt(p.name||'自分',PAD+10,y+SROW/2,20,C.ink,'left',true,LW-16);
+      hs.forEach((h,i)=>{ const v=h.scores[p.id]; if(v==null){ txt('·',colX(i),y+SROW/2,22,C.line,'center'); return; }
+        /* ○□と色はマイパー基準。数字は実際の打数のまま */
+        const d=v-(h.par+off);
         mark(colX(i),y+SROW/2,d); txt(v,colX(i),y+SROW/2+1,24,d<=-2?C.eagle:d===-1?C.birdie:d===0?C.ink:d===1?C.bogey:C.dbl,'center',true); });
       const t=halfSum(hf,h=>h.scores[p.id]); txt(t!=null?t:'–',totX,y+SROW/2,26,C.ink,'center',true); y+=SROW;
       if(hasPutt(p)){ rect(PAD,y,W-PAD*2,UROW,C.putt); txt('パット',PAD+26,y+UROW/2,15,C.sub,'left');
@@ -1923,11 +1939,16 @@ function drawScorecard(r){ const SC=2, F='"Hiragino Sans","Hiragino Kaku Gothic 
   ps.forEach(p=>{ hline(y); const o=halfSum(0,h=>h.scores[p.id]), i2=halfSum(1,h=>h.scores[p.id]);
     let tot=null, par=0; r.holes.forEach(h=>{ const v=h.scores[p.id]; if(v!=null){ tot=(tot||0)+v; par+=h.par; } });
     const pu=hasPutt(p)?((a,b)=>a==null&&b==null?null:(a||0)+(b||0))(halfSum(0,h=>puttOf(h,p)),halfSum(1,h=>puttOf(h,p))):null;
-    txt(p.name||'自分',PAD+10,y+23,20,C.ink,'left',true,LW+20);
+    const off2=myParOff(p);
+    if(off2){ txt(p.name||'自分',PAD+10,y+16,20,C.ink,'left',true,LW+20);
+              txt('マイパー '+myParName(off2),PAD+10,y+34,13,C.sub,'left',false,LW+20); }
+    else txt(p.name||'自分',PAD+10,y+23,20,C.ink,'left',true,LW+20);
     txt(o!=null?o:'–',SC2[1][2],y+23,22,C.ink,'center',true); txt(i2!=null?i2:'–',SC2[2][2],y+23,22,C.ink,'center',true);
     txt(tot!=null?tot:'–',SC2[3][2],y+23,28,C.ink,'center',true); txt(tot!=null?((tot-par>=0?'+':'')+(tot-par)):'',SC2[4][2],y+23,20,C.sub,'center',true);
     txt(pu!=null?pu:'',SC2[5][2],y+23,20,C.sub,'center'); y+=46; });
   hline(y);
+  /* v3.13 マイパーを使っている人がいるときだけ、何基準の ○□ かを書き添える */
+  if(ps.some(p=>myParOff(p))) txt('○□は各自のマイパー基準（± はコースの Par に対する差）',PAD,H-PAD+4,14,C.sub,'left');
   txt('100yd Sync',W-PAD,H-PAD+4,14,C.sub,'right');
   return cv; }
 /* ===== 分析画面（ラウンド中・1stパットの止まり位置を縮小一覧） ===== */
