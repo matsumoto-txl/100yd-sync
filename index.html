@@ -269,7 +269,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.14';
+const APP_VERSION='3.15';
 const APP_BUILD='2026-12-01';/*v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -1392,7 +1392,7 @@ function renderSetup(){
   const editing=!!setup.editing, pc=pastCourses();
   const courses=DB.courses(), fac=courses.find(c=>c.id===setup.pickCourse);
   const nineOpts=(f,sel)=>'<option value="">– 選択 –</option>'+f.nines.map(n=>`<option value="${n.id}" ${sel===n.id?'selected':''}>${esc(n.name||'(名称なし)')}（${nineStart(n.startHole)?nineStart(n.startHole)+'番〜・':''}Par${n.pars.reduce((a,b)=>a+b,0)}）</option>`).join('');
-  const masterCard=`<h2>コースマスターから流し込む</h2><div class="card">
+  const masterCard=`<h2>コースを選ぶ（コースマスター）</h2><div class="card" style="border-color:var(--accent)">
     ${courses.length?`<div class="setline"><span class="slab">施設</span><select onchange="pickCourseMaster(this.value)"><option value="">– 選択 –</option>${courses.map(c=>`<option value="${c.id}" ${setup.pickCourse===c.id?'selected':''}>${esc(c.name)}（${c.nines.length}×9h）</option>`).join('')}</select></div>
       ${fac?`<div class="setline"><span class="slab">前半に</span><select onchange="applyNine(0,this.value)">${nineOpts(fac,setup.pickFront)}</select></div>
              <div class="setline"><span class="slab">後半に</span><select onchange="applyNine(1,this.value)">${nineOpts(fac,setup.pickBack)}</select></div>`:''}`:`<div class="sm muted">まだコースマスターがありません。ラウンドを開始/保存すると、入力した内容が自動でマスターに保存され、次回から選べます。</div>`}
@@ -1410,9 +1410,12 @@ function renderSetup(){
       <div class="sm muted center" style="margin-top:6px">パー計 ${HH.pars.reduce((a,b)=>a+b,0)}</div></div>`; };
   $('app').innerHTML=`
     <h2>日付</h2><div class="card"><input type="date" value="${setup.date}" oninput="setup.date=this.value"></div>
-    <h2>コース名</h2><div class="card"><input type="text" value="${esc(setup.courseName)}" placeholder="例：○○カントリークラブ" oninput="setup.courseName=this.value">
-      ${pc.length?`<div class="sm muted" style="margin:10px 0 6px">履歴から同じ設定で開始</div><div class="seg">${pc.map(c=>`<div class="segopt ${setup.tpl===c.id?'on':''}" onclick="loadTpl('${c.id}')">${esc(c.name)}<span class="sm muted"> ${c.date}</span></div>`).join('')}</div>`:''}</div>
     ${masterCard}
+    <h2>コース名</h2><div class="card"><input type="text" value="${esc(setup.courseName)}" placeholder="例：○○カントリークラブ" oninput="setup.courseName=this.value">
+      <div class="sm muted" style="margin-top:6px">上で施設を選べば自動で入ります。マスターに無いコースのときだけ、ここに直接書いてください。</div></div>
+    ${pc.length?`<h2>履歴から取り込む</h2><div class="card">
+      <div class="setline" style="margin-bottom:4px"><span class="slab">過去のラウンド</span><select onchange="loadTpl(this.value)"><option value="">– 選択 –</option>${pc.map(c=>`<option value="${c.id}" ${setup.tpl===c.id?'selected':''}>${esc(c.name)}（${c.date}）</option>`).join('')}</select></div>
+      <div class="sm muted" style="line-height:1.5">マスターに無いコースを、過去のラウンドから持ってくるときに使います。選ぶと下の前半／後半に流し込みます。<b style="color:var(--text)">開始すると、その内容はコースマスターにも入ります。</b></div></div>`:''}
     ${block(0)}${block(1)}
     <h2>プレイヤー（最大4人）</h2><div class="card grid2">${setup.players.map((p,i)=>`<div class="prow"><span class="chip">${i===0?'自分':'同伴'+i}</span><input type="text" value="${esc(p)}" placeholder="${i===0?'自分の名前':'同伴者名（空欄で不参加）'}" oninput="setup.players[${i}]=this.value">${i===0?`<span class="sm muted" style="white-space:nowrap">パット記録 ✓</span>`:`<label class="sm" style="display:flex; align-items:center; gap:4px; white-space:nowrap"><input type="checkbox" style="width:20px; height:20px; flex:0 0 auto" ${(setup.puttRec&&setup.puttRec[i])?'checked':''} onchange="if(!setup.puttRec)setup.puttRec=[true,false,false,false]; setup.puttRec[${i}]=this.checked">パット記録</label>`}</div>
       ${(i===0||setup.players[i])?`<div class="prow" style="margin:-2px 0 2px 0"><span class="sm muted" style="min-width:72px; white-space:nowrap">マイパー</span><select style="flex:1" onchange="if(!setup.myPar)setup.myPar=[0,0,0,0]; setup.myPar[${i}]=+this.value">${MYPAR.map(m=>`<option value="${m}" ${myParOf(i)===m?'selected':''}>${myParLabel(m)}</option>`).join('')}</select></div>`:''}`).join('')}
@@ -1580,12 +1583,46 @@ function cmCancel(){
   }catch(e){}
   coursesEdit=null; cmSel=null; cmWarn={}; gprev=null; backFromCourses(); }
 function cmSave(){ const clean=(coursesEdit||[]).map(c=>({ id:c.id||cmUid('c-'), name:(c.name||'').trim(),
+    /* ★v3.15 施設の住所と位置も必ず引き継ぐ（ここで落とすと「保存」で消える。v3.10 の座標と同じ事故） */
+    addr:(c.addr||'').trim()||undefined, center:(c.center&&c.center.lat!=null)?c.center:undefined,
     nines:(c.nines||[]).map(n=>{ const o={ id:n.id||cmUid('n-'), name:(n.name||'').trim(), pars:n.pars.slice(0,9), yards:n.yards.slice(0,9) }; const sh=nineStart(n.startHole); if(sh)o.startHole=sh;
       /* ★v3.10 グリーン・ティーの座標を必ず引き継ぐ。ここで落とすと、取り込んだ座標が「保存」で消える（CLAUDE.md §12） */
       if(n.greens)o.greens=n.greens; if(n.tees)o.tees=n.tees;
       return o; }) }))
     .filter(c=>c.name || c.nines.length);
   DB.saveCourses(clean); coursesEdit=null; cmSel=null; cmWarn={}; backFromCourses(); }
+/* v3.15 履歴 → コースマスター の反映ルート。
+   開始/保存のときは upsertCourseMaster が自動で入れるが、それ以前のラウンドは入っていない。
+   編集中の下書き（coursesEdit）に無いコースのラウンドを拾って、取り込めるようにする */
+function roundsNotInMaster(){ try{
+  var have={}; (coursesEdit||[]).forEach(function(c){ (c.nines||[]).forEach(function(n){
+    have[((c.name||'').trim())+'\u0000'+((n.name||'').trim())]=1; }); });
+  var seen={}, out=[];
+  DB.index().forEach(function(x){
+    var r=DB.round(x.id); if(!r||!r.course)return;
+    var cn=(r.course.name||'').trim(); if(!cn||cn==='コース未設定')return;
+    var miss=(r.course.halves||[]).some(function(hf,hi){
+      var nm=((hf.name||'').trim())||(hi===0?'OUT':'IN');
+      return !have[cn+'\u0000'+nm]; });
+    if(!miss)return;
+    var key=cn+'\u0000'+(r.course.halves||[]).map(function(hf,hi){return (hf.name||'')||(hi===0?'OUT':'IN');}).join('/');
+    if(seen[key])return; seen[key]=1;
+    out.push({id:x.id, name:cn, date:r.date||''});
+  });
+  return out.slice(0,8);
+}catch(e){ return []; } }
+function cmFromRound(id){
+  var r=DB.round(id); if(!r||!r.course){ alert('そのラウンドを読めませんでした。'); return; }
+  var cn=(r.course.name||'').trim();
+  if(!confirm('「'+cn+'」（'+(r.date||'')+'）の Par と距離を、コースマスターに取り込みます。\n\n'
+    +'既にある施設・9h は触りません（非破壊）。\n右上の「保存」を押すまで確定しません。よろしいですか？')) return;
+  var inc=[{ name:cn, nines:(r.course.halves||[]).map(function(hf,hi){
+    return { name:((hf.name||'').trim())||(hi===0?'OUT':'IN'), startHole:hf.startHole,
+             pars:(hf.pars||[]).slice(0,9), yards:(hf.yards||[]).slice(0,9) }; }) }];
+  var res=cmMergeInto(inc);
+  render();
+  alert('取り込みました（施設'+res.addF+'件・9h'+res.addN+'個を追加）。\n内容を確認し「保存」で確定してください。');
+}
 function cmOpenFac(ci){ cmSel=ci; S.view='courseEdit'; render(); }
 function cmBackList(){ cmSel=null; S.view='courses'; render(); }
 function cmAddFac(){ coursesEdit.push({ id:cmUid('c-'), name:'', nines:[mkNine()] }); cmSel=coursesEdit.length-1; S.view='courseEdit'; render(); }
@@ -1728,8 +1765,12 @@ function cmSetYard(ci,ni,i,v){ coursesEdit[ci].nines[ni].yards[i]=+v; }
 function renderCourses(){ const list=coursesEdit||[];
   const facRow=(ci)=>{ const c=list[ci]; const nn=c.nines.length; const parTot=c.nines.reduce((a,n)=>a+n.pars.reduce((x,y)=>x+y,0),0);
     const sub=nn?('9h×'+nn+'（'+(nn*9)+'h・計par'+parTot+'）'):'9hなし';
+    /* v3.15 グリーン・ティーの登録がどこまで進んでいるか */
+    const st=facCoordStat(c);
+    const bar=(lab,got,tot)=>`<span style="white-space:nowrap; font-weight:700; color:${got===0?'var(--muted)':(got>=tot?'var(--good)':'var(--amber)')}">${lab} ${got}/${tot}</span>`;
+    const cov=nn?`<div class="sm" style="margin-top:3px; display:flex; gap:10px; flex-wrap:wrap">${bar('🚩',st.g,st.tot)}${bar('⛳',st.t,st.tot)}<span style="white-space:nowrap; font-weight:700; color:${c.center&&c.center.lat!=null?'var(--good)':'var(--muted)'}">📍 ${c.center&&c.center.lat!=null?'位置あり':'位置なし'}</span></div>`:'';
     return `<div class="card" style="margin-top:8px"><div class="frow" style="margin:0; align-items:center; gap:8px">
-      <div style="flex:1; cursor:pointer" onclick="cmOpenFac(${ci})"><div style="font-weight:800">${esc(c.name||'（施設名未設定）')}</div><div class="sm muted">${sub}</div></div>
+      <div style="flex:1; cursor:pointer" onclick="cmOpenFac(${ci})"><div style="font-weight:800">${esc(c.name||'（施設名未設定）')}</div><div class="sm muted">${sub}</div>${cov}</div>
       <button class="ghostbtn" style="flex:0 0 auto; width:auto; padding:8px 12px" onclick="cmOpenFac(${ci})">編集 ›</button>
       <button class="trash" style="min-width:40px" onclick="cmDelFac(${ci})">✕</button></div></div>`; };
   $('app').innerHTML=`
@@ -1737,6 +1778,11 @@ function renderCourses(){ const list=coursesEdit||[];
     <div class="frow" style="gap:8px; margin:0 0 4px"><button class="ghostbtn" style="flex:1" onclick="cmImportFile()">📥 JSONから取り込み</button><button class="ghostbtn" style="flex:1" onclick="cmExportFile()">📤 JSONで書き出し</button></div>
     <button class="ghostbtn" style="margin:0 0 4px" onclick="cmImportBundled()">🛰 グリーン座標を読み込む（このアプリに入っている4コース）</button>
     <button class="ghostbtn" style="margin:0 0 4px; border-color:var(--accent); color:var(--accent); font-weight:800" onclick="cmPhotoStart()">📷 写真から取り込み（スコアカードをAIで読み取り）</button>
+    ${(()=>{ const rr=roundsNotInMaster(); return rr.length
+      ?`<div class="card" style="margin:4px 0; border-color:var(--amber)"><div class="sm" style="font-weight:800; color:var(--amber); margin-bottom:6px">📜 マスターに無い過去のラウンドが ${rr.length} 件あります</div>
+         ${rr.map(x=>`<button class="ghostbtn" style="margin-top:6px; text-align:left" onclick="cmFromRound('${x.id}')">${esc(x.name)}　<span style="color:var(--muted)">${x.date}</span>　→ 取り込む</button>`).join('')}
+         <div class="sm muted" style="margin-top:6px; line-height:1.5">Par と距離を、そのラウンドの内容からマスターへ入れます（既にある施設・9h は触りません）。</div></div>`
+      :''; })()}
     <div class="sm muted" style="margin:0 2px 8px">取り込みは<b>非破壊</b>（同名の施設・9hは追加せず既存を維持）。確認後「保存」で確定。</div>
     ${list.length?list.map((_,ci)=>facRow(ci)).join(''):'<div class="card"><div class="sm muted">まだコースマスターがありません。ラウンドを開始/保存すると自動保存されます。手動追加は下のボタンから。</div></div>'}
     <div style="margin-top:14px"><button class="ghostbtn" onclick="cmAddFac()">＋ 施設を追加</button></div>
@@ -1769,7 +1815,15 @@ function renderCourseEdit(){ const list=coursesEdit||[], ci=cmSel;
       <div class="sm muted center" style="margin-top:6px">パー計 ${n.pars.reduce((a,b)=>a+b,0)}</div></div>`; };
   $('app').innerHTML=`
     <div class="backbar"><button class="backbtn" onclick="cmBackList()">‹ 施設一覧</button><div class="sp"></div><div class="sm muted">コース編集</div></div>
-    <div class="card"><div class="setline"><span class="slab">施設名</span><input type="text" value="${esc(c.name)}" placeholder="例：○○カントリークラブ" oninput="cmSetFacName(${ci},this.value)"><button class="trash" style="min-width:40px" onclick="cmDelFac(${ci})">✕</button></div></div>
+    <div class="card"><div class="setline"><span class="slab">施設名</span><input type="text" value="${esc(c.name)}" placeholder="例：○○カントリークラブ" oninput="cmSetFacName(${ci},this.value)"><button class="trash" style="min-width:40px" onclick="cmDelFac(${ci})">✕</button></div>
+      <div class="setline" style="margin-bottom:4px"><span class="slab">住所</span><input type="text" value="${esc(c.addr||'')}" placeholder="例：兵庫県三木市吉川町上荒川" oninput="cmSetFacAddr(${ci},this.value)"></div>
+      <button class="ghostbtn" style="margin:0 0 6px" ${findState.busy?'disabled':''} onclick="cmFindFac(${ci})">${findState.busy?'探しています…':'🔎 住所から場所を決める'}</button>
+      ${findState.hits&&findState.hitsFor===ci?`<div class="sm" style="font-weight:700; margin:2px">候補（押すと決まります）</div>${findState.hits.map((x,k)=>`<button class="ghostbtn" style="margin-top:6px; text-align:left" onclick="cmPickFacHit(${ci},${k})">${esc(x.name||'（名称なし）')}　<span style="color:var(--muted)">${x.lat.toFixed(5)}, ${x.lng.toFixed(5)}</span></button>`).join('')}`:''}
+      ${findState.msg&&findState.msgFor===ci?`<div class="sm muted" style="margin:4px 2px; line-height:1.5">${esc(findState.msg)}</div>`:''}
+      ${facCenter(ci)
+        ?`<div class="sm" style="margin:2px; color:var(--good); font-weight:700">📍 位置あり（${facCenter(ci).lat.toFixed(5)}, ${facCenter(ci).lng.toFixed(5)}）</div>
+          <div class="sm muted" style="margin:2px; line-height:1.5">グリーンを1つも登録していなくても、各 9h の地図で衛星写真が出ます。</div>`
+        :`<div class="sm muted" style="margin:2px; line-height:1.5">住所を入れて上のボタンを押すと、グリーン未登録でも衛星写真が出せます。「緯度,経度」（Googleマップで右クリック）でも構いません。<br>★ゴルフ場の<b style="color:var(--text)">名前では引けません</b>（住所の検索のため）。</div>`}</div>
     ${c.nines.length?c.nines.map((_,ni)=>nineBlock(ni)).join(''):'<div class="card"><div class="sm muted">この施設には 9h がありません。下の「＋ 9h を追加」から作ってください。</div></div>'}
     <button class="ghostbtn" style="margin-top:8px" onclick="cmAddNine(${ci})">＋ 9h（nine）を追加</button>
     <div style="height:24px"></div>`;
@@ -2316,6 +2370,12 @@ function holeTeePt(h){ if(!h)return null;
   if(h.teeOv&&h.teeOv.lat!=null)return {lat:+h.teeOv.lat,lng:+h.teeOv.lng};
   var n=holeNine(h); if(!n||!n.tees)return null;
   var t=n.tees[h.posInHalf]; return (t&&t.lat!=null)?{lat:+t.lat,lng:+t.lng}:null; }
+/* v3.15 施設まるごとの座標の入り具合（一覧の表示用）。tot＝その施設のホール数 */
+function facCoordStat(c){ var g=0,t=0,tot=0;
+  ((c&&c.nines)||[]).forEach(function(n){ tot+=9;
+    var gi=greensInfo(n); if(gi)g+=gi.cnt;
+    var ti=teesInfo(n); if(ti)t+=ti.cnt; });
+  return {g:g, t:t, tot:tot}; }
 /* 9h のティー座標の入り具合（編集画面の表示用） */
 function teesInfo(n){ if(!n||!Array.isArray(n.tees))return null;
   var cnt=0; n.tees.forEach(function(t){ if(t&&t.lat!=null)cnt++; });
@@ -2558,10 +2618,9 @@ function openGmapPreview(ci,ni,i){
   var cp=function(v){ return v?JSON.parse(JSON.stringify(v)):null; };
   /* 同じ 9h を見ている間は「保存したホール」の覚えを引き継ぐ（次 › で移っても消さない） */
   var keep=(gprev && gprev.ci===ci && gprev.ni===ni && gprev.saved)?gprev.saved:[];
-  /* 住所・座標から探した場所も、同じ 9h を見ている間は引き継ぐ */
-  var keepC=(gprev && gprev.ci===ci && gprev.ni===ni)?gprev.center:null;
-  if(!gprev || gprev.ci!==ci || gprev.ni!==ni){ findState={q:'', busy:false, msg:'', hits:null}; }
-  gprev={ ci:ci, ni:ni, i:i, fac:c.name||'', nine:n, gkey:null, saved:keep, center:keepC,
+  /* v3.15 住所・位置は施設が持つので、ここで引き継ぐものは無い */
+  if(!gprev || gprev.ci!==ci || gprev.ni!==ni){ findState={q:(c.addr||''), busy:false, msg:'', hits:null}; }
+  gprev={ ci:ci, ni:ni, i:i, fac:c.name||'', nine:n, gkey:null, saved:keep,
           orig:{ tee:cp(n.tees&&n.tees[i]), green:cp(n.greens&&n.greens[i]) },
           changed:{ tee:false, green:false },
           hole:{ __nine:n, __prev:true, posInHalf:i, half:0,
@@ -2637,7 +2696,7 @@ function gmapFit(){
       var p2=greenPt(gg, null); if(!p2)return;
       var dd=Math.abs(k-h.posInHalf); if(dd<bd){ bd=dd; near2=p2; } });
     if(near2) pts.push(near2);
-    else if(gprev && gprev.center) pts.push(gprev.center);
+    else if(gprev){ var fc=facCenter(gprev.ci); if(fc) pts.push(fc); }  /* v3.15 施設の位置（住所から決めたもの） */
   }
   /* 現在地もグリーンもティーも無い＝どこを映せばよいか分からない。適当な場所を映さず、その旨を出す */
   if(!pts.length){ gmapS.noRef=true; gmapS.cx=wx(135.0); gmapS.cy=wy(35.0); gmapS.sc=1; gmapDraw(); return; }
@@ -2915,8 +2974,41 @@ function gmapPrevSaveHole(){
   alert('保存しました。');
 }
 /* ===== v3.14 住所・座標からコースの場所を探す（グリーン座標がゼロの 9h を、ここから作れるようにする） ===== */
-var findState={q:'', busy:false, msg:'', hits:null};
+var findState={q:'', busy:false, msg:'', hits:null, hitsFor:null, msgFor:null};
 function setFindQ(v){ findState.q=v; }
+/* v3.15 施設（コース）の住所と位置。住所はコース単位で、ホールごとではない */
+function cmSetFacAddr(ci,v){ var c=facOf(ci); if(c) c.addr=v; }
+function cmFindFac(ci){
+  var c=facOf(ci); if(!c)return;
+  var q=(c.addr||'').trim();
+  if(!q){ findState.msg='住所、または「緯度,経度」を入れてください。'; findState.msgFor=ci; findState.hits=null; render(); return; }
+  var ll=parseLL(q);
+  if(ll){ cmSetFacCenter(ci, ll, null); return; }
+  findState.busy=true; findState.msg=''; findState.msgFor=ci; findState.hits=null; findState.hitsFor=ci; render();
+  addrSearch(q).then(function(hits){
+    findState.busy=false;
+    if(!hits.length){ findState.msg='見つかりませんでした。市区町村までの住所で試すか、Googleマップで出た「緯度,経度」を貼ってください。'; findState.hits=null; render(); return; }
+    if(hits.length===1){ cmSetFacCenter(ci, hits[0], hits[0].name); return; }
+    findState.hits=hits; findState.hitsFor=ci; render();
+  }).catch(function(){ findState.busy=false; findState.hits=null;
+    findState.msg='住所を調べられませんでした（通信が無いかもしれません）。「緯度,経度」を貼る方法も使えます。'; render(); });
+}
+function cmPickFacHit(ci,k){ var h=findState.hits&&findState.hits[k]; if(h) cmSetFacCenter(ci,h,h.name); }
+function cmSetFacCenter(ci,p,label){
+  var c=facOf(ci); if(!c)return;
+  c.center={lat:+(+p.lat).toFixed(6), lng:+(+p.lng).toFixed(6)};
+  if(label) c.addr=label;
+  findState.busy=false; findState.hits=null;
+  findState.msg='位置を決めました（右上の「保存」で確定します）。'; findState.msgFor=ci;
+  coursesCacheClear(); render();
+}
+/* 国土地理院の住所検索（APIキー不要・CORS 可。2026-12-01 実測）。ゴルフ場の名前では引けない */
+function addrSearch(q){
+  return fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q))
+    .then(function(r){ if(!r.ok)throw new Error('ng'); return r.json(); })
+    .then(function(j){ return (j||[]).filter(function(x){ return x&&x.geometry&&x.geometry.coordinates; }).slice(0,5)
+      .map(function(x){ return { name:(x.properties&&x.properties.title)||'', lng:+x.geometry.coordinates[0], lat:+x.geometry.coordinates[1] }; }); });
+}
 /* 「34.871,135.113」のような緯度経度をそのまま受ける */
 function parseLL(s){
   var m=String(s||'').trim().match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,，\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
@@ -2930,14 +3022,9 @@ function gmapFind(){
   if(!q){ findState.msg='ゴルフ場の住所か、「緯度,経度」を入れてください。'; render(); return; }
   var ll=parseLL(q);
   if(ll){ gmapGoTo(ll, '入力した座標'); return; }
-  findState.busy=true; findState.msg=''; findState.hits=null; render();
-  /* 国土地理院の住所検索（APIキー不要・CORS 可。2026-12-01 実測）。ゴルフ場の名前では引けないので住所で探す */
-  fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q))
-    .then(function(r){ if(!r.ok)throw new Error('ng'); return r.json(); })
-    .then(function(j){
+  findState.busy=true; findState.msg=''; findState.hits=null; findState.hitsFor=null; findState.msgFor=null; render();
+  addrSearch(q).then(function(hits){
       findState.busy=false;
-      var hits=(j||[]).filter(function(x){ return x&&x.geometry&&x.geometry.coordinates; }).slice(0,5)
-        .map(function(x){ return { name:(x.properties&&x.properties.title)||'', lng:+x.geometry.coordinates[0], lat:+x.geometry.coordinates[1] }; });
       if(!hits.length){ findState.msg='見つかりませんでした。市区町村までの住所で試すか、Googleマップで出た「緯度,経度」を貼ってください。'; }
       else if(hits.length===1){ gmapGoTo(hits[0], hits[0].name); return; }
       findState.hits=hits; render();
@@ -2946,12 +3033,17 @@ function gmapFind(){
       findState.msg='住所を調べられませんでした（通信が無いかもしれません）。Googleマップで出た「緯度,経度」を貼る方法も使えます。';
       render(); });
 }
+/* v3.15 住所と位置は「施設（コース）」が持つ。ホールごとではない */
+function facOf(ci){ return (coursesEdit||[])[ci]||null; }
+function facCenter(ci){ var c=facOf(ci); return (c&&c.center&&c.center.lat!=null)?{lat:+c.center.lat,lng:+c.center.lng}:null; }
 function gmapGoTo(p, label){
   if(!gprev)return;
-  gprev.center={lat:+(+p.lat).toFixed(6), lng:+(+p.lng).toFixed(6)};
+  var c=facOf(gprev.ci); if(!c)return;
+  c.center={lat:+(+p.lat).toFixed(6), lng:+(+p.lng).toFixed(6)};
+  if(label && label!=='入力した座標') c.addr=label;
   findState.hits=null; findState.busy=false;
-  findState.msg=(label?('「'+label+'」'):'')+'に移動しました。写真を見ながらグリーンを置いてください。';
-  gmapS.ready=false; gmapS.north=false; gmapS.aimFix=null; render();
+  findState.msg=(label?('「'+label+'」'):'')+'に移動しました。この位置は施設「'+(c.name||'')+'」に覚えました（右上の「保存」で確定）。';
+  coursesCacheClear(); gmapS.ready=false; gmapS.north=false; gmapS.aimFix=null; render();
 }
 function gmapPickHit(i){ var h=findState.hits&&findState.hits[i]; if(h) gmapGoTo(h, h.name); }
 /* ラウンド外の地図での A/B 切替（このホールだけ。下書きの中の表示用） */
