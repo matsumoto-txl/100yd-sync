@@ -269,7 +269,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.11';
+const APP_VERSION='3.12';
 const APP_BUILD='2026-12-01';/*v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -2528,7 +2528,9 @@ function openGmapPreview(ci,ni,i){
   var c=(coursesEdit||[])[ci]; if(!c)return; var n=c.nines[ni]; if(!n)return;
   /* ★元に戻せるよう、開いた時点の値を控えておく（下書きの中の「このホールだけ取り消し」用） */
   var cp=function(v){ return v?JSON.parse(JSON.stringify(v)):null; };
-  gprev={ ci:ci, ni:ni, i:i, fac:c.name||'', nine:n, gkey:null,
+  /* 同じ 9h を見ている間は「保存したホール」の覚えを引き継ぐ（次 › で移っても消さない） */
+  var keep=(gprev && gprev.ci===ci && gprev.ni===ni && gprev.saved)?gprev.saved:[];
+  gprev={ ci:ci, ni:ni, i:i, fac:c.name||'', nine:n, gkey:null, saved:keep,
           orig:{ tee:cp(n.tees&&n.tees[i]), green:cp(n.greens&&n.greens[i]) },
           changed:{ tee:false, green:false },
           hole:{ __nine:n, __prev:true, posInHalf:i, half:0,
@@ -2824,6 +2826,36 @@ function gmapPrevUndo(){
     n.greens[i]=o.green?JSON.parse(JSON.stringify(o.green)):null; gprev.changed.green=false; }
   coursesCacheClear(); gmapS.ready=false; render();
 }
+/* v3.12 ラウンド外の地図で、このホールの分だけコースマスターへ保存する。
+   ★9ホール置いてから「‹ 戻る → 保存」まで持ち帰るのは、途中で消える危険が大きい。
+     1ホールごとに確定できるようにする（ラウンド中の地図は、もともとホールごとに保存できる） */
+function gmapPrevSaveHole(){
+  if(!gprev)return;
+  if(!gprev.changed.tee && !gprev.changed.green){ alert('このホールで変えたところがありません。'); return; }
+  var n=gprev.nine, i=gprev.i;
+  var list=DB.courses(), mf=null, mn=null;
+  list.forEach(function(c){ (c.nines||[]).forEach(function(x){ if(x.id && n.id && x.id===n.id){ mf=c; mn=x; } }); });
+  if(!mn){ alert('この 9h は、まだコースマスターに入っていません。\n\n「‹ 戻る」でコース編集に戻り、右上の「保存」を一度押してから、やり直してください。'); return; }
+  var what=[gprev.changed.tee?'ティー':null, gprev.changed.green?'グリーン':null].filter(Boolean).join('と');
+  var hadT=gprev.changed.tee && Array.isArray(mn.tees) && mn.tees[i] && mn.tees[i].lat!=null;
+  var hadG=gprev.changed.green && Array.isArray(mn.greens) && !!mn.greens[i];
+  if(!confirm('「'+(mf.name||'')+' / '+(n.name||'')+'」No.'+gprev.hole.holeNo+' の'+what+'を、コースマスターに保存します。\n\n'
+    +((hadT||hadG)?'★前の位置は上書きされ、元には戻せません。\n\n':'')
+    +'次回のラウンドからも、この位置を使います。よろしいですか？')) return;
+  var cp=function(v){ return v?JSON.parse(JSON.stringify(v)):null; };
+  if(gprev.changed.tee){ if(!Array.isArray(mn.tees)||mn.tees.length!==9) mn.tees=[null,null,null,null,null,null,null,null,null];
+    mn.tees[i]=cp(n.tees&&n.tees[i]); }
+  if(gprev.changed.green){ if(!Array.isArray(mn.greens)||mn.greens.length!==9) mn.greens=[null,null,null,null,null,null,null,null,null];
+    mn.greens[i]=cp(n.greens&&n.greens[i]); }
+  DB.saveCourses(list); coursesCacheClear();
+  /* 保存した値が、これからの「開いたときの位置」になる（↩ はここまで戻る） */
+  gprev.orig={ tee:cp(n.tees&&n.tees[i]), green:cp(n.greens&&n.greens[i]) };
+  gprev.changed={tee:false, green:false};
+  if(!Array.isArray(gprev.saved)) gprev.saved=[];
+  if(gprev.saved.indexOf(gprev.hole.holeNo)<0) gprev.saved.push(gprev.hole.holeNo);
+  render();
+  alert('保存しました。');
+}
 /* ラウンド外の地図での A/B 切替（このホールだけ。下書きの中の表示用） */
 function setPrevGreenPick(k){ if(!gprev)return; if(gprev.gkey===k)return;
   gprev.gkey=k; gmapS.ready=false; render(); }
@@ -2994,12 +3026,17 @@ function renderGmap(){
             +'<div class="gpick">'+pks.map(function(k){
               return '<button class="'+(gprev.gkey===k?'on':(pk===k?'eff':''))+'" style="flex:1" onclick="setPrevGreenPick(&#39;'+k+'&#39;)">'+esc(k)+'</button>'; }).join('')+'</div>'
             +'<div class="sm muted" style="margin-top:6px">いま地図に出ているのは「'+esc(pk||'－')+'」です。「🚩 グリーン」で動かすのも、この方だけです。</div></div>'):'')
-          +'<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">ここでの変更について</div>'
-          +'<div class="sm muted">置いたティー・グリーンは<b style="color:var(--text)">編集中の下書き</b>に入ります。'
-          +'「‹ 戻る」でコース編集に戻り、右上の<b style="color:var(--text)">「保存」</b>を押すと確定します。保存せずにキャンセルすると、この地図で置いたものも消えます。</div>'
-          +(chg?('<div class="sm" style="margin-top:6px; color:var(--amber); font-weight:700">このホールで動かしたもの：'
-              +[gprev.changed.tee?'ティー':null, gprev.changed.green?'グリーン':null].filter(Boolean).join('・')+'（琥珀色で出ています）</div>'
-              +'<button class="ghostbtn" style="margin-top:8px" onclick="gmapPrevUndo()">↩ このホールを開いたときの位置に戻す</button>'):'')
+          +'<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">このホールの保存</div>'
+          +(chg?('<div class="sm" style="margin:0 0 8px; color:var(--amber); font-weight:700">このホールで動かしたもの：'
+              +[gprev.changed.tee?'ティー':null, gprev.changed.green?'グリーン':null].filter(Boolean).join('・')+'（琥珀色で出ています。まだ保存していません）</div>'
+              +'<button class="iconbtn primary" style="width:100%; min-height:54px; font-size:15px" onclick="gmapPrevSaveHole()">💾 このホールをコースマスターに保存</button>'
+              +'<button class="ghostbtn" style="margin-top:8px" onclick="gmapPrevUndo()">↩ このホールを開いたときの位置に戻す</button>')
+            :((gprev.saved&&gprev.saved.indexOf(h.holeNo)>=0)
+              ?'<div class="sm" style="color:var(--good); font-weight:700">✓ このホールは保存しました。「次のホール ›」へ進めます。</div>'
+              :'<div class="sm muted">ティー・グリーンを動かすと、ここに保存ボタンが出ます。</div>'))
+          +(gprev.saved&&gprev.saved.length?('<div class="sm muted" style="margin-top:8px">この 9h で保存したホール：'+gprev.saved.slice().sort(function(a,b){return a-b;}).join('・')+'</div>'):'')
+          +'<div class="sm muted" style="margin-top:8px; line-height:1.5">ここで保存すると、その<b style="color:var(--text)">ホールの分だけ</b>すぐ確定します（あとでキャンセルしても残ります）。'
+          +'保存せずに置いたぶんは<b style="color:var(--text)">下書き</b>のままで、「‹ 戻る」→ 右上の「保存」でまとめて確定、キャンセルすると消えます。</div>'
           +'</div>'; })())
       :('<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">ショット位置</div>'
     +'<button class="iconbtn primary" style="width:100%; min-height:54px; font-size:15px" onclick="markShotHere()">📍 いまの場所で打った</button>'
