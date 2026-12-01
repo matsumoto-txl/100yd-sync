@@ -269,7 +269,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.15';
+const APP_VERSION='3.16';
 const APP_BUILD='2026-12-01';/*v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -1357,20 +1357,24 @@ function pastCourses(){ const seen={}, out=[];
   DB.index().forEach(x=>{ const r=DB.round(x.id); if(!r||!r.course)return; const n=(r.course.name||'').trim();
     if(n&&!seen[n]){ seen[n]=1; out.push({name:n,id:x.id,date:r.date}); } }); return out; }
 function newRound(){ const st=DB.settings();
-  setup={ editing:null, date:todayStr(), courseName:'', tpl:null,
+  setup={ editing:null, date:todayStr(), courseName:'', courseNote:'', tpl:null,
     halves:[ mkSetupHalf(1,st), mkSetupHalf(10,st) ],
     players:[st.nickname||'自分','','',''], puttRec:[true,false,false,false], myPar:[0,0,0,0], logLevel:st.logLevel };
   S.view='setup'; render(); }
 function mkSetupHalf(startHole,st){ return { name:'', startHole, pars:Array(9).fill(4), yards:Array(9).fill(st.teeDefault[4]||350) }; }
 function editSetup(){ const r=S.round, st=DB.settings();
-  setup={ editing:r.roundId, date:r.date, courseName:(r.course.name||''), tpl:null,
+  /* v3.16 既存ラウンドは name に「（南→東）（AI補完）」まで入っているので、コース名とメモに切り分ける */
+  const sp=splitCourseTitle(r.course);
+  setup={ editing:r.roundId, date:r.date, courseName:sp.facName, courseNote:sp.note, tpl:null,
     halves:r.course.halves.map(hf=>({ name:hf.name, startHole:hf.startHole, pars:hf.pars.slice(), yards:(hf.yards||hf.pars.map(p=>st.teeDefault[p]||350)).slice() })),
     players:[0,1,2,3].map(i=>(r.players[i]&&r.players[i].name)||''), puttRec:[0,1,2,3].map(i=>i===0||!!(r.players[i]&&r.players[i].puttRec)),
     myPar:[0,1,2,3].map(i=>myParOff(r.players[i])), logLevel:r.logLevel };
   setup.players[0]=setup.players[0]||'自分';
   S.view='setup'; render(); }
 function loadTpl(id){ const r=DB.round(id); if(!r)return;
-  setup.courseName=r.course.name||setup.courseName;
+  /* v3.16 コース名だけを入れる（ラウンド名の装飾は持ち込まない） */
+  const sp=splitCourseTitle(r.course);
+  setup.courseName=sp.facName||setup.courseName;
   setup.halves=r.course.halves.map(hf=>({ name:hf.name, startHole:hf.startHole, pars:hf.pars.slice(), yards:(hf.yards||[]).slice() }));
   setup.tpl=id; render(); }
 /* コースマスターから流し込む（選ぶと下の前半/後半表へ反映・以後も手で修正可） */
@@ -1411,8 +1415,10 @@ function renderSetup(){
   $('app').innerHTML=`
     <h2>日付</h2><div class="card"><input type="date" value="${setup.date}" oninput="setup.date=this.value"></div>
     ${masterCard}
-    <h2>コース名</h2><div class="card"><input type="text" value="${esc(setup.courseName)}" placeholder="例：○○カントリークラブ" oninput="setup.courseName=this.value">
-      <div class="sm muted" style="margin-top:6px">上で施設を選べば自動で入ります。マスターに無いコースのときだけ、ここに直接書いてください。</div></div>
+    <h2>コース名</h2><div class="card"><input type="text" value="${esc(setup.courseName)}" placeholder="例：○○カントリークラブ" oninput="setup.courseName=this.value; renderSetupTitle()">
+      <div class="sm muted" style="margin-top:6px; line-height:1.5">★ここは<b style="color:var(--text)">コース（施設）の名前だけ</b>。回ったハーフやメモは入れないでください（コースマスターの照合に使います）。上で施設を選べば自動で入ります。</div>
+      <div class="setline" style="margin:10px 0 4px"><span class="slab">メモ</span><input type="text" value="${esc(setup.courseNote||'')}" placeholder="例：AI補完／復元→修正（任意）" oninput="setup.courseNote=this.value; renderSetupTitle()"></div>
+      <div class="sm" id="setuptitle" style="margin:2px; color:var(--muted)">${esc('このラウンドの名前：'+roundTitle((setup.courseName||'').trim()||'コース未設定', setup.halves, setup.courseNote))}</div></div>
     ${pc.length?`<h2>履歴から取り込む</h2><div class="card">
       <div class="setline" style="margin-bottom:4px"><span class="slab">過去のラウンド</span><select onchange="loadTpl(this.value)"><option value="">– 選択 –</option>${pc.map(c=>`<option value="${c.id}" ${setup.tpl===c.id?'selected':''}>${esc(c.name)}（${c.date}）</option>`).join('')}</select></div>
       <div class="sm muted" style="line-height:1.5">マスターに無いコースを、過去のラウンドから持ってくるときに使います。選ぶと下の前半／後半に流し込みます。<b style="color:var(--text)">開始すると、その内容はコースマスターにも入ります。</b></div></div>`:''}
@@ -1427,18 +1433,22 @@ function renderSetup(){
 }
 function commitSetup(){
   const halves=setup.halves.map(h=>({ name:(h.name||'').trim(), startHole:+h.startHole||1, pars:h.pars.slice(), yards:h.yards.slice() }));
-  const cname=(setup.courseName||'').trim() || [halves[0].name,halves[1].name].filter(Boolean).join(' / ') || 'コース未設定';
+  /* v3.16 コース名（施設）と、ラウンドの名前を分ける。
+     facName＝マスターと突き合わせる名前／name＝画面に出すラウンド名（コース名＋ホール＋メモ） */
+  const facName=(setup.courseName||'').trim() || [halves[0].name,halves[1].name].filter(Boolean).join(' / ') || 'コース未設定';
+  const note=(setup.courseNote||'').trim();
+  const cname=roundTitle(facName, halves, note);
   const players=playersOf(setup.players, setup.puttRec, setup.myPar);
   if(setup.editing){ const r=S.round;
-    r.date=setup.date; r.logLevel=setup.logLevel; r.course={name:cname,halves}; r.players=players;
+    r.date=setup.date; r.logLevel=setup.logLevel; r.course={name:cname, facName:facName, note:note||undefined, halves}; r.players=players;
     r.holes.forEach((h,i)=>{ const hi=i<9?0:1, pos=i%9, HH=halves[hi];
       h.half=hi; h.posInHalf=pos; h.holeNo=HH.startHole+pos; h.par=HH.pars[pos]; h.yard=HH.yards[pos]; });
-    save(); upsertCourseMaster(cname, halves); S.view='card'; render(); return; }
+    save(); upsertCourseMaster(facName, halves); S.view='card'; render(); return; }
   const id=todayStr()+'-'+String(Date.now()).slice(-4)+'-'+String(Math.floor(Math.random()*1000));
   const holes=[...Array(18)].map((_,i)=>{ const hi=i<9?0:1, pos=i%9, HH=halves[hi];
     return { holeNo:HH.startHole+pos, half:hi, posInHalf:pos, par:HH.pars[pos], yard:HH.yards[pos], scores:{}, puttScore:null, note:'', owner:null }; });
-  S.round={ roundId:id, date:setup.date, logLevel:setup.logLevel, course:{name:cname,halves}, players, holes, themes:['',''] };
-  save(); upsertCourseMaster(cname, halves); S.half=0; S.view='card'; render();
+  S.round={ roundId:id, date:setup.date, logLevel:setup.logLevel, course:{name:cname, facName:facName, note:note||undefined, halves}, players, holes, themes:['',''] };
+  save(); upsertCourseMaster(facName, halves); S.half=0; S.view='card'; render();
 }
 
 /* ============ アプリ設定 ============ */
@@ -1591,29 +1601,72 @@ function cmSave(){ const clean=(coursesEdit||[]).map(c=>({ id:c.id||cmUid('c-'),
       return o; }) }))
     .filter(c=>c.name || c.nines.length);
   DB.saveCourses(clean); coursesEdit=null; cmSel=null; cmWarn={}; backFromCourses(); }
+/* ===== v3.16 ラウンドの名前と、コース（施設）の名前を分ける =====
+   ラウンド名は「コース名（前半→後半）（メモ）」。マスターの照合は**コース名だけ**で行う。
+   既存のラウンドは `course.name` に全部入っているので、そこから切り出す（書き換えはしない） */
+function halvesLabel(halves){ try{
+  var a=((halves[0]&&halves[0].name)||'').trim(), b=((halves[1]&&halves[1].name)||'').trim();
+  return (a&&b)?('（'+a+'→'+b+'）'):''; }catch(e){ return ''; } }
+function roundTitle(facName, halves, note){
+  return (facName||'コース未設定')+halvesLabel(halves)+((note||'').trim()?('（'+note.trim()+'）'):''); }
+/* 既存ラウンドの `course.name` から「コース名」と「メモ」を切り出す */
+function splitCourseTitle(course){
+  var full=((course&&course.name)||'').trim();
+  if(course&&course.facName) return { facName:(course.facName||'').trim(), note:((course.note||'')+'').trim() };
+  if(!full) return { facName:'', note:'' };
+  /* ① マスターの施設名で前方一致するものがあれば、それがコース名 */
+  var fn='', rest=full;
+  try{ var best=null;
+    DB.courses().forEach(function(c){ var n=(c.name||'').trim();
+      if(n && full.indexOf(n)===0 && (!best||n.length>best.length)) best=n; });
+    if(best){ fn=best; rest=full.slice(best.length); } }catch(e){}
+  /* ② 無ければ、最初の「（」の手前まで */
+  if(!fn){ var i=full.indexOf('（'); if(i<0)i=full.indexOf('(');
+    if(i>0){ fn=full.slice(0,i).trim(); rest=full.slice(i); } else { fn=full; rest=''; } }
+  /* ③ 残りから前半→後半のラベルを外し、のこりをメモにする */
+  var hl=halvesLabel((course&&course.halves)||[]);
+  if(hl && rest.indexOf(hl)>=0) rest=rest.replace(hl,'');
+  rest=rest.replace(/^[（(]\s*/,'').replace(/\s*[）)]$/,'').trim();
+  return { facName:fn, note:rest };
+}
+function facNameOfRound(r){ try{ return splitCourseTitle(r&&r.course).facName; }catch(e){ return ''; } }
+/* 「このコースはマスターに登録しない」の覚え（コース名の一覧） */
+const CMSKIP=NS+'cmskip';
+function cmSkipList(){ try{ return JSON.parse(localStorage.getItem(CMSKIP)||'[]')||[]; }catch(e){ return []; } }
+function cmSkipAdd(nm){ try{ var a=cmSkipList(); nm=(nm||'').trim(); if(!nm)return;
+  if(a.indexOf(nm)<0){ a.push(nm); localStorage.setItem(CMSKIP, JSON.stringify(a)); } }catch(e){} }
+function cmSkipClear(){ try{ localStorage.removeItem(CMSKIP); }catch(e){} }
+function cmSkipThis(nm){
+  if(!confirm('「'+nm+'」は、コースマスターに登録しないことにします。\n\nこの案内は出なくなります（あとでコースマスターの下の「登録しないコースを戻す」で元に戻せます）。')) return;
+  cmSkipAdd(nm); render(); }
 /* v3.15 履歴 → コースマスター の反映ルート。
    開始/保存のときは upsertCourseMaster が自動で入れるが、それ以前のラウンドは入っていない。
    編集中の下書き（coursesEdit）に無いコースのラウンドを拾って、取り込めるようにする */
 function roundsNotInMaster(){ try{
-  var have={}; (coursesEdit||[]).forEach(function(c){ (c.nines||[]).forEach(function(n){
-    have[((c.name||'').trim())+'\u0000'+((n.name||'').trim())]=1; }); });
+  /* ★照合は「コース名」だけで行う。ラウンド名には（南→東）（AI補完）等が付くので、
+     そのまま比べると必ず食い違う（v3.16 で直した。松本さんの指摘） */
+  var have={}, skip={};
+  (coursesEdit||[]).forEach(function(c){ var cn=(c.name||'').trim(); if(!cn)return;
+    (c.nines||[]).forEach(function(n){ have[cn+'\u0000'+((n.name||'').trim())]=1; }); });
+  cmSkipList().forEach(function(n){ skip[n]=1; });
   var seen={}, out=[];
   DB.index().forEach(function(x){
     var r=DB.round(x.id); if(!r||!r.course)return;
-    var cn=(r.course.name||'').trim(); if(!cn||cn==='コース未設定')return;
+    var cn=facNameOfRound(r); if(!cn||cn==='コース未設定')return;
+    if(skip[cn])return;                       /* 「登録しない」と決めたコース */
     var miss=(r.course.halves||[]).some(function(hf,hi){
       var nm=((hf.name||'').trim())||(hi===0?'OUT':'IN');
       return !have[cn+'\u0000'+nm]; });
     if(!miss)return;
     var key=cn+'\u0000'+(r.course.halves||[]).map(function(hf,hi){return (hf.name||'')||(hi===0?'OUT':'IN');}).join('/');
     if(seen[key])return; seen[key]=1;
-    out.push({id:x.id, name:cn, date:r.date||''});
+    out.push({id:x.id, name:cn, title:(r.course.name||cn), date:r.date||''});
   });
   return out.slice(0,8);
 }catch(e){ return []; } }
 function cmFromRound(id){
   var r=DB.round(id); if(!r||!r.course){ alert('そのラウンドを読めませんでした。'); return; }
-  var cn=(r.course.name||'').trim();
+  var cn=facNameOfRound(r);
   if(!confirm('「'+cn+'」（'+(r.date||'')+'）の Par と距離を、コースマスターに取り込みます。\n\n'
     +'既にある施設・9h は触りません（非破壊）。\n右上の「保存」を押すまで確定しません。よろしいですか？')) return;
   var inc=[{ name:cn, nines:(r.course.halves||[]).map(function(hf,hi){
@@ -1778,11 +1831,14 @@ function renderCourses(){ const list=coursesEdit||[];
     <div class="frow" style="gap:8px; margin:0 0 4px"><button class="ghostbtn" style="flex:1" onclick="cmImportFile()">📥 JSONから取り込み</button><button class="ghostbtn" style="flex:1" onclick="cmExportFile()">📤 JSONで書き出し</button></div>
     <button class="ghostbtn" style="margin:0 0 4px" onclick="cmImportBundled()">🛰 グリーン座標を読み込む（このアプリに入っている4コース）</button>
     <button class="ghostbtn" style="margin:0 0 4px; border-color:var(--accent); color:var(--accent); font-weight:800" onclick="cmPhotoStart()">📷 写真から取り込み（スコアカードをAIで読み取り）</button>
-    ${(()=>{ const rr=roundsNotInMaster(); return rr.length
-      ?`<div class="card" style="margin:4px 0; border-color:var(--amber)"><div class="sm" style="font-weight:800; color:var(--amber); margin-bottom:6px">📜 マスターに無い過去のラウンドが ${rr.length} 件あります</div>
-         ${rr.map(x=>`<button class="ghostbtn" style="margin-top:6px; text-align:left" onclick="cmFromRound('${x.id}')">${esc(x.name)}　<span style="color:var(--muted)">${x.date}</span>　→ 取り込む</button>`).join('')}
-         <div class="sm muted" style="margin-top:6px; line-height:1.5">Par と距離を、そのラウンドの内容からマスターへ入れます（既にある施設・9h は触りません）。</div></div>`
-      :''; })()}
+    ${(()=>{ const rr=roundsNotInMaster(), sk=cmSkipList(); return (rr.length
+      ?`<div class="card" style="margin:4px 0; border-color:var(--amber)"><div class="sm" style="font-weight:800; color:var(--amber); margin-bottom:6px">📜 マスターに無いコースが ${rr.length} 件あります</div>
+         ${rr.map(x=>`<div class="frow" style="margin-top:6px; gap:6px; align-items:stretch">
+            <button class="ghostbtn" style="margin-top:0; flex:1; text-align:left" onclick="cmFromRound('${x.id}')"><b>${esc(x.name)}</b> → 取り込む<br><span class="sm" style="color:var(--muted)">${esc(x.title)}　${x.date}</span></button>
+            <button class="ghostbtn" style="margin-top:0; flex:0 0 auto; width:auto; padding:8px 10px; white-space:nowrap" onclick="cmSkipThis('${esc(x.name).replace(/'/g,'&#39;')}')">登録しない</button></div>`).join('')}
+         <div class="sm muted" style="margin-top:6px; line-height:1.5">コース名だけで照合しています（ラウンド名の「（南→東）」「（AI補完）」等は見ません）。<br>Par と距離を、そのラウンドの内容からマスターへ入れます（既にある施設・9h は触りません）。</div></div>`
+      :'')
+      +(sk.length?`<div class="sm muted" style="margin:4px 2px 8px">登録しないコース：${esc(sk.join('・'))}　<button class="ghostbtn" style="margin-top:4px; width:auto; padding:6px 10px; display:inline-block" onclick="if(confirm('「登録しない」の設定を全部戻しますか？')){cmSkipClear();render();}">戻す</button></div>`:''); })()}
     <div class="sm muted" style="margin:0 2px 8px">取り込みは<b>非破壊</b>（同名の施設・9hは追加せず既存を維持）。確認後「保存」で確定。</div>
     ${list.length?list.map((_,ci)=>facRow(ci)).join(''):'<div class="card"><div class="sm muted">まだコースマスターがありません。ラウンドを開始/保存すると自動保存されます。手動追加は下のボタンから。</div></div>'}
     <div style="margin-top:14px"><button class="ghostbtn" onclick="cmAddFac()">＋ 施設を追加</button></div>
@@ -1897,6 +1953,9 @@ function renderCard(){
   $('topsub').textContent=esc(r.course.name||'ラウンド')+' ・ '+r.date;
   $('topbtns').innerHTML=`<button class="iconbtn" onclick="openStats()">📈 スタッツ</button> <button class="iconbtn" onclick="aiBulkStart()">🤖 一括解析</button> <button class="iconbtn" onclick="openAnalysis()">📊 パット分析</button> <button class="iconbtn" onclick="editSetup()">⚙ 設定</button>`;
 }
+/* v3.16 入力のたびに画面全体を描き直すとフォーカスが飛ぶので、ラウンド名の行だけ差し替える */
+function renderSetupTitle(){ try{ var el=document.getElementById('setuptitle'); if(!el)return;
+  el.textContent='このラウンドの名前：'+roundTitle((setup.courseName||'').trim()||'コース未設定', setup.halves, setup.courseNote); }catch(e){} }
 function setHalf(h){ S.half=h; renderCard(); }
 /* ===== v3.03 メモを見返す（ラウンドの全ホールのメモを1画面に） ===== */
 let memoOnly=true;
