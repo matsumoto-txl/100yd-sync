@@ -107,12 +107,23 @@
   .cbadge.warn{ background:var(--bad); color:#fff; } .cbadge.dim{ opacity:.4; }
 
   .srow{ border:1px solid var(--border); border-radius:12px; padding:10px; margin-top:10px; background:var(--surface); }
-  .srowhead{ display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+  /* v3.17 ペナの3択と自動○×のバッジが増えたぶん、狭い画面では折り返す（✕がカードからはみ出していた） */
+  .srowhead{ display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap; row-gap:8px; }
   .seq{ width:26px; height:26px; border-radius:8px; background:var(--surface3); color:var(--muted); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex:0 0 auto; }
   .cname{ font-weight:800; font-size:17px; } .cname.non{ color:var(--muted); font-weight:700; font-size:15px; }
-  .pnlab{ font-size:11px; font-weight:800; color:var(--muted); border:1px solid var(--border); border-radius:7px; padding:4px 6px; }
-  .pensel{ padding:8px 20px 8px 8px; font-size:14px; min-width:58px; }
-  .pensel.act{ border-color:var(--bad); color:var(--bad); }
+  /* v3.17 ペナルティ専用の3択（打数が変わる唯一の入力なので 0 以外は赤） */
+  .pensel2{ padding:10px 18px 10px 7px; font-size:13px; min-width:80px; }
+  .pensel2.act{ border-color:var(--bad); color:var(--bad); font-weight:800; background:rgba(255,93,93,.10); }
+  /* v3.17 SGからの自動○×。入力ではなく「押すと説明が出る」ボタン。
+     入力欄と見分けるため背景は透明・枠は点線にして、ペナのプルダウンと混ざらないようにする */
+  .autores{ flex:0 0 auto; appearance:none; cursor:pointer; min-width:38px; min-height:40px; text-align:center;
+    font-weight:800; font-size:15px; border-radius:8px; padding:6px 4px;
+    border:1px dashed var(--border); background:transparent; color:var(--muted); font-family:inherit; }
+  .autores.ok{ color:var(--good); border-color:rgba(62,203,122,.55); }
+  .autores.ng{ color:var(--amber); border-color:rgba(240,180,41,.55); }
+  .autores.mid{ color:var(--text); }
+  .autores.non{ font-size:12px; font-weight:700; }
+  .manres{ font-size:11px; font-weight:700; color:var(--muted); margin:-2px 0 6px 32px; }
   .ydbox{ background:#e8eaed; color:#0f1115; font-weight:800; min-width:66px; padding:8px 12px; text-align:center; text-align-last:center; background-image:none; }
   .delx{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid rgba(255,93,93,.4); background:rgba(255,93,93,.12); color:var(--bad); font-weight:800; font-size:13px; border-radius:10px; min-height:40px; min-width:44px; }
   .cstrip{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 6px; -webkit-overflow-scrolling:touch; }
@@ -269,8 +280,8 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.16';
-const APP_BUILD='2026-12-01';/*v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
+const APP_VERSION='3.17';
+const APP_BUILD='2026-12-04';/*v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
 const NS='golf.v2.';
@@ -283,14 +294,19 @@ function normClubs(arr){ return arr.map(c=> typeof c==='string'?{name:c,dist:bas
 const DB={
   settings(){ const def={ nickname:'', teeDefault:{3:150,4:350,5:480}, logLevel:3,
       units:{toGreen:'y', approach:'y', putt:'歩'}, clubs:baseClubs(), tags:defTags(),
-      startClubs:{first:'1W', second:'5I', approach:'PW'} };
+      startClubs:{first:'1W', second:'5I', approach:'PW'},
+      /* v3.17 追加（既存の設定には無いので既定値で補う。後方互換） */
+      teeStd:{3:165,4:400,5:510},            /* SGのティー基準にする「そのParの標準距離」 */
+      autoRes:{good:0.20, bad:-0.30, min:30} /* 自動○×のしきい値（自分の中央値からの差）と最少件数 */ };
     const s=JSON.parse(localStorage.getItem(NS+'settings')||'null')||{};
     return { nickname:s.nickname||def.nickname, logLevel:s.logLevel||def.logLevel,
       teeDefault:Object.assign({},def.teeDefault,s.teeDefault||{}),
       units:Object.assign({},def.units,s.units||{}),
       clubs:(s.clubs&&s.clubs.length)?normClubs(s.clubs):def.clubs,
       tags:mergeTags(def.tags,s.tags),
-      startClubs:Object.assign({},def.startClubs,s.startClubs||{}) }; },
+      startClubs:Object.assign({},def.startClubs,s.startClubs||{}),
+      teeStd:Object.assign({},def.teeStd,s.teeStd||{}),
+      autoRes:Object.assign({},def.autoRes,s.autoRes||{}) }; },
   saveSettings(s){ const j=JSON.stringify(s); localStorage.setItem(NS+'settings',j);
     /* #1 設定の自動バックアップ（別キー・"settings"で始まらない名前にして万一の消失に巻き込まれにくく） */
     try{ localStorage.setItem(SBAK,j); localStorage.setItem(SBAK+'.at', new Date().toISOString()); }catch(e){} },
@@ -654,7 +670,14 @@ async function runDiagnose(){ if(!getKey()){ if(confirm('Gemini APIキーが未�
   aiBusy=false; render(); }
 /* 録音→文字起こし */
 function blobB64(blob){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(blob); }); }
-const RECPROMPT='以下の音声はゴルフのラウンド中の口頭メモです。日本語で正確に文字起こししてください。クラブ名（ドライバー/3W/5W/ユーティリティ/5I〜9I/PW/AW/SW/パター）、番手、ヤードや歩などの数字と単位、ライ・傾斜（つま先上がり・左足下がり・上り下り等）、ダフリ・トップ・引っ掛け・プッシュ等のミス用語を正しく。要点のみ簡潔に、前置きや解説は不要で本文だけ。';
+/* ★v3.17 クラブ名を設定の番手から作る（松本さん確定 2026-12-04 問8）。
+   v3.16 までは「ドライバー/3W/5W/ユーティリティ/5I〜9I/PW/AW/SW/パター」とこの文に固定で書いてあり、
+   取り込み側（buildRows）は設定の番手と完全一致しか採らなかったため、「ドライバー」と書き起こされた打は番手が空で入っていた。 */
+function recPrompt(){ var cn=[]; try{ cn=clubNames(); }catch(e){}
+  return '以下の音声はゴルフのラウンド中の口頭メモです。日本語で正確に文字起こししてください。'
+    +(cn.length?('クラブ名はこの表記にそろえてください（'+cn.join('／')+'）。口頭で「ドライバー」「パター」「ユーティリティ」「7番」などと言っていても、この表記に直してください。'):'クラブ名・番手を正しく。')
+    +'ヤードや歩などの数字と単位、ライ・傾斜（つま先上がり・左足下がり・上り下り等）、ダフリ・トップ・引っ掛け・プッシュ等のミス用語、OB・ペナルティの有無を正しく。'
+    +'要点のみ簡潔に、前置きや解説は不要で本文だけ。'; }
 async function toggleRec(target){ if(recState==='transcribing')return;
   if(recState==='rec'){ if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop(); return; }
   if(!getKey()){ if(confirm('Gemini APIキーが未設定です。アプリ設定で設定しますか？'))openAppSettings(); return; }
@@ -664,7 +687,7 @@ async function toggleRec(target){ if(recState==='transcribing')return;
     mr.ondataavailable=e=>{ if(e.data&&e.data.size)recChunks.push(e.data); };
     mr.onstop=async ()=>{ stream.getTracks().forEach(t=>t.stop()); recState='transcribing'; render();
       try{ const mime=(mr.mimeType||'audio/webm'); const blob=new Blob(recChunks,{type:mime}); const b64=await blobB64(blob);
-        const txt=await geminiAudio(b64, mime.split(';')[0], RECPROMPT);
+        const txt=await geminiAudio(b64, mime.split(';')[0], recPrompt());
         const h=S.round.holes[recHole!=null?recHole:S.detailHole];
         if(h){ if(recTarget==='note2'){ var p=recPuttPid?matePuttOf(h,recPuttPid,true):(h.owner||(h.owner=mkOwner(h.par))).putt; p.note2=(p.note2?p.note2+'\n':'')+txt.trim(); if(recPuttPid===curPuttPid())putInput.note2=p.note2; if(p.draft)p.draft.note2=p.note2; }
           else if(recTarget==='memo2'){ h.memo2=(h.memo2?h.memo2+'\n':'')+txt.trim(); } /* v3.03 同伴者・出来事メモ */
@@ -712,7 +735,7 @@ async function transcribeClips(){ if(recState!=='idle')return;
   if(!curClips.length){ alert('録音クリップがありません'); return; }
   if(!getKey()){ if(confirm('Gemini APIキーが未設定です。アプリ設定で設定しますか？'))openAppSettings(); return; }
   const hole=S.detailHole, rk=clipRK(hole), clips=curClips.slice(), n=clips.length; recState='transcribing'; render();
-  try{ const parts=[{text:'これは同じゴルフホールで、ショットごとに順番に録音した'+n+'個の音声メモです。各音声を順番に、それぞれ「'+'○打目: 内容'+'」の形式（1つ目=1打目、2つ目=2打目…）で改行区切りにして日本語で正確に文字起こししてください。'+RECPROMPT}];
+  try{ const parts=[{text:'これは同じゴルフホールで、ショットごとに順番に録音した'+n+'個の音声メモです。各音声を順番に、それぞれ「'+'○打目: 内容'+'」の形式（1つ目=1打目、2つ目=2打目…）で改行区切りにして日本語で正確に文字起こししてください。'+recPrompt()}];
     clips.forEach(function(c){ parts.push({inlineData:{mimeType:c.mime, data:c.b64}}); });
     const txt=await geminiCall(parts);
     const h=S.round.holes[hole]; if(h){ h.note=(h.note?h.note+'\n':'')+txt.trim(); save(); }
@@ -723,20 +746,44 @@ async function transcribeClips(){ if(recState!=='idle')return;
 /* ============ AI②：メモ→1打ごとに構造化（確認プレビュー付き・非破壊） ============ */
 function mergeArr(dst,src){ (src||[]).forEach(t=>{ if(t&&dst.indexOf(t)<0)dst.push(t); }); }
 function clubNames(){ return DB.settings().clubs.map(c=>c.name); }
+/* ★v3.17 口語のクラブ名を、設定の番手へ寄せる（松本さん確定 2026-12-04 問8）。
+   設定の番手の綴りから機械的に作るので、番手を増やしたり名前を変えても追随する。 */
+const CLUB_WORD={ '1W':['ドライバー','ドライバ','DR','1番ウッド','ワンウッド'],
+  '3W':['3番ウッド','3ウッド','スプーン'], '5W':['5番ウッド','5ウッド','クリーク'], '7W':['7番ウッド','7ウッド'],
+  'PW':['ピッチングウェッジ','ピッチング'], 'AW':['アプローチウェッジ','ギャップウェッジ'],
+  'SW':['サンドウェッジ','サンド'], 'PT':['パター'] };
+function clubAliasMap(){ const map={}, names=clubNames();
+  const put=(k,n)=>{ k=String(k).replace(/\s/g,'').toUpperCase(); if(k&&map[k]==null)map[k]=n; };
+  names.forEach(function(n){ put(n,n); (CLUB_WORD[n]||[]).forEach(function(w){ put(w,n); });
+    let m=/^(\d+)I$/.exec(n); if(m){ put(m[1]+'番',n); put(m[1]+'番アイアン',n); put(m[1]+'アイアン',n); put('アイアン'+m[1],n); }
+    m=/^(\d+)(U|UT)$/.exec(n); if(m){ put(m[1]+'番ユーティリティ',n); put(m[1]+'ユーティリティ',n); put(m[1]+'UT',n); put(m[1]+'H',n); put(m[1]+'番ハイブリッド',n); }
+    m=/^(\d+)W$/.exec(n); if(m){ put(m[1]+'番ウッド',n); put(m[1]+'ウッド',n); } });
+  /* 「ユーティリティ」とだけ言われたら、設定にある最初のU番手に寄せる */
+  const u=names.filter(function(n){ return /^\d+(U|UT)$/.test(n); })[0];
+  if(u){ put('ユーティリティ',u); put('UT',u); put('ハイブリッド',u); }
+  return map; }
+function normClub(v){ if(!v)return null; const names=clubNames();
+  if(names.indexOf(v)>=0)return v;
+  return clubAliasMap()[String(v).replace(/\s/g,'').toUpperCase()]||null; }
 function extractPrompt(noteText){ const t=DB.settings().tags, cn=clubNames(); const pu=DB.settings().units.putt; const L=a=>'['+(a||[]).join('、')+']';
   return 'あなたはゴルフ記録の構造化アシスタントです。以下の「ホールのメモ」を読み、1打ずつに分解して【JSONオブジェクトのみ】を出力してください。前置き・解説・コードフェンスは禁止。\n'
-    +'出力スキーマ:\n{"shots":[{"stage":"through|putt","club":<番手 or null>,"pre":[..],"post":[..],"yard":<残りヤード数 or null>,"dist":<パットの距離('+pu+') or null>,"slope":<パットの傾斜('+pu+'・整数。上り=+／下り=−) or null>,"line":<"フック"|"まっすぐ"|"スライス" or null>,"r2":<パットの結果の距離('+pu+'・整数。オーバー=+／ショート=−／距離ぴったり=0) or null>,"result":<"カップイン"|"OK"|"外れ" or null>,"lie":<"FW"|"ラフ"|"バンカー"|"ON"|"花道"|"カラー"|"OB・ペナ"|"林・他" or null>,"res":<"〇"|"×"|"+1"|"+2" or null>,"note":<語彙に無い補足 or "">}],"leftover":<全体補足 or "">}\n'
+    /* v3.17 "res"（〇×）は廃止し、罰打の数 "pen" だけを出させる（松本さん確定 2026-12-04 問8②）。
+       〇× はアプリ側が SG から自動で判定するため、AIに出来を判断させない。
+       パットの結果は "result" 1本だけ（v3.16 までは result と r1 を二重に持っていた・問8④）。 */
+    +'出力スキーマ:\n{"shots":[{"stage":"shot|putt","club":<番手 or null>,"pre":[..],"post":[..],"yard":<残りヤード数 or null>,"dist":<パットの距離('+pu+') or null>,"slope":<パットの傾斜('+pu+'・整数。上り=+／下り=−) or null>,"line":<"フック"|"まっすぐ"|"スライス" or null>,"r2":<パットの結果の距離('+pu+'・整数。オーバー=+／ショート=−／距離ぴったり=0) or null>,"result":<"カップイン"|"OK"|"外れ" or null>,"lie":<"FW"|"ラフ"|"バンカー"|"ON"|"花道"|"カラー"|"OB・ペナ"|"林・他" or null>,"pen":<罰打の数 0|1|2>,"note":<語彙に無い補足 or "">}],"leftover":<全体補足 or "">}\n'
     +'ルール:\n'
     +'- lie=その打が止まった場所（着弾）。FW=フェアウェイ, ラフ, バンカー, ON=グリーンに乗った, 花道, カラー, OB・ペナ=OBまたはペナルティ, 林・他=林やその他トラブル。「乗った/オン」→ON。パットの lie は常に null。\n'
-    +'- res=その打の出来。会心/ナイス/いい感じ=「〇」, ダフリ/トップ/引っ掛け/プッシュ/チョロ/当り薄/大曲がり=「×」, OB/ペナルティは罰打1つ=「+1」・2つ=「+2」。可もなく不可もなくは null。\n'
-    +'- yard は「その打を打つ前」の残り距離。lie/res は「その打の後」の結果。\n'
-    +'- stage: グリーン上のパット=putt / それ以外の打（ティー・運び・グリーン周りの寄せやバンカーを含む）はすべて through。\n'
-    +'- club は次からのみ選ぶ（無ければ null）: '+L(cn)+'\n'
+    +'- pen=その打に付いた罰打の数。OB・池・アンプレヤブルなど1打罰=1、2打罰=2、罰が無ければ 0。\n'
+    +'- ★打の「出来（良し悪し）」は出力しないでください。ダフリ・トップ・ナイスなどの言葉は、その打の note に日本語のまま残してください。\n'
+    +'- yard は「その打を打つ前」の残り距離。lie/pen は「その打の後」の結果。\n'
+    +'- stage: グリーン上のパット=putt / それ以外の打（ティー・運び・グリーン周りの寄せやバンカーを含む）はすべて shot。\n'
+    +'- club は次の表記からのみ選ぶ（無ければ null）: '+L(cn)+'\n'
+    +'  メモに「ドライバー」「パター」「ユーティリティ」「7番」などと書かれていても、必ずこの表記に直す。\n'
     +'- pre=「状況」（打つ前の状況）、post=「狙い」（打つ前の狙い・意図・球筋・落とし所）。下記の固定タグからのみ選ぶ。\n'
     +'  状況(pre)='+L(t.through.pre)+'\n'
     +'  狙い(post)='+L(t.through.post)+'\n'
     +'- リストに無い言葉（打った後の気づき・反省・結果の球筋など）は pre/post に入れず、その打の note（＝キーポイント）に日本語のまま残す（捨てない）。全体の総括は leftover へ。\n'
-    +'- yard は through の残り距離(数値)。グリーン周りの寄せでも、残り距離が分かれば必ず入れる、dist はパットの距離('+pu+'・整数)。\n'
+    +'- yard は shot の残り距離(数値)。グリーン周りの寄せでも、残り距離が分かれば必ず入れる。dist はパットの距離('+pu+'・整数)。\n'
     +'- パットは【1stパット（グリーン上の最初のパット）だけ】を1件出す。2ndパット以降は出力しない。\n'
     +'- 1stパットの項目：dist=距離／slope=傾斜（「上り2歩」→2、「下り1」→-1。数字が無い「上り」「下り」だけなら null）／line=曲がりの読み（フック・まっすぐ・スライス）／r2=結果の距離（「1歩オーバー」→1、「2歩ショート」→-2、「距離は合っていた」→0）／result=結果（入った=カップイン、OKをもらった=OK、外した=外れ）。\n'
     +'- 明示されていない項目は推測せず null / 空配列。順序はメモの記述順に従う。\n'
@@ -745,21 +792,24 @@ function parseAiJson(txt){ let t=(txt||'').trim(); const m=t.match(/```(?:json)?
   const a=t.indexOf('{'), b=t.lastIndexOf('}'); if(a>=0&&b>a)t=t.slice(a,b+1); return JSON.parse(t); }
 function buildRows(parsed){ const m=DB.settings().tags, cn=clubNames();
   /* v2.35.0 旧アプローチ欄には書かない（画面に無い欄のため）。putt 以外は全部 through */
+  /* 保存キーは従来どおり through（スキーマは変えない）。AIには "shot" と言わせ、ここで読み替える */
   return (parsed.shots||[]).map(s=>{ let stage=(s.stage==='putt')?'putt':'through';
-    const club=cn.indexOf(s.club)>=0?s.club:null;
+    const club=normClub(s.club);   /* v3.17 口語のクラブ名も設定の番手に寄せる */
     const preM=stage==='putt'?[]:(m[stage].pre||[]), postM=stage==='putt'?m.putt:(m[stage].post||[]);
     const filt=(arr,master)=>{ const k=[],d=[]; (arr||[]).forEach(x=>{ if(typeof x!=='string')return; x=x.trim(); if(!x)return; (master.indexOf(x)>=0?k:d).push(x); }); return {k,d}; };
     const pf=filt(s.pre,preM), qf=filt(s.post,postM); let note=(s.note||'').trim();
     const dropped=pf.d.concat(qf.d); if(dropped.length)note=(note?note+' / ':'')+dropped.join('・');
     const result=['カップイン','OK','外れ'].indexOf(s.result)>=0?s.result:null;
     const lie=(LIES.indexOf(s.lie)>=0?s.lie:null);
-    const res=(['〇','×','+1','+2'].indexOf(s.res)>=0?s.res:null);
+    /* v3.17 〇× は受け取らない。罰打の数だけを受け取る（0〜2） */
+    const pen=Math.max(0,Math.min(2,Math.round(+s.pen||0)));
     const num=v=>(v==null||v===''||isNaN(+v))?null:+v;
     /* v3.03 パットは現行の1stパット形式（putt.first：dist/slope/read/r2/r1）で持つ。旧 details には書かない */
     const R1={'カップイン':'in','OK':'OK','外れ':'外れ'}, clampI=(v,a,b)=>(num(v)==null?null:Math.max(a,Math.min(b,Math.round(num(v)))));
     const pdist=num(s.dist), read=(['フック','まっすぐ','スライス'].indexOf(s.line)>=0?s.line:null);
-    return { stage, club, pre:pf.k, post:qf.k, yard:num(s.yard), dist:(pdist==null?null:(pdist<3?Math.round(pdist*2)/2:Math.round(pdist))), result, r1:(result?R1[result]:null),
-      slope:clampI(s.slope,-9,9), read, r2:clampI(s.r2,-15,15), lie, res, note, use:true, mode:'skip' }; }); }
+    /* v3.17 パットの結果は r1 の1本だけ（result はここで r1 に変換して捨てる。二重持ちをやめた） */
+    return { stage, club, pre:pf.k, post:qf.k, yard:num(s.yard), dist:(pdist==null?null:(pdist<3?Math.round(pdist*2)/2:Math.round(pdist))), r1:(result?R1[result]:null),
+      slope:clampI(s.slope,-9,9), read, r2:clampI(s.r2,-15,15), lie, pen, note, use:true, mode:'skip' }; }); }
 function aiExtractStart(){ if(!getKey()){ if(confirm('Gemini APIキーが未設定です。アプリ設定で設定しますか？'))openAppSettings(); return; }
   const h=H(), note=(h.note||'').trim();
   if(!note){ alert('このホールのメモが空です。先に録音（文字起こし）するか、メモを入力してください。'); return; }
@@ -781,11 +831,11 @@ function aiToggleUse(i){ aiExtract.rows[i].use=!aiExtract.rows[i].use; render();
 function aiSetStage(i,v){ aiExtract.rows[i].stage=(v==='putt'?'putt':'through'); render(); }
 function aiSetClub(i,v){ aiExtract.rows[i].club=v||null; render(); }
 function aiToggleTag(i,kind,t){ const arr=aiExtract.rows[i][kind], j=arr.indexOf(t); if(j>=0)arr.splice(j,1); else arr.push(t); render(); }
-function aiSetResult(i,v){ const r=aiExtract.rows[i]; r.result=(r.result===v?null:v); render(); }
 function aiSetR1(i,v){ const r=aiExtract.rows[i]; r.r1=(r.r1===v?null:v); render(); }
 function aiSetPf(i,field,v){ const r=aiExtract.rows[i]; if(field==='read'){ r.read=v||null; return; } r[field]=(v===''?null:+v); }
 function aiSetLie(i,v){ const r=aiExtract.rows[i]; r.lie=(r.lie===v?null:v); render(); }
-function aiSetRes(i,v){ aiExtract.rows[i].res=(v===''?null:v); render(); }
+/* v3.17 〇× の手入力は廃止。ここで選べるのは罰打の数だけ */
+function aiSetPen(i,v){ aiExtract.rows[i].pen=Math.max(0,Math.min(2,+v||0)); render(); }
 function aiSetDist(i,v){ aiExtract.rows[i].dist=(v===''?null:Math.round(+v)); }
 function aiSetMode(i,v){ aiExtract.rows[i].mode=v; render(); }
 function aiSetHole(v){ aiExtract.holeIdx=+v; render(); }
@@ -818,7 +868,8 @@ function renderAiExtract(){ $('topsub').textContent='AI：打の解析'; $('topb
           +pick('結果（距離）＋オーバー/−ショート','<select onchange="aiSetPf('+i+',\'r2\',this.value)">'+so(0,-15,15,r.r2)+'</select>')
           +'</div><div class="taglab">結果</div><div class="seg">'+[['in','in'],['OK','OK'],['外れ','外れ']].map(function(p){return '<div class="segopt '+(r.r1===p[0]?'on':'')+'" onclick="aiSetR1('+i+',\''+p[0]+'\')">'+p[1]+'</div>';}).join('')+'</div>'; } }
       else { body='<div class="taglab">着弾</div><div class="liestrip">'+LIES.map(function(Lx){return '<div class="liebtn '+(r.lie===Lx?'on':'')+'" onclick="aiSetLie('+i+',\''+esc(Lx)+'\')">'+esc(Lx)+'</div>';}).join('')+'</div>'
-        +'<div class="taglab">結果</div><div class="seg">'+[['〇','〇'],['-',''],['×','×'],['+1','+1'],['+2','+2']].map(function(p){return '<div class="segopt '+((r.res||'')===p[1]?'on':'')+'" onclick="aiSetRes('+i+',\''+p[1]+'\')">'+p[0]+'</div>';}).join('')+'</div>'
+        /* v3.17 〇× は廃止（SGから自動判定）。ここはペナルティだけ */
+        +'<div class="taglab">ペナルティ</div><div class="seg">'+[['なし',0],['＋1',1],['＋2',2]].map(function(p){return '<div class="segopt '+((r.pen||0)===p[1]?'on':'')+'" onclick="aiSetPen('+i+','+p[1]+')">'+p[0]+'</div>';}).join('')+'</div>'
         +'<div class="taglab">状況</div><div class="tags">'+chip(i,'pre',m[r.stage].pre,r.pre)+'</div>'
         +'<div class="taglab">狙い</div><div class="tags">'+chip(i,'post',m[r.stage].post,r.post)+'</div>'; }
     const conflict=stt.code==='conflict'?'<div class="frow" style="margin-top:8px; align-items:center"><span class="sm" style="color:var(--bad)">競合の扱い</span><div class="seg" style="flex:1"><div class="segopt '+(r.mode==='skip'?'on':'')+'" onclick="aiSetMode('+i+',\'skip\')">除外</div><div class="segopt '+(r.mode==='tagsonly'?'on':'')+'" onclick="aiSetMode('+i+',\'tagsonly\')">タグのみ追加</div><div class="segopt '+(r.mode==='overwrite'?'on':'')+'" onclick="aiSetMode('+i+',\'overwrite\')">上書き</div></div></div>':'';
@@ -861,8 +912,8 @@ function aiApply(){ const ax=aiExtract; if(!ax||!ax.rows)return;
     const arr=o[r.stage].shots; while(arr.length<=slot)arr.push(mkShot()); const s=arr[slot];
     const empty=(!s.club&&(!s.pre||!s.pre.length)&&(!s.post||!s.post.length)&&!s.note);
     const putNote=function(){ if(r.note)s.note=(s.note?s.note+' / ':'')+r.note; };
-    /* 着弾ライ・res は空のときだけ補完（非破壊） */
-    const putLieRes=function(){ if(r.lie&&!s.lie)s.lie=r.lie; if(r.res&&!s.res){ s.res=r.res; s.pen=(r.res==='+1'?1:r.res==='+2'?2:0); } };
+    /* 着弾ライ・ペナは空のときだけ補完（非破壊）。★v3.17 手入力の s.res には一切書かない */
+    const putLieRes=function(){ if(r.lie&&!s.lie)s.lie=r.lie; if(r.pen&&!(s.pen||0))s.pen=r.pen; };
     if(empty){ if(r.club)s.club=r.club; if(r.yard!=null)s.yard=r.yard; mergeArr(s.pre,r.pre); mergeArr(s.post,r.post); putNote(); putLieRes(); applied++; return; }
     if(s.club&&r.club&&s.club===r.club){ mergeArr(s.pre,r.pre); mergeArr(s.post,r.post); putNote(); putLieRes(); applied++; return; }
     if(r.mode==='overwrite'){ if(r.club)s.club=r.club; if(r.yard!=null)s.yard=r.yard; mergeArr(s.pre,r.pre); mergeArr(s.post,r.post); putNote(); putLieRes(); applied++; }
@@ -942,10 +993,11 @@ function resetPutInput(){ putInput={dist:'',slope:0,read:null,r1:null,r2:null,zo
 let aiExtract=null, aiExBusy=false;
 let aiBulk=null, aiBulkBusy=false; /* 一括バックフィル：{holeIdxs:[],pos:0,results:{hi:{rows,leftover,error?}},applied:0} */
 const $=id=>document.getElementById(id);
-function save(){ if(S.round){ DB.saveRound(S.round); flashSave(); } }
+/* 中央値は1打では動かないので、保存のたびに作り直さず5秒の使い回しに任せる（端末が重くならないように） */
+function save(){ if(S.round){ stampAutoRes(S.round); DB.saveRound(S.round); flashSave(); } }
 /* #13 メモ類のテキスト入力は1文字ごとに全保存すると重いのでデバウンス（350ms）。他操作・画面遷移の save() が随時確定するため取りこぼしは最小。 */
 var _saveT=null;
-function saveDebounced(){ if(!S.round)return; if(_saveT)clearTimeout(_saveT); _saveT=setTimeout(function(){ _saveT=null; if(S.round){ DB.saveRound(S.round); flashSave(); } },350); }
+function saveDebounced(){ if(!S.round)return; if(_saveT)clearTimeout(_saveT); _saveT=setTimeout(function(){ _saveT=null; if(S.round){ stampAutoRes(S.round); DB.saveRound(S.round); flashSave(); } },350); }
 function flashSave(){ const c=$('savechip'); c.classList.add('on'); clearTimeout(flashSave._t); flashSave._t=setTimeout(()=>c.classList.remove('on'),900); }
 function esc(s){ return (s||'').replace(/[&<>"'\\]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','\\':'&#92;'}[c])); }
 function H(){ return S.round.holes[S.detailHole]; }
@@ -1011,7 +1063,15 @@ function apprBanner(){ if(apprLater)return ''; const list=apprPending(); if(!lis
 function throughCount(h){ return nonPuttShots(h).filter(s=>!isApproachShot(s)).reduce((a,s)=>a+1+(s.pen||0),0); }
 function approachCount(h){ return nonPuttShots(h).filter(isApproachShot).reduce((a,s)=>a+1+(s.pen||0),0); }
 /* スコアカードの番手列：1打=1行で番手を縦に並べ、ペナルティはその打の横に表示 */
-function shotClubLines(h){ const lines=[]; nonPuttShots(h).forEach(s=>{ if(s.club||s.res||s.pen) lines.push({club:s.club||'', res:s.res||'', pen:s.pen||0}); });
+/* v3.17 〇× は自動判定を優先し、出せない打だけ以前の手入力（〇/×）で補う。ペナは pen を別に返す。
+   man:true＝以前の手入力から出した印（自動判定と見分けがつくよう、描く側で括弧＋薄い色にする） */
+function shotClubLines(h){ const lines=[]; let autoArr=[];
+  try{ autoArr=autoResList(h); }catch(e){}
+  nonPuttShots(h).forEach((s,i)=>{ const a=autoArr[i]||'';
+    let r=a, man=false;
+    if(r==='-')r='';
+    if(!r && (s.res==='〇'||s.res==='×')){ r=s.res; man=true; }
+    if(s.club||r||s.pen) lines.push({club:s.club||'', res:r, man:man, pen:s.pen||0}); });
   return lines; }
 function puttOK(p){ return (p.okOn?1:0)+p.details.filter(d=>d.result==='OK').length; }
 function puttIsNew(p){ return !!(p && p.details && p.details.some(function(d){return d.zone;})); }
@@ -1039,12 +1099,43 @@ function themeOf(hf){ return (S.round.themes&&S.round.themes[hf])||''; }
 function setTheme(hf,v){ if(!S.round.themes)S.round.themes=['','']; S.round.themes[hf]=v; save(); }
 
 /* ============ スタッツ：期待打数E（案A）＋SG分解＋集計（DESIGN_stats_tags_redesign.md） ============ */
-const E_TBL={200:[3.12,3.30,3.55],180:[3.06,3.24,3.48],150:[2.98,3.15,3.38],120:[2.90,3.08,3.28],100:[2.80,3.02,3.18],70:[2.72,2.92,3.05],50:[2.66,2.85,2.92],30:[2.56,2.74,2.82]};
+/* 列: 0=FW / 1=ラフ / 2=バンカー / 3=林・他（v3.17 追加）
+   0〜2 はツアー実測（Broadie / Data Golf）を丸めた値＝DESIGN_stats_tags_redesign.md §4 のまま。変えていない。
+   3（林・他）はバンカー列＋0.15。★この +0.15 は公開値ではなく推論（打てる方向が限られる罰ぶん）。
+   v3.16 までは「林・他」がFW列で評価されており、林から打つのがフェアウェイと同じ扱いだった（松本さん確定 2026-12-04 問2）。 */
+const E_TBL={200:[3.12,3.30,3.55,3.70],180:[3.06,3.24,3.48,3.63],150:[2.98,3.15,3.38,3.53],120:[2.90,3.08,3.28,3.43],100:[2.80,3.02,3.18,3.33],70:[2.72,2.92,3.05,3.20],50:[2.66,2.85,2.92,3.07],30:[2.56,2.74,2.82,2.97]};
 const E_YS=[30,50,70,100,120,150,180,200], E_GREENSIDE=2.45;
+/* グリーン周り（花道・カラー）。v3.16 までは距離に関係なく一律 2.45 だった。
+   20y で 2.45（従来値）を通すようにして、近い/遠いを効かせる（松本さん確定 2026-12-04 問2）。30y超はFW列へ。 */
+const E_FRINGE=[[5,2.30],[10,2.38],[20,2.45],[30,2.52]];
+function eFringe(y){ if(y==null)y=20; y=Math.max(1,y);
+  if(y>30)return eInterp(y,0);
+  if(y<=E_FRINGE[0][0])return E_FRINGE[0][1];
+  for(let k=0;k<E_FRINGE.length-1;k++){ const lo=E_FRINGE[k],hi=E_FRINGE[k+1];
+    if(y>=lo[0]&&y<=hi[0]){ const t=(y-lo[0])/(hi[0]-lo[0]); return lo[1]+t*(hi[1]-lo[1]); } }
+  return E_GREENSIDE; }
+/* ティー（ホールの出発点）の期待打数。★v3.17 ここが「Par にこだわらない」ための変更点（松本さん確定 2026-12-04 問1＝案A）。
+   v3.16 までは holeStat の `let Eb=par` で Par そのもの（400yのpar4 も 330yのpar4 も 4.00）だった。
+   Par は「そのParの標準距離」の基準点としてだけ使い、ホールの実距離で前後に動かす。
+   傾き 0.0025打/y ＝「100y 延びると約0.25打」。ツアー実測の公開値（400y=3.99 / 440y=4.08 / 450y=4.10）から求めた。
+   ±0.5打で頭打ち（極端に短い/長いホールで壊れないように）。標準距離はアプリ設定で変更できる。 */
+const E_TEE_STD_DEF={3:165,4:400,5:510};
+const E_TEE_SLOPE=0.0025, E_TEE_CLAMP=0.5;
+/* 設定は localStorage の JSON。1打ごとに読み直すと重いので短時間だけ使い回す（sgBaselineReset で破棄） */
+let _teeStdC=null, _teeStdAt=0;
+function eTeeStd(){ const now=Date.now(); if(_teeStdC&&now-_teeStdAt<3000)return _teeStdC;
+  try{ _teeStdC=Object.assign({},E_TEE_STD_DEF,DB.settings().teeStd||{}); }catch(e){ _teeStdC=E_TEE_STD_DEF; }
+  _teeStdAt=now; return _teeStdC; }
+function eTee(par,holeYard){ const std=eTeeStd()[par];
+  if(std==null||holeYard==null||!(+holeYard>0))return par;   /* 距離が分からないホールは従来どおり Par */
+  let adj=(+holeYard-std)*E_TEE_SLOPE;
+  if(adj>E_TEE_CLAMP)adj=E_TEE_CLAMP; else if(adj<-E_TEE_CLAMP)adj=-E_TEE_CLAMP;
+  return par+adj; }
 function eInterp(y,col){ if(y<=E_YS[0])return E_TBL[E_YS[0]][col]; const last=E_YS[E_YS.length-1];
   if(y>=last){ const p2=E_YS[E_YS.length-2]; const slope=(E_TBL[last][col]-E_TBL[p2][col])/(last-p2); return E_TBL[last][col]+slope*(y-last); }
   for(let k=0;k<E_YS.length-1;k++){ const lo=E_YS[k],hi=E_YS[k+1]; if(y>=lo&&y<=hi){ const t=(y-lo)/(hi-lo); return E_TBL[lo][col]+t*(E_TBL[hi][col]-E_TBL[lo][col]); } } return E_TBL[last][col]; }
-function eLie(y,lie){ if(y==null)y=30; if(lie==='花道'||lie==='カラー')return E_GREENSIDE; const col=lie==='ラフ'?1:(lie==='バンカー'?2:0); return eInterp(Math.max(5,y),col); }
+function eLie(y,lie){ if(y==null)y=30; if(lie==='花道'||lie==='カラー')return eFringe(y);
+  const col=lie==='ラフ'?1:(lie==='バンカー'?2:(lie==='林・他'?3:0)); return eInterp(Math.max(5,y),col); }
 const EPUTT=[[1,1.10],[2,1.25],[3,1.45],[4,1.61],[6,1.80],[8,1.87],[12,2.00],[16,2.10],[20,2.20]]; /* 歩ベース（1歩≈0.75m） */
 const PUTT_COEF={'歩':0.75,'y':0.9144,'m':1.0}; /* 1単位あたりメートル（基準＝歩0.75m） */
 function ePuttSteps(st){ if(st==null)return 2.0; st=+st; if(st<=EPUTT[0][0])return EPUTT[0][1]; const L=EPUTT[EPUTT.length-1]; if(st>=L[0])return L[1];
@@ -1077,6 +1168,27 @@ function puttMissDir(fp){ const z=fp.zone||''; let v='', s='';
 function gonBand(y){ y=+y; if(y<=50)return{k:'g1',lab:'≤50y',ord:1}; if(y>200)return{k:'g7',lab:'200y超',ord:7};
   const lo=[51,81,111,141,171], k=Math.max(0,Math.min(4,Math.ceil((y-50)/30)-1)); const a=lo[k], b=a+29; return{k:'g'+(k+2),lab:a+'-'+b+'y',ord:k+2}; }
 /* 1ホールの事実＋SG分解。owner/スコア無しは ok:false */
+/* ★v3.17 1打ごとのSG。スコア（手入力）が無くても出せるように holeStat から切り出した。
+   切り出した理由：ラウンド中はスコアをまだ入れていないホールが普通で、holeStat は man==null で {ok:false} を返すため、
+   自動○×が全部「—」になっていた（v3.17 の点検で判明）。ここはライと残り距離だけで決まるので、スコアは要らない。
+   why＝判定できない理由。'lie'＝この打の着弾ライが未入力／'chain'＝それより前の打のライが途切れている。 */
+function holeShotSg(h){ const o=h&&h.owner; if(!o)return [];
+  const par=h.par, shots=nonPuttShots(h);
+  const first=o.putt&&o.putt.first, d0=o.putt&&o.putt.details&&o.putt.details[0];
+  const useFirst=(first&&first.dist!=null), fpd=useFirst?first.dist:((d0&&d0.dist!=null)?d0.dist:null), fUnit=(useFirst?first.unit:(d0&&d0.dist!=null?d0.unit:null))||'歩';
+  /* ★出発点を Par 固定から「Par＋距離補正」へ（eTee）。v3.16 までの `let Eb=par` が唯一の Par 依存だった */
+  let Eb=eTee(par,h.yard), chainOk=true; const out=[];
+  for(let i=0;i<shots.length;i++){ const s=shots[i], sy=s.yard; let Ea;
+    if(s.lie==='ON'){ Ea=ePutt(fpd,fUnit); }
+    /* OB・ペナで次打が無い（記録が途中）ときは、進んでいないので期待打数を動かさない。v3.16 までは Par に戻していた */
+    else if(s.lie==='OB・ペナ'){ const nx=shots[i+1]; Ea=nx?eLie(nx.yard,'FW'):Eb; }
+    else { const nx=shots[i+1]; Ea=nx?eLie(nx.yard,s.lie):ePutt(fpd,fUnit); }
+    const cat=(sy!=null&&sy<=100)?'short':((i===0&&par!==3)?'tee':'carry');
+    /* 1打ぶんのSG＝罰打を除いた「打そのものの出来」。罰打は別に sgPen へ回す */
+    out.push({ sg:Eb-Ea-1-(s.pen||0), cat, ok:(chainOk&&!!s.lie), why:(!s.lie?'lie':(!chainOk?'chain':'')), Ea:Ea });
+    if(!s.lie)chainOk=false;
+    Eb=Ea; }
+  return out; }
 function holeStat(h,pid){ const o=h.owner, man=h.scores[pid];
   if(!o||man==null) return {ok:false};
   const par=h.par, shots=nonPuttShots(h), puttScore=(h.puttScore!=null?h.puttScore:null);
@@ -1093,13 +1205,12 @@ function holeStat(h,pid){ const o=h.owner, man=h.scores[pid];
   const GIR=reached && strokesToGreen<=Math.max(1,par-2);
   const is3=(puttScore!=null&&puttScore>=3), penTotal=shots.reduce((a,s)=>a+(s.pen||0),0);
   let A=0,B=0; shots.forEach(s=>{ const st=1+(s.pen||0); if(s.yard!=null&&s.yard<=100)B+=st; else A+=st; }); if(puttScore!=null)B+=puttScore;
-  let Eb=par, sg={tee:0,carry:0,short:0,putt:0}, sgPen={tee:0,carry:0,short:0}, hasLie=shots.some(s=>s.lie);
-  for(let i=0;i<shots.length;i++){ const s=shots[i], sy=s.yard; let Ea;
-    if(s.lie==='ON'){ Ea=ePutt(fpd,fUnit); }
-    else if(s.lie==='OB・ペナ'){ const nx=shots[i+1]; Ea=nx?eLie(nx.yard,'FW'):par; }
-    else { const nx=shots[i+1]; Ea=nx?eLie(nx.yard,s.lie):ePutt(fpd,fUnit); }
-    /* ペナ打はそのショットのカテゴリに合算（内訳用に sgPen で別途保持）。合計＝オーバーパーは不変 */
-    const sgShot=Eb-Ea-1, cat=(sy!=null&&sy<=100)?'short':((i===0&&par!==3)?'tee':'carry'); sg[cat]+=sgShot-(s.pen||0); sgPen[cat]+=(s.pen||0); Eb=Ea; }
+  /* 1打ごとのSG（スコア不要・下の holeShotSg で計算）。ここでは種類ごとに足し合わせるだけ */
+  const shotSg=holeShotSg(h), hasLie=shots.some(s=>s.lie);
+  let sg={tee:0,carry:0,short:0,putt:0}, sgPen={tee:0,carry:0,short:0};
+  shotSg.forEach(function(q,i){ sg[q.cat]+=q.sg; sgPen[q.cat]+=(shots[i].pen||0); });
+  /* パットの基準＝最後の打のあとの期待打数（打が無いホールはティーの期待打数） */
+  const Eb=shotSg.length?shotSg[shotSg.length-1].Ea:eTee(par,h.yard);
   if(puttScore!=null) sg.putt += Eb - puttScore;
   /* SGは「ショット＋ペナ＋パット＝実スコア」が一致する（詳細が完結した）ホールのみ。でないと合計がズレる */
   const detailStrokes=shots.length+penTotal+(puttScore||0);
@@ -1107,12 +1218,79 @@ function holeStat(h,pid){ const o=h.owner, man=h.scores[pid];
   const firstPutt=firstPuttOf(o);
   return {ok:true, par, man, overPar:man-par, FIR, firApplicable, GIR, reached, strokesToGreen,
     scrambleOpp:!GIR, scrambleOk:(man<=par), sandOpp, sandOk:(man<=par),
-    putts:puttScore, is3, penTotal, A, B, sg, sgPen, sgOk, approachYard, firstPutt}; }
+    putts:puttScore, is3, penTotal, A, B, sg, sgPen, sgOk, approachYard, firstPutt, shotSg}; }
+
+/* ============ 自動○×（v3.17・松本さん確定 2026-12-04 問4＝自分比／問5／問7） ============
+   期待打数表はツアー水準なので、絶対値で線を引くと「ドライバーはほぼ全部×・ウェッジはほぼ全部〇」になり
+   クラブ同士を比べられない。そこで カテゴリ（ティー/運び/アプローチ/パット）ごとに
+   「自分の1打あたりSGの中央値」を基準にし、そこからの差で判定する。
+   手入力の shot.res には一切書かない。判定は shot.autoRes（新しい項目・追加のみ）に入れる。 */
+const AUTO_DEF={good:0.20, bad:-0.30, min:30};
+let _thC=null, _thAt=0;
+function autoThresh(){ const now=Date.now(); if(_thC&&now-_thAt<3000)return _thC;
+  let a={}; try{ a=DB.settings().autoRes||{}; }catch(e){}
+  _thC={ good:(a.good!=null?+a.good:AUTO_DEF.good), bad:(a.bad!=null?+a.bad:AUTO_DEF.bad), min:(a.min!=null?+a.min:AUTO_DEF.min) };
+  _thAt=now; return _thC; }
+function median(arr){ if(!arr.length)return 0; const a=arr.slice().sort((x,y)=>x-y), m=a.length>>1;
+  return a.length%2?a[m]:(a[m-1]+a[m])/2; }
+/* 全ラウンドからカテゴリ別の中央値を作る。毎回だと重いので5秒だけ使い回す（中央値はすぐには動かない） */
+let _sgBase=null, _sgBaseAt=0;
+function sgBaselineReset(){ _sgBase=null; _sgBaseAt=0; _teeStdC=null; _teeStdAt=0; _thC=null; _thAt=0; }
+const SGBASE_ROUNDS=20; /* 中央値を作る対象は直近20ラウンドまで（端末が重くならないように上限を切る） */
+function sgBaseline(){ const now=Date.now();
+  if(_sgBase && now-_sgBaseAt<5000) return _sgBase;
+  const buf={tee:[],carry:[],short:[]}, cur=S.round&&S.round.roundId;
+  try{ DB.index().slice(0,SGBASE_ROUNDS).forEach(function(x){ const r=(x.id===cur&&S.round)?S.round:DB.round(x.id); if(!r)return;
+      const pid=ownerPid(r);
+      (r.holes||[]).forEach(function(h){ const st=holeStat(h,pid);
+        /* ★基準に入れるのは「ショット＋ペナ＋パット＝スコア」が合っているホールだけ（失点分析と同じ母集団）。
+           打が抜けているホールを混ぜると中央値がずれ、〇×の線が動いてしまう */
+        if(!st.ok||!st.sgOk||!st.shotSg)return;
+        st.shotSg.forEach(function(q){ if(q.ok&&buf[q.cat])buf[q.cat].push(q.sg); }); }); });
+  }catch(e){}
+  _sgBase={ tee:{med:median(buf.tee),n:buf.tee.length}, carry:{med:median(buf.carry),n:buf.carry.length},
+            short:{med:median(buf.short),n:buf.short.length} };
+  _sgBaseAt=now; return _sgBase; }
+/* その打の自動判定。'〇' / '-' / '×' / ''（判定できない）。件数が少ないカテゴリは判定しない */
+function autoResOf(q){ if(!q||!q.ok)return '';
+  const b=sgBaseline()[q.cat], t=autoThresh();
+  if(!b||b.n<t.min)return '';
+  const d=q.sg-b.med;
+  return d>=t.good?'〇':(d<=t.bad?'×':'-'); }
+const CATNAME={tee:'ティー', carry:'運び', short:'アプローチ'};
+/* 判定できない理由を、その打ごとに日本語で返す（バッジを押すと出す）。v3.17 の点検 #1/#4 */
+function autoWhy(q){ const t=autoThresh();
+  if(!q) return 'この打の記録がありません。';
+  if(q.why==='lie') return 'この打の「着弾」（止まった場所）がまだ入っていません。下の「着弾」から選ぶと判定が出ます。';
+  if(q.why==='chain') return 'これより前の打の「着弾」が入っていないため、この打の出発点が分かりません。前の打の「着弾」を入れると判定が出ます。';
+  const b=sgBaseline()[q.cat], nm=CATNAME[q.cat]||'この種類';
+  if(b && b.n<t.min) return nm+'の記録がまだ '+b.n+' 打です。'+t.min+' 打たまると判定が始まります（アプリ設定の「判定に要る打数」で下げられます）。\n※基準に数えるのは、ショット＋ペナ＋パットがスコアと合っているホールだけです。';
+  return '判定できませんでした。'; }
+function showAutoWhy(i){ const h=H(), list=holeShotSg(h); alert(autoWhy(list[i])); }
+/* 自動判定の説明（〇×のとき）。どれだけ良かった／悪かったかを数字で出す */
+function showAutoGood(i){ const h=H(), list=holeShotSg(h), q=list[i]; if(!q)return;
+  const b=sgBaseline()[q.cat], nm=CATNAME[q.cat]||'', t=autoThresh(), v=autoResOf(q);
+  const med=b?b.med:0, d=q.sg-med;
+  const lab=v==='〇'?'〇（良かった）':v==='×'?'×（悪かった）':'-（中くらい）';
+  alert(lab+'\n\n'+nm+'の自分の中央値より '+(d>=0?'＋':'−')+Math.abs(d).toFixed(2)+'打 '+(d>=0?'良い':'悪い')+'打でした。\n'
+    +'この打のSG '+(q.sg>=0?'＋':'−')+Math.abs(q.sg).toFixed(2)+' ／ '+nm+'の中央値 '+(med>=0?'＋':'−')+Math.abs(med).toFixed(2)+'（'+(b?b.n:0)+'打から）\n\n'
+    +'いまの線：＋'+t.good.toFixed(2)+' 以上で〇、'+t.bad.toFixed(2)+' 以下で×（アプリ設定で変えられます）'); }
+/* ホールの打ごとの自動判定をまとめて返す（nonPuttShots と同じ並び）。★スコア未入力でも出る */
+function autoResList(h){ return holeShotSg(h).map(autoResOf); }
+/* ★問7＝保存する。ラウンドを保存するたび、そのラウンドの打に autoRes を書く（手入力の res には触れない）。
+   表示は毎回 autoResOf で計算し直すので、しきい値を変えた直後も画面は正しい。autoRes は書き出しJSON用の控え。
+   過去ラウンドには勝手に書かない（開いて編集したラウンドだけが保存される＝サイレント移行をしない）。 */
+function stampAutoRes(r){ if(!r||!r.holes)return;
+  try{ r.holes.forEach(function(h){ const list=holeShotSg(h); if(!list.length)return;
+      const arr=nonPuttShots(h);
+      list.forEach(function(q,i){ const s=arr[i]; if(!s)return; const v=autoResOf(q);
+        if(v)s.autoRes=v; else if(s.autoRes!=null)delete s.autoRes; }); });
+  }catch(e){} }
 /* 複数ラウンドを集計 */
 function aggStats(rounds){ const acc={nRounds:rounds.length,holes:0,sgHoles:0,sgOverPar:0,scoreSum:0,parSum:0,overPar:0,
     dist:{bl:0,par:0,bgy:0,dbl:0}, firOpp:0,firOk:0, gir:0, scrOpp:0,scrOk:0, sandOpp:0,sandOk:0,
     puttSum:0,puttHoles:0,three:0, girPutt:0,girPuttSum:0, pen:0,
-    sg:{tee:0,carry:0,short:0,putt:0}, sgPen:{tee:0,carry:0,short:0}, clubRes:{}, band:{}, pbBand:{}, prox:{sum:0,n:0}, readx:{}, slopeX:{}, readSide:{}, missDir:{n:0,over:0,short:0,just:0},
+    sg:{tee:0,carry:0,short:0,putt:0}, sgPen:{tee:0,carry:0,short:0}, clubRes:{}, resSrc:{auto:0,man:0,none:0}, band:{}, pbBand:{}, prox:{sum:0,n:0}, readx:{}, slopeX:{}, readSide:{}, missDir:{n:0,over:0,short:0,just:0},
     hb:{3:{A:0,B:0,n:0},4:{A:0,B:0,n:0},5:{A:0,B:0,n:0}} };
   rounds.forEach(r=>{ const pid=ownerPid(r); r.holes.forEach(h=>{ const st=holeStat(h,pid); if(!st.ok)return; acc.holes++;
     acc.scoreSum+=st.man; acc.parSum+=st.par; acc.overPar+=st.overPar;
@@ -1124,9 +1302,16 @@ function aggStats(rounds){ const acc={nRounds:rounds.length,holes:0,sgHoles:0,sg
     acc.pen+=st.penTotal;
     if(st.sgOk){ acc.sgHoles++; acc.sgOverPar+=st.overPar; acc.sg.tee+=st.sg.tee; acc.sg.carry+=st.sg.carry; acc.sg.short+=st.sg.short; acc.sg.putt+=st.sg.putt; acc.sgPen.tee+=st.sgPen.tee; acc.sgPen.carry+=st.sgPen.carry; acc.sgPen.short+=st.sgPen.short;
       if(acc.hb[st.par]){ acc.hb[st.par].A+=st.A; acc.hb[st.par].B+=st.B; acc.hb[st.par].n++; } }
-    nonPuttShots(h).forEach(s=>{ if(!s.club)return; const c=acc.clubRes[s.club]||(acc.clubRes[s.club]={o:0,dash:0,x:0,pen:0,n:0}); c.n++; const v=s.res||'';
-      /* ミス＝×またはペナ。1打は1回だけ数える（×優先→ペナ→〇→その他）。「-」と未入力は保存上同じ空欄 */
-      if(v==='×')c.x++; else if(v==='+1'||v==='+2'||(s.pen||0)>0)c.pen++; else if(v==='〇')c.o++; else c.dash++; });
+    /* ★v3.17 ○× は自動判定（SG）を優先し、自動が出せない打だけ以前の手入力で補う（松本さん確定 2026-12-04 問5）。
+       ペナは shot.pen が正本（res の +1/+2 はもう見ない）。内訳の件数は acc.resSrc に持ち、注記に出す。 */
+    const autoArr=(st.shotSg||[]).map(autoResOf);
+    nonPuttShots(h).forEach(function(s,i){ if(!s.club)return; const c=acc.clubRes[s.club]||(acc.clubRes[s.club]={o:0,dash:0,x:0,pen:0,none:0,n:0}); c.n++;
+      const a=autoArr[i]||''; let v;
+      if(a){ v=a; acc.resSrc.auto++; }
+      else { v=(s.res==='〇'||s.res==='×')?s.res:''; if(v)acc.resSrc.man++; else acc.resSrc.none++; }
+      /* ミス＝×またはペナ。1打は1回だけ数える（×優先→ペナ→〇→「-」→判定なし）。
+         ★v3.17 の点検 #2：判定なしを dash に混ぜるとミス率の分母に残り、判定なしが多い番手ほどミス率が低く見えるので分ける */
+      if(v==='×')c.x++; else if((s.pen||0)>0)c.pen++; else if(v==='〇')c.o++; else if(v==='-')c.dash++; else c.none++; });
     /* 距離帯別グリーンオン率：ショット単位。その1打でONしたか（打数＝パーオン可否とは無関係）。
        par4/5 の第1打（ティーショット）と着弾ライ未入力は除外 */
     nonPuttShots(h).forEach(function(s,i){ if(s.yard==null||!s.lie)return; if(i===0&&st.par>=4)return;
@@ -1202,7 +1387,7 @@ function renderStats(){ const goal=S.statsGoal||90, scope=S.statsScope||'last5';
   const avgScore=(a.scoreSum/a.holes*18).toFixed(1);
   /* 失点分析（SG・9hあたり・SG対象ホールのみ・横向きウォーターフォール） */
   var per9=9/Math.max(1,a.sgHoles);
-  var sgNote='<div class="sm muted" style="margin-top:8px">9hあたり＝合計×9÷記録ホール数。別項目にしたペナは<b>ティーショットのみ</b>（「ティー（ペナ）」）。運び・アプローチの罰はそれぞれの項目に含みます（赤で内訳表示）。'+(a.sgHoles<a.holes?'簡易SG分解は着弾ライ＋パット数が揃った '+a.sgHoles+' ホールのみ（残りは未記録）。':'')+'</div>';
+  var sgNote='<div class="sm muted" style="margin-top:8px">基準＝<b>ホールの距離で決めたティーの期待打数</b>（Par の標準距離から100yごとに約0.25打 動きます。±0.5打まで）と、残り距離×ライの期待打数表（ツアー実測）。9hあたり＝合計×9÷記録ホール数。別項目にしたペナは<b>ティーショットのみ</b>（「ティー（ペナ）」）。運び・アプローチの罰はそれぞれの項目に含みます（赤で内訳表示）。'+(a.sgHoles<a.holes?'簡易SG分解は着弾ライ＋パット数が揃った '+a.sgHoles+' ホールのみ（残りは未記録）。':'')+'</div>';
   /* ティーだけ「ティー（ショット）」と「ペナルティ」に分離。色＝ペナ赤／ロス黄／ゲイン緑 */
   var teeShot=-(a.sg.tee+a.sgPen.tee)*per9, teePen=a.sgPen.tee*per9;
   var wcats=[{lab:'ティー',v:teeShot,pen:0,kind:'shot'},{lab:'ティー（ペナ）',v:teePen,pen:0,kind:'pen'},{lab:'運び',v:-a.sg.carry*per9,pen:a.sgPen.carry*per9,kind:'shot'},{lab:'アプローチ（寄せ）',v:-a.sg.short*per9,pen:a.sgPen.short*per9,kind:'shot'},{lab:'パット',v:-a.sg.putt*per9,pen:0,kind:'shot'}];
@@ -1264,11 +1449,18 @@ function renderStats(){ const goal=S.statsGoal||90, scope=S.statsScope||'last5';
   /* クラブ別ミス率（★確定 2026-11-04：ナイス率から置き換え・課題の洗い出し用）。ミス＝×＋ペナ／分母＝番手が入った全打（「-」と未入力は区別できないため含む）。並び＝設定（個別設定）の飛距離の長い順（松本さん指示 2026-11-05）。飛距離が無い番手は末尾、同じ飛距離は設定の並び順。バーは左から〇→-→×→ペナ（左がいい方。v3.01 松本さん指示） */
   var clubOrder=DB.settings().clubs.map(function(c){return c.name;});
   var clubs=Object.keys(a.clubRes).filter(function(c){ return a.clubRes[c].n>0; });
-  var missP=function(c){ var r=a.clubRes[c]; return (r.x+r.pen)/r.n; };
+  /* ミス率の分母は「判定できた打」だけ（判定なしを含めない）。含めると判定なしが多い番手ほど低く見える */
+  var judged=function(r){ return Math.max(0, r.n-(r.none||0)); };
+  var missP=function(c){ var r=a.clubRes[c], j=judged(r); return j?((r.x+r.pen)/j):-1; };
   clubs.sort(function(x,y){ var dx=clubDist(x), dy=clubDist(y); dx=(dx==null||isNaN(+dx))?-1:+dx; dy=(dy==null||isNaN(+dy))?-1:+dy; if(dx!==dy)return dy-dx; var ix=clubOrder.indexOf(x), iy=clubOrder.indexOf(y); return (ix<0?999:ix)-(iy<0?999:iy); });
-  var clubHtml=clubs.map(function(c){ var r=a.clubRes[c], n=r.n, m=r.x+r.pen; var seg=[[r.o,'#1d9e75'],[r.dash,'#888780'],[r.x,'#e0a800'],[r.pen,'#d9534f']].map(function(p){ var w=p[0]/n*100; return w>0?'<div style="width:'+w+'%; background:'+p[1]+'"></div>':''; }).join('');
-    return '<div class="frow" style="margin-top:8px; align-items:center; gap:8px"><span style="width:36px; font-weight:800">'+esc(c)+'</span><div style="flex:1; display:flex; height:15px; border-radius:4px; overflow:hidden; background:var(--surface2)">'+seg+'</div><span style="width:44px; text-align:right; font-weight:800">'+Math.round(m/n*100)+'%</span><span style="width:46px; text-align:right; white-space:nowrap" class="sm muted">'+m+'/'+n+'</span></div>'; }).join('');
-  var clubSec=clubs.length?('<h2>クラブ別ミス率（× と ペナ）</h2><div class="card">'+clubHtml+'<div class="sm muted" style="margin-top:8px">ミス率＝（×＋ペナ）÷ その番手で打った数。<span style="color:#1d9e75">■</span>〇 ・ <span style="color:#888780">■</span>-/未入力 ・ <span style="color:#e0a800">■</span>× ・ <span style="color:#d9534f">■</span>ペナ</div></div>'):'';
+  var clubHtml=clubs.map(function(c){ var r=a.clubRes[c], n=r.n, j=judged(r), m=r.x+r.pen;
+    var seg=[[r.o,'#1d9e75'],[r.dash,'#888780'],[r.x,'#e0a800'],[r.pen,'#d9534f'],[r.none||0,'#3a3a38']].map(function(p){ var w=p[0]/n*100; return w>0?'<div style="width:'+w+'%; background:'+p[1]+'"></div>':''; }).join('');
+    var pct=j?(Math.round(m/j*100)+'%'):'—';
+    return '<div class="frow" style="margin-top:8px; align-items:center; gap:8px"><span style="width:36px; font-weight:800">'+esc(c)+'</span><div style="flex:1; display:flex; height:15px; border-radius:4px; overflow:hidden; background:var(--surface2)">'+seg+'</div><span style="width:44px; text-align:right; font-weight:800">'+pct+'</span><span style="width:70px; text-align:right; white-space:nowrap" class="sm muted">'+m+'/'+j+(r.none?('<br>未'+r.none):'')+'</span></div>'; }).join('');
+  /* v3.17 ○× の出どころの内訳を必ず書く（自動／以前の手入力／判定なし） */
+  var rs=a.resSrc||{auto:0,man:0,none:0}, rsTot=rs.auto+rs.man+rs.none;
+  var rsNote=rsTot?('<br>〇×の出どころ：<b>自動判定 '+rs.auto+'打</b>'+(rs.man?(' ／ 以前の手入力 '+rs.man+'打'):'')+(rs.none?(' ／ 判定なし '+rs.none+'打'):'')+'。自動判定を優先し、出せない打だけ以前の手入力で補っています。〇／× は<b>そのときの自分の記録と比べた相対評価</b>なので、記録が増えると過去の判定も変わります。'):'';
+  var clubSec=clubs.length?('<h2>クラブ別ミス率（× と ペナ）</h2><div class="card">'+clubHtml+'<div class="sm muted" style="margin-top:8px"><b>ミス率＝（×＋ペナ）÷ 判定できた打数</b>（判定なしは分母に入れません）。右の数字は「ミス/判定できた打」と、あれば判定なしの数。<span style="color:#1d9e75">■</span>〇 ・ <span style="color:#888780">■</span>-（中くらい） ・ <span style="color:#e0a800">■</span>× ・ <span style="color:#d9534f">■</span>ペナ ・ <span style="color:#6a6a66">■</span>判定なし'+rsNote+'</div></div>'):'';
   /* 距離帯別GIR */
   var bands=Object.keys(a.band).sort(function(x,y){return a.band[x].ord-a.band[y].ord;});
   var bandHtml=bands.map(function(k){ var bb=a.band[k]; var p=Math.round(bb.on/bb.n*100); return '<div class="frow" style="margin-top:7px; align-items:center; gap:8px"><span style="width:72px" class="sm muted">'+bb.lab+'</span><div style="flex:1; height:15px; border-radius:4px; background:var(--surface2)"><div style="width:'+p+'%; height:15px; border-radius:4px; background:#378add"></div></div><span style="width:78px; text-align:right; white-space:nowrap" class="sm muted">'+p+'% ('+bb.on+'/'+bb.n+')</span></div>'; }).join('');
@@ -1453,10 +1645,12 @@ function commitSetup(){
 
 /* ============ アプリ設定 ============ */
 function openAppSettings(){ appset=DB.settings(); S.view='appset'; render(); }
-function saveAppSettings(){ DB.saveSettings(appset); goHome(); }
+function saveAppSettings(){ DB.saveSettings(appset); sgBaselineReset(); goHome(); } /* v3.17 SG基準・しきい値の変更をすぐ反映 */
 function exportSettings(){ const a=appset||DB.settings();
   const obj={type:'100yd-sync-settings', version:APP_VERSION, at:new Date().toISOString(),
-    nickname:a.nickname, teeDefault:a.teeDefault, units:a.units, logLevel:a.logLevel, startClubs:a.startClubs, clubs:a.clubs, tags:a.tags};
+    /* ★v3.17 teeStd / autoRes を必ず含める。落とすと復元時に既定へ戻り、SGと〇×の意味が黙って変わる（点検 #6） */
+    nickname:a.nickname, teeDefault:a.teeDefault, units:a.units, logLevel:a.logLevel, startClubs:a.startClubs, clubs:a.clubs, tags:a.tags,
+    teeStd:a.teeStd, autoRes:a.autoRes};
   const s=JSON.stringify(obj,null,2); const el=$('setio'); if(el){ el.value=s; el.focus(); el.select(); }
   try{ const blob=new Blob([s],{type:'application/json'}), url=URL.createObjectURL(blob), link=document.createElement('a');
     link.href=url; link.download='100yd-sync-settings-'+todayStr()+'.json'; document.body.appendChild(link); link.click();
@@ -1477,11 +1671,18 @@ function importSettings(){ const el=$('setio'); const raw=(el&&el.value||'').tri
   if(o.units){ Object.assign(appset.units,o.units); updated.push('単位'); }
   if(o.logLevel){ appset.logLevel=o.logLevel; }
   if(o.startClubs){ Object.assign(appset.startClubs,o.startClubs); }
+  /* ★v3.17 SGの基準・自動○×のしきい値（無い古いJSONなら、いまの値をそのまま残す） */
+  if(o.teeStd){ if(!appset.teeStd)appset.teeStd={}; Object.assign(appset.teeStd,o.teeStd); updated.push('SGの標準距離'); }
+  if(o.autoRes){ if(!appset.autoRes)appset.autoRes={}; Object.assign(appset.autoRes,o.autoRes); updated.push('自動○×のしきい値'); }
+  sgBaselineReset();
   render(); alert('タグ・番手を'+added+'件追記'+(updated.length?('／'+updated.join('・')+'を更新'):'')+'しました。内容を確認して「保存」を押してください。'); }
 function setAsNick(v){ appset.nickname=v; }
 function setAsLv(v){ appset.logLevel=v; render(); }
 function setAsUnit(key,u){ appset.units[key]=u; render(); }
 function setAsTee(par,v){ appset.teeDefault[par]=+v; }
+/* v3.17 SGのティー基準にする「そのParの標準距離」と、自動○×のしきい値 */
+function setAsTeeStd(par,v){ if(!appset.teeStd)appset.teeStd={}; appset.teeStd[par]=+v; sgBaselineReset(); }
+function setAsAuto(k,v){ if(!appset.autoRes)appset.autoRes={}; appset.autoRes[k]=+v; sgBaselineReset(); }
 function setAsClub(i,v){ appset.clubs[i].name=v; }
 function setAsClubDist(i,v){ appset.clubs[i].dist=+v; }
 function addAsClub(){ appset.clubs.push({name:'新',dist:150}); render(); }
@@ -1533,6 +1734,20 @@ function renderAppSettings(){
   const secTee=`<div class="card">${teeRow(3)}${teeRow(4)}${teeRow(5)}
       <div class="sm muted" style="margin-top:2px">新規ラウンドのパー別ヤードの初期値です。</div></div>`;
   const secUnit=`<div class="card">${unitRow('ショット','toGreen',['y','m'])}${unitRow('アプローチ','approach',['y','m','歩'])}${unitRow('パット','putt',['歩','y','m'])}</div>`;
+  /* v3.17 SGの基準と自動○×のしきい値（松本さん確定 2026-12-04 問1・問4） */
+  const _ts=a.teeStd||{3:165,4:400,5:510}, _ar=a.autoRes||{good:0.20,bad:-0.30,min:30};
+  const stdRow=par=>`<div class="setline"><span class="slab">Par ${par} の標準距離</span><select onchange="setAsTeeStd(${par},this.value)">${yardOpts(_ts[par])}</select></div>`;
+  const numOpts=(cur,lo,hi,step,sign)=>{ let o=''; for(let v=hi;v>=lo;v-=step){ const r=Math.round(v*100)/100;
+      o+=`<option value="${r}" ${Math.abs(r-cur)<1e-9?'selected':''}>${sign&&r>0?'+':''}${r.toFixed(2)}</option>`; } return o; };
+  const secSg=`<div class="card">
+      <div class="taglab" style="margin:0 0 4px">SGの基準にする標準ヤード（新規ラウンドの初期ヤードとは別です）</div>
+      ${stdRow(3)}${stdRow(4)}${stdRow(5)}
+      <div class="sm muted" style="margin:2px 0 10px; line-height:1.5">この距離のホールで期待打数＝Par ちょうどになり、そこから<b>100y ごとに約0.25打 動きます（±0.5打まで）</b>。短いホールの楽なドライブ、長いホールのきついドライブが正しく効きます。<b>各ホールの実際のヤードを使う</b>ので、ヤードが初期値のままだとSGもその前提になります。</div>
+      <div class="taglab" style="margin:10px 0 4px">自動○×の基準（自分の中央値からの差）</div>
+      <div class="setline"><span class="slab">〇 にする差</span><select onchange="setAsAuto('good',this.value)">${numOpts(+_ar.good,0.05,0.60,0.05,true)}</select></div>
+      <div class="setline"><span class="slab">× にする差</span><select onchange="setAsAuto('bad',this.value)">${numOpts(+_ar.bad,-0.80,-0.05,0.05)}</select></div>
+      <div class="setline"><span class="slab">判定に要る打数</span><select onchange="setAsAuto('min',this.value)">${[10,20,30,50,80,120].map(v=>`<option value="${v}" ${+_ar.min===v?'selected':''}>${v}打</option>`).join('')}</select></div>
+      <div class="sm muted" style="margin-top:2px; line-height:1.5">〇／× は、ティー・運び・アプローチの<b>種類ごとに、自分の中央値と比べて</b>決めます。その種類の記録がこの打数に届くまでは判定しません（「未」）。中央値に数えるのは、<b>ショット＋ペナ＋パットがスコアと合っているホール</b>（直近${SGBASE_ROUNDS}ラウンドまで）です。記録が増えると過去の打の判定も変わります。<b>手で入れた過去の 〇／× は消えません。</b></div></div>`;
   const secClub=`<div class="card grid2" id="clubsort">${a.clubs.map(clubRow).join('')}
       <button class="ghostbtn" onclick="addAsClub()">＋ 番手を追加</button>
       <div class="sm muted">飛距離は、ショットでクラブを選んだときの残りヤードの初期値になります。</div></div>`;
@@ -1565,8 +1780,9 @@ function renderAppSettings(){
   $('app').innerHTML=
     '<div class="sm muted" style="margin:0 2px 8px">各項目の見出しをタップで開閉できます（状態は端末に保存）。</div>'
     +asSec('nick','ニックネーム',secNick)
-    +asSec('tee','ティーの残り距離（初期値）',secTee)
+    +asSec('tee','新しいラウンドの初期ヤード（Par別）',secTee)
     +asSec('unit','単位',secUnit)
+    +asSec('sg','SGの基準・自動○×のしきい値',secSg)
     +asSec('club','番手（☰でドラッグ並べ替え・飛距離）',secClub)
     +asSec('tag','タグ（並べ替え・追加・削除）',secTag)
     +asSec('setbak','設定のバックアップ／復元',secSetBak)
@@ -1918,7 +2134,13 @@ function renderCard(){
     const mism=scoreMismatch(h);
     const det=h.owner?`<span class="cntbadge" style="align-self:flex-start">${throughCount(h)}-${approachCount(h)}-${puttCount(h)}</span>`:'';
     const clipN=clipCounts[clipRK(idx)]||0; const mic=clipN?`<span class="cntbadge" style="align-self:flex-start; color:var(--bad); border-color:var(--bad)">🎙${clipN} 未処理</span>`:'';
-    const lines=shotClubLines(h); const clubCell=`<div class="clubcell" onclick="openDetail(${idx})">${lines.length?lines.map(l=>{const pen=(l.res==='+1'||l.res==='+2'); const mark=l.res?` <span style="${pen?'color:var(--bad); font-weight:800':'font-weight:700'}">${esc(l.res)}</span>`:''; return `<div>${l.club?esc(l.club):'<span class="muted">·</span>'}${mark}</div>`;}).join(''):'<span class="muted">－</span>'}</div>`;
+    /* v3.17 〇×（自動判定）とペナを別々に出す。ペナは打数が変わるので赤 */
+    const lines=shotClubLines(h); const clubCell=`<div class="clubcell" onclick="openDetail(${idx})">${lines.length?lines.map(l=>{
+        const mark=l.res?(l.man
+          ? ` <span style="font-weight:600; color:var(--muted)" title="以前に手で入力した記録（自動判定ではありません）">(${esc(l.res)})</span>`
+          : ` <span style="font-weight:700">${esc(l.res)}</span>`):'';
+        const pm=l.pen?` <span style="color:var(--bad); font-weight:800">+${l.pen}</span>`:'';
+        return `<div>${l.club?esc(l.club):'<span class="muted">·</span>'}${mark}${pm}</div>`;}).join(''):'<span class="muted">－</span>'}</div>`;
     rows+=`<div class="scrow"><div class="hcell ${hasDetailInput(h)?'':'todo'} ${mism?'warn':''}" onclick="openDetail(${idx})"><span class="no tnum">${h.holeNo}${mism?' <span class="hwarn">！</span>':''}</span><span class="meta">Par ${h.par}・${h.yard}y</span>${det}${mic}<span class="go">›</span></div>${clubCell}${cells}</div>`; }
   const oid=ownerPid(r);
   const halfTot=(hh,pid)=>{ let s=0,ps2=0,any=false; for(let i=0;i<9;i++){const h=r.holes[hh*9+i], v=h.scores[pid]; if(v!=null){s+=v;ps2+=h.par;any=true;}} return any?{s,d:s-ps2}:null; };
@@ -2118,10 +2340,10 @@ function pickClub(i,c){ const s=shots()[i]; s.club=c;
   if(S.stage==='through'){ const arr=shots(), nx=arr[i+1], d=clubDist(c);
     if(nx && nx.yard==null && s.yard!=null && d!=null) nx.yard=Math.max(30, s.yard - d); }
   save(); render(); }
-function setPen(i,v){ shots()[i].pen=+v; save(); render(); }
-function penAdj(i,d){ const s=shots()[i]; s.pen=Math.max(0,Math.min(5,(s.pen||0)+d)); save(); render(); }
 /* ショット結果：〇・-・×（良し悪し）＋ +1/+2（ペナルティ加算）。+1,+2 のとき pen に反映。"-"は空欄扱い */
-function setShotRes(i,v){ const s=shots()[i]; s.res=v; s.pen=(v==='+1'?1:v==='+2'?2:0); save(); render(); }
+/* ★v3.17 ○× の手入力は廃止（松本さん確定 2026-12-04 問5）。ここはペナルティ専用（問6）。
+   保存先は従来どおり shot.pen。★手入力の shot.res には一切書かない（過去の記録をそのまま残すため）。 */
+function setShotPen(i,v){ const s=shots()[i]; s.pen=Math.max(0,Math.min(5,+v||0)); save(); render(); }
 function setShotYard(i,v){ shots()[i].yard=(v===''?null:+v); save(); }
 /* 着弾ライ：トグル選択。着弾は次打の from に継承（表示は render で算出） */
 function setLie(i,v){ const s=shots()[i]; s.lie=(s.lie===v?null:v); save(); render(); }
@@ -2145,7 +2367,6 @@ function addTagInput(i,kind){ const el=$('shottag_'+kind+'_'+i); const v=(el&&el
 function setNote(i,v){ shots()[i].note=v; saveDebounced(); }
 function setHoleNote(v){ H().note=v; saveDebounced(); }
 function setHoleMemo2(v){ H().memo2=v; saveDebounced(); } /* v3.03 同伴者・出来事メモ（新キー・後方互換） */
-function setRes(r){ const t=OWN().through; t.res=(t.res===r?null:r); save(); render(); }
 function setRemain(v){ OWN().through.remain=+v; save(); }
 function setEval(kind,v){ const e=stgObj().eval; e[kind]=(e[kind]===v?null:v);
   if(S.stage==='approach'&&kind==='result'){ OWN().putt.okOn=(e.result==='ok'); } save(); render(); }
@@ -2175,11 +2396,24 @@ function stageContent(){
   const clubs=DB.settings().clubs, uy=DB.settings().units.toGreen;
   const strip=(i,s)=>`<div class="cstrip" data-idx="${i}">${clubs.map(c=>`<div class="cbtn ${s.club===c.name?'on':''}" data-club="${esc(c.name)}" onclick="pickClub(${i},'${esc(c.name)}')">${esc(c.name)}</div>`).join('')}</div>`;
   const ydSel=(i,s)=>`<select class="ydbox" onchange="setShotYard(${i},this.value)">${shotYardOpts(s.yard)}</select>`;
-  /* 5択：〇・-・×・+1・+2（"-"は空欄と同じ＝value空。+1/+2 がペナルティ加算） */
-  const resOpts=[['〇','〇'],['-',''],['×','×'],['+1','+1'],['+2','+2']];
-  const resSel=(i,s)=>{ const cur=s.res||''; let o=resOpts.map(([lab,val])=>`<option value="${val}" ${(cur===val||(val===''&&cur==='-'))?'selected':''}>${lab}</option>`).join('');
-    if(cur&&cur!=='-'&&!resOpts.some(p=>p[1]===cur)) o+=`<option value="${esc(cur)}" selected>${esc(cur)}</option>`; /* 旧データ(◎/△等)を再選択まで保持 */
-    return `<select class="ressel ${(s.res==='+1'||s.res==='+2')?'act':''}" onchange="setShotRes(${i},this.value)">${o}</select>`; };
+  /* v3.17 ペナルティ専用の3択（打数が変わる唯一の入力なので、0 以外は赤で目立たせる）。
+     旧データに 3 以上の罰打がある打は、その値を選択肢に足して保持する。 */
+  const penOpts=[['ペナなし',0],['ペナ ＋1',1],['ペナ ＋2',2]];
+  const penSel=(i,s)=>{ const cur=s.pen||0;
+    let o=penOpts.map(([lab,val])=>`<option value="${val}" ${cur===val?'selected':''}>${lab}</option>`).join('');
+    if(cur>2) o+=`<option value="${cur}" selected>ペナ ＋${cur}</option>`;
+    return `<select class="pensel2 ${cur>0?'act':''}" onchange="setShotPen(${i},this.value)">${o}</select>`; };
+  /* v3.17 ○× は SG からの自動判定（読み取り専用）。判定できない打は「—」。
+     以前に手で入れた 〇/× がある打は、その記録も小さく残す（消さない・上書きしない） */
+  const autos=isT?autoResList(H()):[];
+  /* 押すと理由・内訳が出る（スマホではツールチップが出ないため。v3.17 の点検 #3/#4）。
+     「判定なし」は記号でなく「未」にして、判定＝中くらいの「-」と字形で区別する */
+  const autoBadge=(i,s)=>{ const a=autos[i]||'';
+    const cls=a==='〇'?'ok':a==='×'?'ng':a==='-'?'mid':'non';
+    const act=a?`showAutoGood(${i})`:`showAutoWhy(${i})`;  /* 「-」も判定の一種なので内訳を出す */
+    return `<button type="button" class="autores ${cls}" onclick="${act}" aria-label="${a?'自動判定 '+a:'判定なし'}（押すと説明）">${a||'未'}</button>`; };
+  /* 以前に手で入れた 〇／× は、行が混み合わないよう下の注記で見せる（記録は消していない） */
+  const manNote=(s)=>(s.res==='〇'||s.res==='×')?`<div class="manres">以前の手入力：${esc(s.res)}</div>`:'';
   /* from 表示：初手=tee／通常=前打の着弾を継承／前打がOB・ペナなら from を手入力 */
   const fromRow=(i)=>{
     if(i===0) return `<div class="sfrom">from <b>tee</b></div>`;
@@ -2191,8 +2425,8 @@ function stageContent(){
   };
   const lieStrip=(i,s)=>`<div class="lielab">着弾</div><div class="liestrip">`+LIES.map(L=>`<div class="liebtn ${s.lie===L?'on':''}" onclick="setLie(${i},'${esc(L)}')">${esc(L)}</div>`).join('')+`</div>`;
   const row=(s,i)=>`<div class="srow">${fromRow(i)}<div class="srowhead"><div class="seq">${i+1}</div>
-      <div class="cname ${s.club?'':'non'}">${s.club?esc(s.club):'クラブ'}</div>${ydSel(i,s)}${resSel(i,s)}
-      <button class="delx" onclick="delShot(${i})">✕</button></div>${s.yard==null?`<div class="sm" style="color:var(--amber); margin:2px 0 4px">残り未入力：残りを選ぶと、100y以内はアプローチとして数えます（未入力の間は運び扱い）</div>`:''}${strip(i,s)}${lieStrip(i,s)}</div>`;
+      <div class="cname ${s.club?'':'non'}">${s.club?esc(s.club):'クラブ'}</div>${ydSel(i,s)}${penSel(i,s)}${autoBadge(i,s)}
+      <button class="delx" onclick="delShot(${i})">✕</button></div>${manNote(s)}${s.yard==null?`<div class="sm" style="color:var(--amber); margin:2px 0 4px">残り未入力：残りを選ぶと、100y以内はアプローチとして数えます（未入力の間は運び扱い）</div>`:''}${strip(i,s)}${lieStrip(i,s)}</div>`;
   /* v2.35.0 旧アプローチ欄に残っている打（まだ「まとめる」を押していないとき）は、ここで存在を知らせる */
   const apN=(OWN().approach&&OWN().approach.shots||[]).length;
   const apNote=apN?`<div class="card" style="border-color:var(--amber); background:rgba(240,180,41,.08); margin-bottom:8px"><div style="font-weight:800; color:var(--amber)">このホールには画面に出ていない記録が ${apN} 打あります</div><div class="sm muted" style="margin:4px 0 8px">以前の「アプローチ」欄の打です（合計打数には入っています）。ショット欄へまとめると、ここに並んで直せるようになります。</div><button class="bigbtn" style="border-color:var(--amber); background:var(--amber); color:#3a2a00" onclick="apprMergeAll()">ショット欄へまとめる</button></div>`:'';
@@ -2200,7 +2434,11 @@ function stageContent(){
       <div class="taglab">状況（打つ前）</div>${tagGroup(i,'pre',s.pre)}
       <div class="taglab">狙い（打つ前・球筋・落とし所）</div>${tagGroup(i,'post',s.post)}
       <div class="taglab">キーポイント（打った後・自由記述）</div><textarea placeholder="気づき・反省・球筋など" oninput="setNote(${i},this.value)">${esc(s.note)}</textarea></div>`;
-  return `<h2>ショット</h2>${apNote}${arr.map(row).join('')}
+  /* v3.17 自動○×の説明。記録がまだ少ないうちは全部「—」になるので、その理由を先に書いておく */
+  const _bl=sgBaseline(), _th=autoThresh();
+  const _thin=isT&&['tee','carry','short'].some(k=>_bl[k].n<_th.min);
+  const autoNote=isT?`<div class="sm muted" style="margin:0 2px 2px; line-height:1.5">〇／× は<b>SGからの自動判定</b>です（手入力は廃止しました）。基準は、その種類（ティー・運び・アプローチ）の<b>自分の中央値</b>。そこから ＋${_th.good.toFixed(2)} 以上で〇、${_th.bad.toFixed(2)} 以下で×、間は「-」。<b>「未」は判定なし</b>です。<b>どの印も押すと理由や内訳が出ます。</b>${_thin?'<br><b style="color:var(--amber)">いまは記録が少ないため、ほとんどが「未」になります。打数がたまると自動で付きはじめます。</b>':''}<br>〇／× は<b>そのときの自分の記録と比べた相対評価</b>なので、記録が増えると過去の打の判定も変わります。しきい値はアプリ設定の「自動○×の基準」で変えられます。</div>`:'';
+  return `<h2>ショット</h2>${autoNote}${apNote}${arr.map(row).join('')}
     <div class="addrow"><button class="add" onclick="addShot()">＋ 1打追加</button><button class="rem" onclick="remLast()">△ 1打削除</button></div>
     <h2>ホールアウト（グリーン外で終了）</h2><div class="card">
       <div class="seg" style="margin-top:0"><div class="segopt ${OWN().putt.chipIn?'on':''}" onclick="setHoleOut('chipin')">チップイン</div><div class="segopt ${OWN().putt.okOn?'on':''}" onclick="setHoleOut('ok')">OK（寄せワン）</div></div></div>
