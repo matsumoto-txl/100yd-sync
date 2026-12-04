@@ -27,7 +27,7 @@
   .top .t{ font-weight:700; font-size:16px; } .top .sub{ color:var(--muted); font-size:12px; }
   .sp{ flex:1; }
   .iconbtn{ appearance:none; border:1px solid var(--border); background:var(--surface2); color:var(--text);
-    border-radius:10px; min-height:40px; padding:8px 11px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    border-radius:10px; min-height:44px; padding:8px 11px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
   .iconbtn:active{ transform:scale(.97); } .iconbtn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
   main{ padding:12px 12px 96px; flex:1; }
   h2{ font-size:13px; color:var(--muted); font-weight:700; margin:18px 4px 8px; letter-spacing:.03em; }
@@ -35,6 +35,13 @@
   .muted{ color:var(--muted); } .sm{ font-size:13px; } .tnum{ font-variant-numeric:tabular-nums; } .center{ text-align:center; }
   .bigbtn{ width:100%; appearance:none; cursor:pointer; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:12px; padding:16px; font-weight:800; font-size:16px; }
   .ghostbtn{ width:100%; appearance:none; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:12px; padding:14px; font-weight:800; font-size:15px; }
+  /* v3.19 ①録音→テキスト ②1打分ずつ録音 ③メモから解析 を横1列に（松本さん指示 2026-12-05） */
+  .btn3{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
+  .btn3 .ghostbtn{ width:auto; min-height:60px; padding:8px 3px; font-size:11.5px; line-height:1.25;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; }
+  .btn3 .ghostbtn .ic{ font-size:17px; line-height:1; }
+  .btn3 .ghostbtn.rec{ border-color:var(--bad); color:var(--bad); background:rgba(255,93,93,.10); }
+  .btn3 .ghostbtn:disabled{ opacity:.4; }
 
   select{ appearance:none; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:9px;
     padding:9px 24px 9px 10px; font-size:15px; font-weight:800; cursor:pointer;
@@ -61,12 +68,26 @@
   .hcell.warn{ border-color:var(--bad); background:rgba(255,93,93,.10); }
   .hwarn{ color:var(--bad); font-weight:800; }
   .tdet{ font-size:10px; color:var(--muted); font-weight:700; margin-top:3px; line-height:1.35; }
-  .navh{ appearance:none; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:10px; min-height:40px; padding:8px 10px; font-weight:800; font-size:13px; white-space:nowrap; }
+  .navh{ appearance:none; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:10px; min-height:44px; padding:8px 13px; font-weight:800; font-size:13px; white-space:nowrap; }
   .navh:disabled{ opacity:.3; }
   .themebar{ font-size:12px; color:var(--teal); font-weight:700; margin:0 4px 10px; padding:6px 10px; background:rgba(45,212,191,.10); border:1px solid rgba(45,212,191,.3); border-radius:8px; }
   .exprow{ display:flex; align-items:center; gap:10px; }
   .exprow input[type=checkbox]{ flex:0 0 auto; }
   .hcell .no{ font-weight:800; font-size:19px; line-height:1; } .hcell .meta{ font-size:11px; color:var(--muted); } .hcell .go{ font-size:10px; color:var(--accent); font-weight:800; }
+  /* v3.19 ホール欄：番号と「›」を1行に、その下にこのホールの地図ボタン（松本さん指示 2026-12-05） */
+  .hcell .hno{ display:flex; align-items:center; justify-content:space-between; gap:4px; }
+  .hmap{ appearance:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;
+    width:100%; min-height:44px; margin-top:3px; padding:4px 5px; font-size:12px; font-weight:800; line-height:1.1;
+    color:var(--muted); background:var(--surface2); border:1px solid var(--border); border-radius:9px; }
+  .hmap .n{ font-variant-numeric:tabular-nums; }
+  .hmap.done{ color:var(--good); border-color:rgba(62,203,122,.45); }
+  .hmap.part{ color:var(--amber); border-color:rgba(240,180,41,.45); }
+  .hmap:active{ border-color:var(--accent); background:rgba(79,140,255,.16); }
+  /* 詳細スコアのバッジは「詳細」欄の先頭に置く。欄と同じ色だと沈むので一段暗くする */
+  .clubcell .cntbadge{ align-self:flex-start; background:var(--surface); margin-bottom:3px; }
+  .clubcell .cntbadge.bad{ color:var(--bad); border-color:var(--bad); }
+  /* スコアと詳細の打数が食い違うホールに、どちらが幾つなのかを出す（点検#H3） */
+  .mmwarn{ font-size:10px; color:var(--bad); font-weight:800; line-height:1.3; margin-bottom:4px; }
   .pcellwrap{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 4px; border-left:1px solid var(--border); }
   .pcellwrap.me{ background:rgba(79,140,255,.07); }
   .ssel{ width:100%; text-align:center; text-align-last:center; font-size:20px; padding:8px 20px 8px 8px; }
@@ -97,8 +118,8 @@
   /* 詳細 */
   .backbar{ display:flex; align-items:center; gap:10px; margin:2px 2px 12px; }
   .backbtn{ appearance:none; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:11px; min-height:44px; padding:8px 14px; font-weight:800; font-size:14px; }
-  .titlebar{ display:flex; align-items:center; gap:8px; margin:0 4px 10px; flex-wrap:wrap; }
-  .ydsel{ margin-left:auto; font-variant-numeric:tabular-nums; }
+  .titlebar{ display:flex; align-items:center; gap:12px; margin:0 4px 10px; flex-wrap:wrap; }
+  .ydsel{ margin-left:auto; font-variant-numeric:tabular-nums; min-height:44px; } /* 点検#L1 タップ領域 */
   .stagetabs{ display:flex; gap:8px; margin:0 2px 4px; }
   .stab{ flex:1; text-align:center; padding:13px 6px; border:1px solid var(--border); border-radius:12px; background:var(--surface2); color:var(--muted); font-weight:800; font-size:15px; cursor:pointer; }
   .stab.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
@@ -269,6 +290,14 @@
   </div>
 </div>
 <div class="savechip" id="savechip">保存しました</div>
+<!-- ★v3.19 点検#C1（Critical）：録音は地図画面にしか無いので、録音中に他の画面へ移ると
+     「止める場所が画面のどこにも無いのに、移動だけ alert で封じられる」状態になっていた。
+     画面によらず下端に出す固定のバーで、どこからでも止められるようにする。 -->
+<div id="recbar" style="display:none; position:fixed; left:0; right:0; bottom:0; z-index:70; background:#c0392b; color:#fff; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); box-shadow:0 -2px 14px rgba(0,0,0,.45);">
+  <div style="max-width:460px; margin:0 auto;">
+    <button id="recbarbtn" onclick="recBarStop()" style="width:100%; appearance:none; border:1px solid rgba(255,255,255,.7); background:rgba(255,255,255,.14); color:#fff; border-radius:10px; min-height:48px; padding:12px; font-weight:800; font-size:15px; cursor:pointer;">● 録音中（押して停止）</button>
+  </div>
+</div>
 <div id="updatebar" style="display:none; position:fixed; left:0; right:0; bottom:0; z-index:60; background:#4f8cff; color:#fff; padding:12px 14px calc(12px + env(safe-area-inset-bottom)); box-shadow:0 -2px 14px rgba(0,0,0,.45);">
   <div style="max-width:460px; margin:0 auto;">
     <div style="font-weight:800; margin-bottom:4px;">新しいバージョンがあります</div>
@@ -326,8 +355,8 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.18';
-const APP_BUILD='2026-12-04';/*v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
+const APP_VERSION='3.19';
+const APP_BUILD='2026-12-05';/*v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
 const NS='golf.v2.';
@@ -777,7 +806,10 @@ async function toggleClipRec(){ if(recState==='transcribing')return;
       recState='idle'; render(); };
     mr.start(); recState='rec'; render();
   }catch(e){ alert('マイクを使用できません: '+e.message); recState='idle'; render(); } }
-function delLastClip(){ if(recState!=='idle'||!curClips.length)return; const c=curClips.pop(); const rk=clipRK(S.detailHole);
+/* ★v3.19 点検#H2（High）：1タップで音声が消えていた。ラウンド中の音声は撮り直せないので確認する */
+function delLastClip(){ if(recState!=='idle'||!curClips.length)return;
+  if(!confirm('いちばん新しい録音（'+curClips.length+'件目）を消しますか？\n元には戻せません。'))return;
+  const c=curClips.pop(); const rk=clipRK(S.detailHole);
   clipCounts[rk]=Math.max(0,(clipCounts[rk]||1)-1); render(); IDB.del(c.id).catch(function(){}); }
 async function transcribeClips(){ if(recState!=='idle')return;
   if(!curClips.length){ alert('録音クリップがありません'); return; }
@@ -1047,6 +1079,11 @@ function save(){ if(S.round){ stampAutoRes(S.round); DB.saveRound(S.round); flas
 /* #13 メモ類のテキスト入力は1文字ごとに全保存すると重いのでデバウンス（350ms）。他操作・画面遷移の save() が随時確定するため取りこぼしは最小。 */
 var _saveT=null;
 function saveDebounced(){ if(!S.round)return; if(_saveT)clearTimeout(_saveT); _saveT=setTimeout(function(){ _saveT=null; if(S.round){ stampAutoRes(S.round); DB.saveRound(S.round); flashSave(); } },350); }
+/* ★v3.19 点検#L7：350ms のデバウンス中にタブが凍ると、最後の数文字が落ちうる。
+   画面が隠れる・閉じるときに、保留中の保存を先に書き出す（CLAUDE.md §12） */
+function saveFlush(){ try{ if(_saveT){ clearTimeout(_saveT); _saveT=null; if(S.round){ stampAutoRes(S.round); DB.saveRound(S.round); } } }catch(e){} }
+try{ document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') saveFlush(); });
+     window.addEventListener('pagehide', saveFlush); }catch(e){}
 function flashSave(){ const c=$('savechip'); c.classList.add('on'); clearTimeout(flashSave._t); flashSave._t=setTimeout(()=>c.classList.remove('on'),900); }
 function esc(s){ return (s||'').replace(/[&<>"'\\]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','\\':'&#92;'}[c])); }
 function H(){ return S.round.holes[S.detailHole]; }
@@ -2126,7 +2163,7 @@ function renderCourses(){ const list=coursesEdit||[];
     /* v3.15 グリーン・ティーの登録がどこまで進んでいるか */
     const st=facCoordStat(c);
     const bar=(lab,got,tot)=>`<span style="white-space:nowrap; font-weight:700; color:${got===0?'var(--muted)':(got>=tot?'var(--good)':'var(--amber)')}">${lab} ${got}/${tot}</span>`;
-    const cov=nn?`<div class="sm" style="margin-top:3px; display:flex; gap:10px; flex-wrap:wrap">${bar('🚩',st.g,st.tot)}${bar('⛳',st.t,st.tot)}<span style="white-space:nowrap; font-weight:700; color:${c.center&&c.center.lat!=null?'var(--good)':'var(--muted)'}">📍 ${c.center&&c.center.lat!=null?'位置あり':'位置なし'}</span></div>`:'';
+    const cov=nn?`<div class="sm" style="margin-top:3px; display:flex; gap:10px; flex-wrap:wrap">${bar('⛳グリーン',st.g,st.tot)}${bar('🍵ティー',st.t,st.tot)}<span style="white-space:nowrap; font-weight:700; color:${c.center&&c.center.lat!=null?'var(--good)':'var(--muted)'}">📍 ${c.center&&c.center.lat!=null?'位置あり':'位置なし'}</span></div>`:'';
     return `<div class="card" style="margin-top:8px"><div class="frow" style="margin:0; align-items:center; gap:8px">
       <div style="flex:1; cursor:pointer" onclick="cmOpenFac(${ci})"><div style="font-weight:800">${esc(c.name||'（施設名未設定）')}</div><div class="sm muted">${sub}</div>${cov}</div>
       <button class="ghostbtn" style="flex:0 0 auto; width:auto; padding:8px 12px" onclick="cmOpenFac(${ci})">編集 ›</button>
@@ -2164,13 +2201,13 @@ function renderCourseEdit(){ const list=coursesEdit||[], ci=cmSel;
       <div class="setline"><span class="slab">開始ホール</span><select onchange="cmSetNineStart(${ci},${ni},this.value)"><option value="" ${sh?'':'selected'}>未設定（前半1／後半10）</option>${[...Array(18)].map((_,k)=>`<option value="${k+1}" ${sh===k+1?'selected':''}>${k+1}</option>`).join('')}</select></div>
       ${cmWarn[n.id]?'<div class="sm cmwarn" style="margin:4px 2px 6px; font-weight:700">！ 写真の読み取りで要確認：'+esc(cmWarn[n.id])+'</div>':''}
       ${(()=>{ const gi=greensInfo(n); return gi
-        ?`<div class="sm" style="margin:4px 2px 2px; color:var(--good); font-weight:700">🚩 グリーン座標 ${gi.cnt}/9${gi.keys.length>1?`（${esc(gi.keys.join('/'))} の2グリーン）`:''}</div>`
-        :'<div class="sm muted" style="margin:4px 2px 2px">🚩 グリーン座標は未登録（📥 JSONから取り込むか、ラウンド中の地図で登録できます）</div>'; })()}
+        ?`<div class="sm" style="margin:4px 2px 2px; color:var(--good); font-weight:700">⛳ グリーン座標 ${gi.cnt}/9${gi.keys.length>1?`（${esc(gi.keys.join('/'))} の2グリーン）`:''}</div>`
+        :'<div class="sm muted" style="margin:4px 2px 2px">⛳ グリーン座標は未登録（📥 JSONから取り込むか、ラウンド中の地図で登録できます）</div>'; })()}
       ${(()=>{ const ti=teesInfo(n), hasG=!!greensInfo(n); return ti
-        ?`<div class="sm" style="margin:0 2px 6px; color:var(--good); font-weight:700">⛳ ティー座標 ${ti.cnt}/9</div>`
+        ?`<div class="sm" style="margin:0 2px 6px; color:var(--good); font-weight:700">🍵 ティー座標 ${ti.cnt}/9</div>`
         :(hasG
-          ?'<div class="sm muted" style="margin:0 2px 6px">⛳ ティー座標は未登録（下の「地図でレイアウトを見る」から置けます。置くとホール図がティー下・グリーン上にそろいます）</div>'
-          :'<div class="sm muted" style="margin:0 2px 6px">⛳ ティー座標は未登録（下の地図で、グリーンを置いたあとに置けます）</div>'); })()}
+          ?'<div class="sm muted" style="margin:0 2px 6px">🍵 ティー座標は未登録（下の「地図でレイアウトを見る」から置けます。置くとホール図がティー下・グリーン上にそろいます）</div>'
+          :'<div class="sm muted" style="margin:0 2px 6px">🍵 ティー座標は未登録（下の地図で、グリーンを置いたあとに置けます）</div>'); })()}
       <button class="ghostbtn" style="margin:0 0 8px" onclick="openGmapPreview(${ci},${ni},0)">${greensInfo(n)?'🛰 地図でレイアウトを見る／ティーを置く':'🛰 地図でグリーンを置く（住所から探せます）'}</button>
       <div class="cardwrap"><table class="holetbl"><tr><th>ホール</th><th>3</th><th>4</th><th>5</th><th>距離(y)</th></tr>${rows}</table></div>
       <div class="sm muted center" style="margin-top:6px">パー計 ${n.pars.reduce((a,b)=>a+b,0)}</div></div>`; };
@@ -2221,16 +2258,28 @@ function renderCard(){
   for(let i=0;i<9;i++){ const idx=h0+i, h=r.holes[idx]; h.__i=idx;
     const cells=ps.map(p=>scoreCell(h,p.id,!!p.owner,!p.owner&&!!p.puttRec)).join('');
     const mism=scoreMismatch(h);
-    const det=h.owner?`<span class="cntbadge" style="align-self:flex-start">${throughCount(h)}-${approachCount(h)}-${puttCount(h)}</span>`:'';
+    /* v3.19 詳細スコアは「詳細」欄（旧・番手欄）へ移した（松本さん指示 2026-12-05）。
+       ★点検#H3（High）：食い違いの赤い「！」が何を指すのか、画面のどこにも書いていなかった。
+       どちらが幾つなのかを数字で出す（直せるのはスコアカードのスコア／パットの欄） */
+    const dtot=h.owner?(throughCount(h)+approachCount(h)+puttCount(h)):0, msc=h.scores[ownerPid(r)];
+    const det=h.owner?(`<span class="cntbadge${mism?' bad':''}">${throughCount(h)}-${approachCount(h)}-${puttCount(h)}</span>`
+      +(mism?`<span class="mmwarn">スコア${msc}<br>詳細の計${dtot}</span>`:'')):'';
     const clipN=clipCounts[clipRK(idx)]||0; const mic=clipN?`<span class="cntbadge" style="align-self:flex-start; color:var(--bad); border-color:var(--bad)">🎙${clipN} 未処理</span>`:'';
+    /* v3.19 ホール欄から、そのホールの地図へ直接行く。数字＝地図に位置が入ったショット数／ショット数。
+       ★点検#M2：緑は「全部の打に位置が入った」ときだけ。途中は琥珀（済んだように見せない） */
+    let posN=0, shotN=0; try{ posN=shotsWithPos(h).length; shotN=nonPuttShots(h).length; }catch(e){}
+    const mapCls=(shotN&&posN===shotN)?'done':(posN?'part':'');
+    const mapBtn=`<button type="button" class="hmap ${mapCls}" onclick="event.stopPropagation();openHoleGmap(${idx})"
+      aria-label="${h.holeNo}番の地図を開く。${shotN?('ショット位置は '+shotN+' 打中 '+posN+' 打に入っています'):'ショットはまだありません'}"
+      title="このホールの地図を開く">🛰 ${shotN?`<span class="n">${posN}/${shotN}</span>`:'地図'}</button>`;
     /* v3.17 〇×（自動判定）とペナを別々に出す。ペナは打数が変わるので赤 */
-    const lines=shotClubLines(h); const clubCell=`<div class="clubcell" onclick="openDetail(${idx})">${lines.length?lines.map(l=>{
+    const lines=shotClubLines(h); const clubCell=`<div class="clubcell" onclick="openDetail(${idx})">${det}${lines.length?lines.map(l=>{
         const mark=l.res?(l.man
           ? ` <span style="font-weight:600; color:var(--muted)" title="以前に手で入力した記録（自動判定ではありません）">(${esc(l.res)})</span>`
           : ` <span style="font-weight:700">${esc(l.res)}</span>`):'';
         const pm=l.pen?` <span style="color:var(--bad); font-weight:800">+${l.pen}</span>`:'';
         return `<div>${l.club?esc(l.club):'<span class="muted">·</span>'}${mark}${pm}</div>`;}).join(''):'<span class="muted">－</span>'}</div>`;
-    rows+=`<div class="scrow"><div class="hcell ${hasDetailInput(h)?'':'todo'} ${mism?'warn':''}" onclick="openDetail(${idx})"><span class="no tnum">${h.holeNo}${mism?' <span class="hwarn">！</span>':''}</span><span class="meta">Par ${h.par}・${h.yard}y</span>${det}${mic}<span class="go">›</span></div>${clubCell}${cells}</div>`; }
+    rows+=`<div class="scrow"><div class="hcell ${hasDetailInput(h)?'':'todo'} ${mism?'warn':''}" onclick="openDetail(${idx})"><span class="hno"><span class="no tnum">${h.holeNo}${mism?' <span class="hwarn">！</span>':''}</span><span class="go">›</span></span><span class="meta">Par ${h.par}・${h.yard}y</span>${mic}${mapBtn}</div>${clubCell}${cells}</div>`; }
   const oid=ownerPid(r);
   const halfTot=(hh,pid)=>{ let s=0,ps2=0,any=false; for(let i=0;i<9;i++){const h=r.holes[hh*9+i], v=h.scores[pid]; if(v!=null){s+=v;ps2+=h.par;any=true;}} return any?{s,d:s-ps2}:null; };
   const halfDet=(hh)=>{ let s=0,a=0,p=0,pu=0; for(let i=0;i<9;i++){const h=r.holes[hh*9+i]; if(h.owner){s+=throughCount(h);a+=approachCount(h);p+=puttCount(h);} if(h.puttScore!=null)pu+=h.puttScore;} return {s,a,p,pu}; };
@@ -2256,9 +2305,13 @@ function renderCard(){
     ${gbar}
     <div class="card" style="margin:0 4px 12px; padding:10px"><div class="taglab" style="margin:0 0 4px">${S.half===0?'前半':'後半'}の目標・テーマ</div>
       <input type="text" value="${esc(themeOf(S.half))}" placeholder="例：3パットしない／曲げても林に入れない" oninput="setTheme(${S.half},this.value)"></div>
-    <div class="sc"><div class="scrow schead"><div class="cell" style="text-align:left; padding-left:8px;">ホール</div><div class="cell">番手</div>
+    <div class="sc"><div class="scrow schead"><div class="cell">ホール</div><div class="cell">詳細</div>
       ${ps.map(p=>`<div class="cell">${esc(p.name)}${p.owner?' ★':''}</div>`).join('')}</div>
       ${rows}${totalsHtml}</div>
+    <!-- ★v3.19 点検#M1：「🛰 2/4」と「4-1-2」が何の数字か、押さずに分かるようにする -->
+    <div class="sm muted" style="margin:8px 6px 0; line-height:1.5">
+      ホール欄の <b style="color:var(--text)">🛰</b> はそのホールの地図（数字＝地図に位置を入れた打／打数）。
+      詳細欄の <b style="color:var(--text)">4-1-2</b> は 道中-アプローチ-パット の打数です。</div>
     <button class="ghostbtn" style="margin:12px 4px 0; width:calc(100% - 8px)" onclick="openGmap()">🛰 地図・グリーンまでの距離</button>
     <div class="addrow" style="margin:8px 4px 24px"><button class="ghostbtn" style="margin-top:0" onclick="openMemos()">📝 メモを見返す</button><button class="ghostbtn" style="margin-top:0" onclick="openShareCard()">🖼 画像で共有</button></div>`;
   $('topsub').textContent=esc(r.course.name||'ラウンド')+' ・ '+r.date;
@@ -2414,10 +2467,23 @@ function renderAnalysis(){
 function availStages(){ const lv=S.round.logLevel; const h=S.round.holes[S.detailHole], o=h&&h.owner;
   return { through:lv>=2, approach:false, putt:true }; } /* v2.35.0 アプローチ欄は廃止（旧データはショット欄へまとめる） */
 function firstStage(){ const lv=S.round.logLevel; return lv>=2?'through':'putt'; }
-function openDetail(i){ S.detailHole=i; S.half=H().half; const own=OWN();
+function openDetail(i){ if(!clipsGuard())return; /* ★v3.19 点検#C1：ここだけガードが抜けていた */
+  S.detailHole=i; S.half=H().half; const own=OWN();
   if(own.through.shots[0] && own.through.shots[0].yard==null) own.through.shots[0].yard=H().yard;
   S.stage=firstStage(); S.view='detail'; curClips=[]; loadPutDraft(); render(); loadCurClips(); }
-function clipsGuard(){ if(recState!=='idle'){ alert('録音中／処理中です。停止・完了してから移動してください。'); return false; } return true; }
+function clipsGuard(){ if(recState!=='idle'){ alert(recState==='rec'
+    ? '録音中です。画面の下にある赤い「● 録音中（押して停止）」で止めてから移動してください。'
+    : '文字起こし中です。終わるまでお待ちください。'); return false; } return true; }
+/* ★v3.19 点検#C1：どの画面からでも録音を止められるようにする固定バー。render のたびに状態を描く */
+function paintRecBar(){ try{ var el=document.getElementById('recbar'), b=document.getElementById('recbarbtn');
+  if(!el||!b)return;
+  var on=(recState==='rec'), busy=(recState==='transcribing');
+  el.style.display=(on||busy)?'':'none';
+  if(on){ b.textContent='● 録音中（押して停止）'; b.disabled=false; }
+  else if(busy){ b.textContent='⏳ 文字起こし中…（終わるとメモに入ります）'; b.disabled=true; }
+}catch(e){} }
+function recBarStop(){ if(recState!=='rec')return;
+  if(recMode==='clip') toggleClipRec(); else toggleRec(recTarget); }
 function navDetail(d){ const n=S.detailHole+d; if(n<0||n>17)return; if(!clipsGuard())return; S.detailHole=n; S.half=H().half; const own=OWN();
   if(own.through.shots[0] && own.through.shots[0].yard==null) own.through.shots[0].yard=H().yard;
   if(!availStages()[S.stage]) S.stage=firstStage(); curClips=[]; loadPutDraft(); render(); loadCurClips(); }
@@ -2535,8 +2601,9 @@ function tagGroup(i,kind,selected){
     +(open?`<div class="tagpop"><div class="tags">${chips||'<span class="sm muted">まだタグがありません。下の欄から足せます。</span>'}</div>`
       +`<div class="addtag"><input type="text" id="shottag_${kind}_${i}" placeholder="＋タグ追加" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addTagInput(${i},'${kind}')}"><button onclick="addTagInput(${i},'${kind}')">追加</button></div></div>`:'')
     +`</div>`; }
-function stageContent(memoHtml){
-  if(S.stage==='putt') return puttContent()+(memoHtml||'');
+/* v3.19 メモは地図画面へ移したので、ここでは受け取らない（松本さん指示 2026-12-05） */
+function stageContent(){
+  if(S.stage==='putt') return puttContent();
   const stg=stgObj(), arr=stg.shots, isT=S.stage==='through', rOpts=isT?CRESULT:ARESULT;
   const clubs=DB.settings().clubs, uy=DB.settings().units.toGreen;
   /* v3.18 クラブはプルダウン（確認4でボタン列は廃止）。未選択は「(クラブ)」。
@@ -2580,7 +2647,8 @@ function stageContent(memoHtml){
     +`<button class="delx" onclick="delShot(${i})" aria-label="${i+1}打目を削除" title="${i+1}打目を削除"${canDel?'':' disabled'}>✕</button></span>`;
   const fromRow=(i,s)=>{
     let body, warn='';
-    if(i===0) body=`from <b>tee</b>`;
+    /* ★v3.19 点検#L6：英語（from tee / from FW）のままだった。日本語にそろえる */
+    if(i===0) body=`<b>ティー</b>から`;
     else { const prev=arr[i-1];
       /* 点検#5：出発点を選んだ後も赤いままだった。止めた関門と同じ条件で解除する */
       if(prev && prev.lie==='OB・ペナ'){ const cur=arr[i].fromManual||''; warn=cur?'':' warn';
@@ -2588,7 +2656,7 @@ function stageContent(memoHtml){
         const opts=FROM_LIES.concat((cur&&FROM_LIES.indexOf(cur)<0)?[cur]:[]);
         body=`${i+1}打目はどこから <select onchange="setFromManual(${i},this.value)"><option value="">選択</option>`
           +opts.map(o=>`<option value="${esc(o)}" ${cur===o?'selected':''}>${esc(o)}</option>`).join('')+`</select>`; }
-      else body=`from <b>${(prev&&prev.lie)?esc(prev.lie):'—'}</b>`; }
+      else body=`<b>${(prev&&prev.lie)?esc(prev.lie):'—'}</b>から`; }
     return `<div class="sfrom${warn}"><span class="ftxt">${body}</span>${rightBtns(i,s)}</div>`;
   };
   /* v3.18 並びは 番号 → 距離 → クラブ → 結果（松本さん指定）。クラブ・着弾のボタン列は廃止 */
@@ -2606,21 +2674,20 @@ function stageContent(memoHtml){
      「いまは記録が少ないので未になる」という、いま効いている話だけは畳まずに残す */
   const autoNote=isT?(
     (_thin?`<div class="sm" style="margin:0 2px 6px; color:var(--amber); font-weight:800; line-height:1.5">いまは記録が少ないため、ほとんどが「未」になります。打数がたまると自動で付きはじめます。</div>`:'')
-    +`<button type="button" class="ghostbtn" style="margin:0 2px 6px; width:calc(100% - 4px); padding:9px; font-size:13px; font-weight:700" onclick="toggleAutoNote()">${autoNoteOpen?'▲ 自動○×の説明を閉じる':'？ 自動○× とは'}</button>`
+    +`<button type="button" class="ghostbtn" style="margin:0 2px 6px; width:calc(100% - 4px); min-height:44px; padding:9px; font-size:13px; font-weight:700" onclick="toggleAutoNote()">${autoNoteOpen?'▲ 自動○×の説明を閉じる':'？ 自動○× とは'}</button>`
     +(autoNoteOpen?`<div class="sm muted" style="margin:0 2px 6px; line-height:1.5">〇／× は<b>SGからの自動判定</b>です（手入力は廃止しました）。基準は、その種類（ティー・運び・アプローチ）の<b>自分の中央値</b>。そこから ＋${_th.good.toFixed(2)} 以上で〇、${_th.bad.toFixed(2)} 以下で×、間は「-」。<b>「未」は判定なし</b>です。<b>どの印も押すと理由や内訳が出ます。</b><br>〇／× は<b>そのときの自分の記録と比べた相対評価</b>なので、記録が増えると過去の打の判定も変わります。しきい値はアプリ設定の「自動○×の基準」で変えられます。</div>`:'')
   ):'';
-  /* ★v3.18 点検3回目 H5／M5：打の入力 → その打の詳細（タグ）→ メモ → ホールアウト・意図 の順にした。
-     以前は 入力 → ホールアウト → 意図 → 詳細 → （画面のいちばん下に）メモ で、
-     打つたびに入力とタグが1,000px以上離れ、録音は4.6画面ぶん下にあった。
-     L2：★の説明は打ごとに繰り返さず、見出しの下に1回だけ出す。 */
+  /* ★v3.19 松本さん指示 2026-12-05：ホールアウトを「＋1打追加／△最後を消す」のすぐ下へ。
+     打ち終わりの入力（チップイン・寄せワン）は打数の入力と続けて行うため、打の行の直後が近い。
+     メモはこの画面から地図画面へ移した。
+     v3.18 の並び（入力 → 詳細 → メモ → ホールアウト → 意図）からの変更。 */
   return `<h2>ショット</h2>${autoNote}${apNote}${arr.map(row).join('')}
     <div class="addrow"><button class="add" onclick="addShot()">＋ 1打追加</button><button class="rem" onclick="remLast()" ${canDel?'':'disabled'}>△ 最後を消す</button></div>
+    <h2>ホールアウト（グリーン外で終了）</h2><div class="card">
+      <div class="seg" style="margin-top:0"><div class="segopt ${OWN().putt.chipIn?'on':''}" onclick="setHoleOut('chipin')">チップイン</div><div class="segopt ${OWN().putt.okOn?'on':''}" onclick="setHoleOut('ok')">OK（寄せワン）</div></div></div>
     <h2>1打ごとの詳細</h2>
     <div class="sm muted" style="margin:-2px 4px 8px; line-height:1.4">状況＝打つ前の状況／狙い＝球筋・落とし所／その他＝自由。★は<b style="color:var(--text)">このラウンドのテーマ</b>（ラウンド設定で選べます）。</div>
     ${arr.map(detail).join('')}
-    ${memoHtml||''}
-    <h2>ホールアウト（グリーン外で終了）</h2><div class="card">
-      <div class="seg" style="margin-top:0"><div class="segopt ${OWN().putt.chipIn?'on':''}" onclick="setHoleOut('chipin')">チップイン</div><div class="segopt ${OWN().putt.okOn?'on':''}" onclick="setHoleOut('ok')">OK（寄せワン）</div></div></div>
     <h2>意図</h2><div class="card">
       <div class="seg" style="margin-top:0">${CINTENT.map(([v,l])=>`<div class="segopt ${stg.eval.intent===v?'on':''}" onclick="setEval('intent','${v}')">${l}</div>`).join('')}</div></div>`;
 }
@@ -2718,12 +2785,45 @@ function puttContent(){
     +'<div class="sm muted" style="margin-top:4px">※3パット以上になった時は、スコアカードの'+(cpid&&cur?esc(cur.name)+' の':'')+'「パット」数を直接直してください（結果①からは1/2のみ自動反映）。</div>'
     +'</div>';
 }
+/* ===== v3.19 ホールのメモ（松本さん指示 2026-12-05 で、ホール詳細から地図画面へ移した） =====
+   地図を見ながら「いま何打目をどこへ打ったか」をしゃべれるようにするため、メモと録音は地図画面に置く。
+   ①録音→テキスト ②1打分ずつ録音→テキスト ③メモから解析 は横1列（場所を食わないように）。
+   ④同伴者・出来事メモの録音は別のカードなので、そのまま1つで出す。 */
+function memoCardsHtml(){
+  const h=H(); if(!h)return '';
+  const recM2=recState==='rec'&&recMode==='single'&&recTarget==='memo2';
+  const recSingleBusy=recState==='rec'&&recMode==='single'&&recTarget==='hole';
+  const recClipBusy=recState==='rec'&&recMode==='clip', recBusy=recState!=='idle';
+  const b3=(on,dis,fn,ic,lab)=>`<button class="ghostbtn ${on?'rec':''}" onclick="${fn}" ${dis?'disabled':''}><span class="ic">${ic}</span>${lab}</button>`;
+  const btns=`<div class="btn3">
+    ${b3(recSingleBusy,(recState==='transcribing'||recClipBusy||(recState==='rec'&&!recSingleBusy)),'toggleRec()',
+        recSingleBusy?'■':(recState==='transcribing'?'⏳':'🎙'), recSingleBusy?'停止する':(recState==='transcribing'?'文字起こし中':'録音→テキスト'))}
+    ${b3(recClipBusy,(recState==='transcribing'||(recState==='rec'&&!recClipBusy)),'toggleClipRec()',
+        recClipBusy?'■':'🎙', recClipBusy?'停止する':'1打分ずつ録音')}
+    ${b3(false,(recState!=='idle'),'aiExtractStart()','🤖','メモから解析')}
+  </div>
+  ${(recSingleBusy||recClipBusy)?'<div class="sm" style="margin-top:6px; color:var(--bad); font-weight:800">● 録音中です。もう一度押すと止まります。</div>':''}
+  ${recState==='transcribing'?'<div class="sm" style="margin-top:6px; color:var(--amber); font-weight:800">⏳ 文字起こし中です。終わるとメモに入ります。</div>':''}`;
+  const clipCtrl=curClips.length?`<div class="frow" style="margin-top:8px; align-items:center; gap:8px; flex-wrap:wrap"><span class="sm" style="font-weight:800">録音クリップ ${curClips.length}件</span><button class="ghostbtn" style="flex:0 0 auto; width:auto; padding:8px 12px" onclick="delLastClip()" ${recBusy?'disabled':''}>直前を削除</button><button class="add" style="flex:1 1 120px" onclick="transcribeClips()" ${recBusy?'disabled':''}>📝 まとめて文字起こし（${curClips.length}件）</button></div><div class="sm muted" style="margin-top:4px">※端末に保存されます（ホール移動・アプリ再起動でも保持）。文字起こし成功で自動削除。</div>`:'';
+  return `<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">ホールメモ（テキスト／音声）</div>
+      <textarea id="hnote" class="holememo" rows="6" placeholder="このホールのメモ（ショット・パットのこと）" oninput="setHoleNote(this.value)">${esc(h.note)}</textarea>
+      ${btns}${clipCtrl}
+      <div class="sm muted" style="margin-top:6px">※「メモから解析」を押すと確認画面に移り、取り込むとホール詳細に戻ります。</div></div>
+    <div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">同伴者・出来事メモ（ショット以外）</div>
+      <textarea id="hmemo2" class="holememo" rows="3" placeholder="例：Aさん 池越えでナイスオン／前の組が詰まって10分待ち" oninput="setHoleMemo2(this.value)">${esc(h.memo2||'')}</textarea>
+      <!-- ★v3.19 点検#H4：同じ画面に 🎙 のボタンが3つ並ぶと押し間違える。こちらは 🗣 と「同伴者」で見分ける -->
+      <button class="ghostbtn" style="margin-top:8px; ${recM2?'border-color:var(--bad); color:var(--bad)':''}" onclick="toggleRec('memo2')" ${(recState==='transcribing'||(recState==='rec'&&!recM2))?'disabled':''}>${recM2?'● 録音中…（タップで停止）':recState==='transcribing'?'⏳ 文字起こし中…':'🗣 同伴者・出来事を録音'}</button>
+      <div class="sm muted" style="margin-top:4px">※AIの「メモから打を解析」には使いません（上のホールメモだけを読みます）。</div></div>`;
+}
 function renderDetail(){
   const h=H(), av=availStages(), own=h.owner;
   /* 統合後の「ショット」タブは道中＋アプローチの合計打数（詳細の入力数）。
      パットは詳細の1stパット結果①を表示（in/OK/外れ）。未入力なら「未」。 */
+  /* ★v3.19 点検#M5（Medium）：スコアカードでパット数を入れていてもここが「未」のままで、
+     入れた記録が消えたように見えていた（CLAUDE.md §12）。打数にそろえ、英語の生の値（in）も出さない */
   const pf=own&&own.putt&&own.putt.first;
-  const cnt={through:(av.approach?throughCount(h):throughCount(h)+approachCount(h)),approach:approachCount(h),putt:(pf&&pf.r1)?pf.r1:'未'};
+  const puttEntered=(h.puttScore!=null)||(own&&detailPuttEntered(own));
+  const cnt={through:(av.approach?throughCount(h):throughCount(h)+approachCount(h)),approach:approachCount(h),putt:puttEntered?puttCount(h):'未'};
   /* 整合性 */
   let appSt='', puttSt='';
   if(own){ const res=own.through.res, aN=cnt.approach;
@@ -2733,23 +2833,7 @@ function renderDetail(){
   const st={approach:appSt,putt:puttSt};
   const tab=([k,l])=> av[k]?`<div class="stab ${S.stage===k?'on':''}" onclick="setStage('${k}')">${l}<span class="cbadge ${st[k]||''}">${cnt[k]}${st[k]==='warn'?'！':''}</span></div>`:'';
   const hn=(S.round.course.halves[h.half]&&S.round.course.halves[h.half].name)||(h.half===0?'OUT':'IN');
-  const recM2=recState==='rec'&&recMode==='single'&&recTarget==='memo2';
-  const recSingleBusy=recState==='rec'&&recMode==='single'&&recTarget==='hole',recClipBusy=recState==='rec'&&recMode==='clip', recBusy=recState!=='idle';
-  const singleBtn=`<button class="ghostbtn" style="margin-top:8px; ${recSingleBusy?'border-color:var(--bad); color:var(--bad)':''}" onclick="toggleRec()" ${(recState==='transcribing'||recClipBusy||(recState==='rec'&&!recSingleBusy))?'disabled':''}>${recSingleBusy?'● 録音中…（タップで停止）':recState==='transcribing'?'⏳ 文字起こし中…':'🎙 単発：録音して文字起こし'}</button>`;
-  const clipBtn=`<button class="ghostbtn" style="margin-top:8px; ${recClipBusy?'border-color:var(--bad); color:var(--bad)':''}" onclick="toggleClipRec()" ${(recState==='transcribing'||(recState==='rec'&&!recClipBusy))?'disabled':''}>${recClipBusy?'● 録音中…（タップで停止）':'🎙 ショットごと：1打分を録音（追加）'}</button>`;
-  const clipCtrl=curClips.length?`<div class="frow" style="margin-top:8px; align-items:center; gap:8px; flex-wrap:wrap"><span class="sm" style="font-weight:800">録音クリップ ${curClips.length}件</span><button class="ghostbtn" style="flex:0 0 auto; width:auto; padding:8px 12px" onclick="delLastClip()" ${recBusy?'disabled':''}>直前を削除</button><button class="add" style="flex:1 1 120px" onclick="transcribeClips()" ${recBusy?'disabled':''}>📝 まとめて文字起こし（${curClips.length}件）</button></div><div class="sm muted" style="margin-top:4px">※端末に保存されます（ホール移動・アプリ再起動でも保持）。文字起こし成功で自動削除。</div>`:'';
-  /* v3.18 メモは「1打ごとの詳細」の直後に差し込む（点検3回目 H5。画面のいちばん下だと録音が遠すぎた） */
-  const memoCards=`<h2>メモ</h2>
-    <div class="card" style="margin-bottom:10px"><div class="taglab" style="margin:0 0 6px">ホールメモ（テキスト／音声）</div>
-      <textarea class="holememo" rows="7" placeholder="このホールのメモ（ショット・パットのこと）" oninput="setHoleNote(this.value)">${esc(h.note)}</textarea>
-      ${singleBtn}${clipBtn}${clipCtrl}
-      <button class="ghostbtn" style="margin-top:8px" onclick="aiExtractStart()" ${recState!=='idle'?'disabled':''}>🤖 メモから打を解析（AI・確認あり）</button></div>
-    <div class="card" style="margin-bottom:10px"><div class="taglab" style="margin:0 0 6px">同伴者・出来事メモ（ショット以外）</div>
-      <textarea class="holememo" rows="4" placeholder="例：Aさん 池越えでナイスオン／前の組が詰まって10分待ち" oninput="setHoleMemo2(this.value)">${esc(h.memo2||'')}</textarea>
-      <button class="ghostbtn" style="margin-top:8px; ${recM2?'border-color:var(--bad); color:var(--bad)':''}" onclick="toggleRec('memo2')" ${(recState==='transcribing'||(recState==='rec'&&!recM2))?'disabled':''}>${recM2?'● 録音中…（タップで停止）':recState==='transcribing'?'⏳ 文字起こし中…':'🎙 録音して文字起こし'}</button>
-      <div class="sm muted" style="margin-top:4px">※AIの「メモから打を解析」には使いません（上のホールメモだけを読みます）。</div></div>`;
   $('app').innerHTML=`
-    <div class="backbar"><button class="backbtn" onclick="backToCard()">‹ スコアカード</button><div class="sp"></div><div class="sm muted">自動保存中</div></div>
     <div class="titlebar">
       <button class="navh" onclick="navDetail(-1)" ${S.detailHole===0?'disabled':''}>‹ 前</button>
       <b style="flex:1; text-align:center; font-size:17px;">${esc(hn)} No.${h.holeNo} <span class="muted" style="font-weight:700;">Par ${h.par}</span></b>
@@ -2762,11 +2846,16 @@ function renderDetail(){
         <div class="minimap" onclick="openGmap()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGmap();}" role="button" tabindex="0" aria-label="このホールの地図。押すと全画面で開きます"><canvas id="gcvmini"></canvas><div class="minitag">🛰 押すと全画面</div></div>`
       :`<button class="ghostbtn" style="margin:0" onclick="toggleMini()">🛰 このホールの地図を見る</button>`}</div>`:''}
     <div class="stagetabs">${STAGES.map(tab).join('')}</div>
-    ${stageContent(memoCards)}
+    ${stageContent()}
+    <!-- v3.19 メモと録音は地図画面へ移したので、ここから1タップで行けるようにする（松本さん指示 2026-12-05） -->
+    <button class="ghostbtn" style="margin:16px 2px 0" onclick="openGmap()">🛰 地図をひらく（メモ・録音はこちら）</button>
     <div class="addrow" style="margin:14px 2px 18px">
       <button class="navh" style="flex:1" onclick="navDetail(-1)" ${S.detailHole===0?'disabled':''}>‹ 前のホール</button>
       <button class="navh" style="flex:1" onclick="navDetail(1)" ${S.detailHole===17?'disabled':''}>次のホール ›</button></div>`;
-  $('topsub').textContent='ホール詳細'; $('topbtns').innerHTML='';
+  /* v3.19 「スコアカードへ」は画面いちばん上の空きへ移した（松本さん指示 2026-12-05）。
+     これで「前／ホール番号／次／距離」がスクロールなしで見える */
+  $('topsub').textContent='ホール詳細 ・ 自動保存中';
+  $('topbtns').innerHTML='<button class="iconbtn" onclick="backToCard()">‹ スコアカード</button>';
   /* v3.18 クラブのボタン列を廃止したので、横スクロール位置の調整は要らなくなった */
   /* 埋め込みの地図。幅が確定してから描く（1回目は0幅のことがあるので少し待ってもう一度） */
   miniDraw(); setTimeout(function(){ if(S.view==='detail') miniDraw(); }, 120);
@@ -3108,7 +3197,16 @@ function s2ll(sx,sy){ var w=s2w(sx,sy); return { lat:yw(w.y), lng:xw(w.x) }; }
 function openGmap(){ if(!S.round)return; gprev=null;
   S.gmapBack=(S.view==='gmap'?(S.gmapBack||'detail'):S.view);
   S.view='gmap'; gmapS.ready=false; gmapS.gotFix=!!gps.pos; gmapS.sel=null; gmapS.mode='view'; gmapS.aimFix=null;
+  /* v3.19 地図画面にホールメモが載ったので、録音クリップもこのホールのものにそろえる */
+  try{ loadCurClips(); }catch(e){}
   gpsOn(); render(); }
+/* v3.19 スコアカードのホール欄から、そのホールの地図へ直接行く（松本さん指示 2026-12-05）。
+   戻り先は openGmap が S.gmapBack に入れる＝スコアカードへ戻る */
+function openHoleGmap(i){ if(!S.round||!S.round.holes[i])return;
+  if(!clipsGuard())return;
+  S.detailHole=i; S.half=S.round.holes[i].half;
+  try{ loadPutDraft(); }catch(e){}
+  openGmap(); }
 /* v3.11 コースマスターの編集画面から、ラウンドを始めていなくても開く。
    ★ここで触るのは編集中の下書き（coursesEdit）。画面の「保存」を押すまで確定しない＝キャンセルで元に戻る */
 function openGmapPreview(ci,ni,i){
@@ -3129,7 +3227,8 @@ function openGmapPreview(ci,ni,i){
   render();
 }
 /* v3.18 地図からの戻り先を選べるようにした（スコアカード／ホール詳細） */
-function gmapTo(v){ gprev=null; S.view=v;
+function gmapTo(v){ if(!clipsGuard())return; /* ★v3.19 点検#C1：ここだけガードが抜けていた */
+  gprev=null; S.view=v;
   if(v==='detail'){ try{ loadPutDraft(); }catch(e){} }
   render();
   if(v==='card'){ try{ refreshClipCounts(); }catch(e){} } }
@@ -3148,6 +3247,9 @@ function gmapNav(d){
   var n=S.detailHole+d; if(n<0||n>17)return;
   try{ if(typeof clipsGuard==='function' && !clipsGuard()) return; }catch(e){}
   S.detailHole=n; S.half=S.round.holes[n].half;
+  /* v3.19 地図画面にホールメモが載ったので、ホールを移ったら録音クリップとパットの下書きもそろえる */
+  try{ loadPutDraft(); }catch(e){}
+  try{ loadCurClips(); }catch(e){}
   /* ★手直しモードのままホールを移ると、次のホールで軽く触っただけでグリーンが飛ぶ。必ず「見るだけ」に戻す */
   gmapS.ready=false; gmapS.gotFix=!!gps.pos; gmapS.sel=null; gmapS.mode='view'; gmapS.aimFix=null; render(); }
 
@@ -3694,8 +3796,19 @@ function teeToMaster(){
   delete h.teeOv; save(); render();
   alert('コースマスターに保存しました。');
 }
+/* ★v3.19 点検#M4（Medium）：地図の操作（モード切替・位置の記録など）のたびに render が走り、
+   メモを打っている途中だと textarea が作り直されてキーボードが閉じていた。
+   文字は消えない（oninput で都度保存）が、押し直してカーソルを戻す手間が毎回かかる。
+   描き直す前にどこを打っていたかを控えて、描き直したあとに戻す。 */
+function memoFocusSave(){ try{ var a=document.activeElement;
+  if(a&&(a.id==='hnote'||a.id==='hmemo2')) return {id:a.id, s:a.selectionStart, e:a.selectionEnd, top:a.scrollTop};
+}catch(e){} return null; }
+function memoFocusRestore(f){ if(!f)return; try{ var a=document.getElementById(f.id); if(!a)return;
+  a.focus({preventScroll:true}); a.setSelectionRange(f.s, f.e); a.scrollTop=f.top;
+}catch(e){} }
 function renderGmap(){
   var h=gmapHole(); if(!h){ closeGmap(); return; }
+  var _memoFocus=memoFocusSave();
   var prev=!gmapIsRound();
   var hn=prev?(gprev.nine.name||'9h')
     :((S.round.course.halves[h.half]&&S.round.course.halves[h.half].name)||(h.half===0?'OUT':'IN'));
@@ -3737,22 +3850,28 @@ function renderGmap(){
     +'<div class="mapcred"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a></div>'
     +'<div class="mapzoom'+(gmapS.mode==='view'?'':' dim')+'"><button onclick="gmapZoom(1)" aria-label="拡大">＋</button>'
     +'<button onclick="gmapZoom(-1)" aria-label="縮小">－</button>'
-    +'<button onclick="gmapNorth()" aria-label="'+(gmapS.north?'ティーを下にする':'北を上にする')+'" title="'+(gmapS.north?'ティーを下にする':'北を上にする')+'" style="'+(gmapS.north?'':'color:var(--amber)')+'">'+(gmapS.north?'⛳':'🧭')+'</button>'
+    /* ★v3.19 点検#L4：ここを 🍵 にすると、上の「🍵 ティー（ティーを置く）」と同じ絵文字で別の動作になる。
+       向きのボタンは常に 🧭 にして、いまティー基準のときだけ琥珀で光らせる */
+    +'<button onclick="gmapNorth()" aria-label="'+(gmapS.north?'ティーを下にする':'北を上にする')+'" title="'+(gmapS.north?'ティーを下にする':'北を上にする')+'" style="'+(gmapS.north?'':'color:var(--amber)')+'">🧭</button>'
     +'<button onclick="gmapFit()" aria-label="このホールに合わせる">⤢</button></div></div>'
     +'<div class="sm muted" style="margin:-4px 6px 8px; font-size:11px">'
-    +(gmapS.north?'北が上です。右下の ⛳ を押すと、ティーが下・グリーンが上に戻ります。'
+    +(gmapS.north?'北が上です。右下の 🧭 を押すと、ティーが下・グリーンが上に戻ります。'
       :(teePt?'ティーが下・グリーンが上です。右下の 🧭 を押すと北が上になります。'
              :(gmapS.aimFix?'ティーが未登録のため、いまの場所からグリーンへの向きを下→上にしています。ティーを置くとティー基準になります。右下の 🧭 で北が上。'
                            :'ティーもグリーンへの向きも決まらないため、北が上です。ティーを置くと下→上にそろいます。')))+'</div>'
     +'<div class="mapmode">'
     +(prev?'':'<button class="'+(gmapS.mode==='shot'?'on':'')+'" aria-pressed="'+(gmapS.mode==='shot')+'" onclick="gmapMode(&#39;shot&#39;)">📍 ショット</button>')
-    +'<button class="'+(gmapS.mode==='tee'?'on':'')+'" aria-pressed="'+(gmapS.mode==='tee')+'" onclick="gmapMode(&#39;tee&#39;)">⛳ ティー</button>'
-    +'<button class="'+(gmapS.mode==='green'?'on':'')+'" aria-pressed="'+(gmapS.mode==='green')+'" onclick="gmapMode(&#39;green&#39;)">🚩 グリーン</button></div>'
+    +'<button class="'+(gmapS.mode==='tee'?'on':'')+'" aria-pressed="'+(gmapS.mode==='tee')+'" onclick="gmapMode(&#39;tee&#39;)">🍵 ティー</button>'
+    +'<button class="'+(gmapS.mode==='green'?'on':'')+'" aria-pressed="'+(gmapS.mode==='green')+'" onclick="gmapMode(&#39;green&#39;)">⛳ グリーン</button></div>'
     +'<div class="sm muted" style="margin:0 6px 10px">'+hint+'</div>'
     /* v3.11 ホール送りは上にもあるが、375×812 では親指が届かない。手の届く位置にも置く */
     +'<div class="mapmode" style="margin-bottom:12px">'
     +'<button onclick="gmapNav(-1)" '+(atFirst?'disabled style="opacity:.4"':'')+'>‹ 前のホール</button>'
     +'<button onclick="gmapNav(1)" '+(atLast?'disabled style="opacity:.4"':'')+'>次のホール ›</button></div>'
+    /* v3.19 ホールのメモと録音は、ホール詳細からこの画面へ移した（松本さん指示 2026-12-05）。
+       ★点検#H1（High）：メモをここ（ホール送りの直後）に置いたら、ラウンド中いちばん押す
+       「📍 いまの場所で打った」が約630px＝スマホ1画面ぶん下に沈んだ。
+       そこで並びを ショット位置 → メモ → ティー → グリーン にした（メモは下の shotCard の中で出す） */
     /* v3.14 グリーンもティーも無い 9h は、どこを映せばよいか分からない。住所か座標で場所を決める */
     +((prev&&!holeGreen(h)&&!holeTeePt(h))?('<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">このコースの場所を決める</div>'
       +'<div class="sm muted" style="margin-bottom:8px; line-height:1.5">ゴルフ場の<b style="color:var(--text)">住所</b>（例：兵庫県三木市吉川町上荒川）か、'
@@ -3763,7 +3882,7 @@ function renderGmap(){
       +(findState.hits?('<div class="sm" style="margin-top:8px; font-weight:700">候補（押すとそこへ移ります）</div>'
           +findState.hits.map(function(x,k){ return '<button class="ghostbtn" style="margin-top:6px; text-align:left" onclick="gmapPickHit('+k+')">'+esc(x.name||'（名称なし）')+'　<span style="color:var(--muted)">'+x.lat.toFixed(5)+', '+x.lng.toFixed(5)+'</span></button>'; }).join('')):'')
       +(findState.msg?('<div class="sm" style="margin-top:8px; color:var(--muted); line-height:1.5">'+esc(findState.msg)+'</div>'):'')
-      +'<div class="sm muted" style="margin-top:8px; line-height:1.5">映ったら「🚩 グリーン」を押して、グリーンの真ん中を押します。'
+      +'<div class="sm muted" style="margin-top:8px; line-height:1.5">映ったら「⛳ グリーン」を押して、グリーンの真ん中を押します。'
       +'そのあと「💾 このホールをコースマスターに保存」→「次のホール ›」で18ホールぶん入れられます。</div>'
       +'<div class="sm muted" style="margin-top:6px">出典：国土地理院の住所検索</div></div>'):'')
     +(prev?((function(){
@@ -3771,7 +3890,7 @@ function renderGmap(){
         return (pks.length>1?('<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">このホールのグリーン（'+esc(pks.join('/'))+' の2グリーン）</div>'
             +'<div class="gpick">'+pks.map(function(k){
               return '<button class="'+(gprev.gkey===k?'on':(pk===k?'eff':''))+'" style="flex:1" onclick="setPrevGreenPick(&#39;'+k+'&#39;)">'+esc(k)+'</button>'; }).join('')+'</div>'
-            +'<div class="sm muted" style="margin-top:6px">いま地図に出ているのは「'+esc(pk||'－')+'」です。「🚩 グリーン」で動かすのも、この方だけです。</div></div>'):'')
+            +'<div class="sm muted" style="margin-top:6px">いま地図に出ているのは「'+esc(pk||'－')+'」です。「⛳ グリーン」で動かすのも、この方だけです。</div></div>'):'')
           +'<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">このホールの保存</div>'
           +(chg?('<div class="sm" style="margin:0 0 8px; color:var(--amber); font-weight:700">このホールで動かしたもの：'
               +[gprev.changed.tee?'ティー':null, gprev.changed.green?'グリーン':null].filter(Boolean).join('・')+'（琥珀色で出ています。まだ保存していません）</div>'
@@ -3787,14 +3906,16 @@ function renderGmap(){
       :('<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">ショット位置</div>'
     +'<button class="iconbtn primary" style="width:100%; min-height:54px; font-size:15px" onclick="markShotHere()">📍 いまの場所で打った</button>'
     +shotRows+'</div>'
+    /* ★v3.19 メモはここ（ショット位置のすぐ下・ティーとグリーンの上） */
+    +'<h2 style="margin:4px 4px 6px">メモ</h2>'+memoCardsHtml()
     +'<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">ティーの位置</div>'
-    +'<button class="ghostbtn" style="margin-top:0" onclick="teeHere()">⛳ いまの場所をティーにする</button>'
-    +'<div class="sm muted" style="margin-top:4px">'+(teePt?'':'このホールはティーが未登録です。')+'ティーボックスに立って押すか、上の「⛳ ティーを置く」で地図から置けます。</div>'
+    +'<button class="ghostbtn" style="margin-top:0" onclick="teeHere()">🍵 いまの場所をティーにする</button>'
+    +'<div class="sm muted" style="margin-top:4px">'+(teePt?'':'このホールはティーが未登録です。')+'ティーボックスに立って押すか、上の「🍵 ティー」で地図から置けます。</div>'
     +(h.teeOv?('<button class="ghostbtn" style="margin-top:8px" onclick="teeToMaster()">💾 この位置をコースマスターに保存（次回から使う）</button>'
               +'<button class="ghostbtn" style="margin-top:8px" onclick="teeReset()">↩ 手直しを取り消す</button>'):'')
     +'</div>'
     +'<div class="card" style="margin:0 2px 10px"><div class="taglab" style="margin:0 0 6px">グリーンの位置</div>'
-    +'<button class="ghostbtn" style="margin-top:0" onclick="greenHere()">🚩 ここをグリーンの中心にする</button>'
+    +'<button class="ghostbtn" style="margin-top:0" onclick="greenHere()">⛳ ここをグリーンの中心にする</button>'
     +'<div class="sm muted" style="margin-top:4px">グリーンの真ん中に立って押してください。押しただけでは、このラウンドにしか効きません。</div>'
     +(h.greenOv?('<button class="ghostbtn" style="margin-top:8px" onclick="greenToMaster()">💾 この位置をコースマスターに保存（次回から使う）</button>'
                 +'<button class="ghostbtn" style="margin-top:8px" onclick="greenReset()">↩ 手直しを取り消す</button>'):'')
@@ -3803,8 +3924,13 @@ function renderGmap(){
       +'<div class="gpick">'+ks.map(function(k){ var effk=rk||ks[0];
         return '<button class="'+(rk===k?'on':(effk===k?'eff':''))+'" style="flex:1" onclick="setRoundGreenPick(&#39;'+k+'&#39;)">'+esc(k)+'</button>'; }).join('')
       +'</div><div class="sm muted" style="margin-top:6px">ここで選ぶと全ホールがこのグリーンになります。上の距離バーの '+esc(ks.join('/'))+' は、そのホールだけの切替です。</div></div>'):'')
+    /* ★v3.19 点検#M6：下まで来ると、上の「‹ スコアカード」が画面から消えている。下端にも置く */
+    +(prev?'':'<div class="mapmode" style="margin-bottom:12px">'
+      +'<button onclick="gmapTo(&#39;card&#39;)">‹ スコアカード</button>'
+      +'<button onclick="gmapTo(&#39;detail&#39;)">‹ ホール詳細</button></div>')
     +'<div class="sm muted" style="margin:0 6px 10px; line-height:1.5">航空写真の出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" style="color:var(--muted); text-decoration:underline">地理院タイル</a>（国土地理院）。一部に Landsat-8 画像および GRUS 画像（© Axelspace）を使用しています。</div>'
     +'<div style="height:24px"></div>';
+  memoFocusRestore(_memoFocus);
   $('topsub').textContent=(prev?(gprev.fac||'コース'):(S.round.course.name||'ラウンド'))+' ・ 地図'+(prev?'（レイアウト確認）':'');
   $('topbtns').innerHTML='';
   requestAnimationFrame(gmapInit);
@@ -3841,6 +3967,7 @@ function render(){
   else renderCard();
   if(S.view!==_lastView || (S.view==='detail'&&S.detailHole!==_lastHole)) window.scrollTo(0,0);
   _lastView=S.view; _lastHole=S.detailHole;
+  paintRecBar(); /* ★v3.19 点検#C1：録音中はどの画面でも止められるように */
 }
 /* #2 起動時の自動復旧：本体の設定が空なのにバックアップがあれば戻す（バックアップは温存＝非破壊） */
 function ensureSettingsBackup(){ try{
