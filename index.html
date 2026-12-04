@@ -110,13 +110,20 @@
   /* v3.17 ペナの3択と自動○×のバッジが増えたぶん、狭い画面では折り返す（✕がカードからはみ出していた） */
   .srowhead{ display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap; row-gap:8px; }
   .seq{ width:26px; height:26px; border-radius:8px; background:var(--surface3); color:var(--muted); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex:0 0 auto; }
-  .cname{ font-weight:800; font-size:17px; } .cname.non{ color:var(--muted); font-weight:700; font-size:15px; }
-  /* v3.17 ペナルティ専用の3択（打数が変わる唯一の入力なので 0 以外は赤） */
-  .pensel2{ padding:10px 18px 10px 7px; font-size:13px; min-width:80px; }
-  .pensel2.act{ border-color:var(--bad); color:var(--bad); font-weight:800; background:rgba(255,93,93,.10); }
+  /* v3.18 ショット1打＝1行。[番号][距離][クラブ][結果] を横に並べる（幅375pxで収まる大きさにする） */
+  /* 高さをそろえる。点検#12 で 40px→44px（手袋での誤タップ対策の最低線） */
+  .clubsel,.ressel,.ydbox{ min-height:44px; }
+  .ressel.non,.clubsel.non{ color:var(--muted); font-weight:700; }
+  .ydbox.non{ background:var(--surface2); color:var(--muted); font-weight:700; }
+  .clubsel{ padding:10px 20px 10px 8px; font-size:14px; min-width:74px; }
+  /* 結果＝着弾ライ＋ペナ。ペナ（打数が変わる唯一の入力）を選んでいる間は赤 */
+  /* ★幅の上限を決める。optgroup のラベルが長いと、閉じているときの幅までそれに引っぱられて1行に収まらなくなる
+     （ラベルは開いたときの一覧には最後まで出る） */
+  .ressel{ padding:10px 20px 10px 8px; font-size:14px; min-width:80px; max-width:118px; }
+  .ressel.act{ border-color:var(--bad); color:var(--bad); font-weight:800; background:rgba(255,93,93,.10); }
   /* v3.17 SGからの自動○×。入力ではなく「押すと説明が出る」ボタン。
      入力欄と見分けるため背景は透明・枠は点線にして、ペナのプルダウンと混ざらないようにする */
-  .autores{ flex:0 0 auto; appearance:none; cursor:pointer; min-width:38px; min-height:40px; text-align:center;
+  .autores{ flex:0 0 auto; appearance:none; cursor:pointer; min-width:44px; min-height:44px; text-align:center;
     font-weight:800; font-size:15px; border-radius:8px; padding:6px 4px;
     border:1px dashed var(--border); background:transparent; color:var(--muted); font-family:inherit; }
   .autores.ok{ color:var(--good); border-color:rgba(62,203,122,.55); }
@@ -125,15 +132,18 @@
   .autores.non{ font-size:12px; font-weight:700; }
   .manres{ font-size:11px; font-weight:700; color:var(--muted); margin:-2px 0 6px 32px; }
   .ydbox{ background:#e8eaed; color:#0f1115; font-weight:800; min-width:66px; padding:8px 12px; text-align:center; text-align-last:center; background-image:none; }
-  .delx{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid rgba(255,93,93,.4); background:rgba(255,93,93,.12); color:var(--bad); font-weight:800; font-size:13px; border-radius:10px; min-height:40px; min-width:44px; }
-  .cstrip{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 6px; -webkit-overflow-scrolling:touch; }
-  .cbtn{ flex:0 0 auto; min-width:48px; text-align:center; padding:12px 6px; border:1px solid var(--border); border-radius:10px; background:var(--surface2); font-weight:800; font-size:15px; cursor:pointer; }
-  .cbtn.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
-  .sfrom{ font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .delx{ margin-left:auto; appearance:none; cursor:pointer; border:1px solid rgba(255,93,93,.4); background:rgba(255,93,93,.12); color:var(--bad); font-weight:800; font-size:13px; border-radius:10px; min-height:44px; min-width:44px; }
+  .delx:disabled{ opacity:.3; cursor:default; }
+  /* v3.18 from の行。右端に自動判定（〇／未）と ✕（削除）を寄せ、下の入力を1行に保つ */
+  .sfrom{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); margin-bottom:10px; min-height:44px; }
+  .sfrom .ftxt{ flex:1 1 auto; min-width:0; }
+  /* 点検#1：✕ は誤爆するとデータが消える。判定バッジとの間を広げ、下の入力欄とも離す */
+  .sfrom .frt{ flex:0 0 auto; display:flex; align-items:center; gap:14px; }
+  .sfrom .frt .delx{ margin-left:0; }
   .sfrom b{ color:var(--text); font-weight:800; }
   .sfrom.warn{ color:var(--bad); }
   .cmwarn{ color:var(--bad); }
-  .sfrom.warn select{ margin-left:6px; width:auto; padding:6px 24px 6px 10px; }
+  .sfrom.warn select,.sfrom select{ margin-left:6px; width:auto; padding:8px 24px 8px 10px; min-height:44px; }
   .lielab{ font-size:11px; color:var(--muted); margin:6px 0 2px; }
   .liestrip{ display:flex; flex-wrap:wrap; gap:4px; padding:0 0 2px; }
   .liebtn{ flex:0 0 auto; padding:7px 11px; border:1px solid var(--border); border-radius:999px; background:var(--surface2); color:var(--text); font-weight:700; font-size:13px; cursor:pointer; }
@@ -147,6 +157,7 @@
   .addrow{ display:flex; gap:8px; margin-top:10px; }
   .addrow button{ flex:1; appearance:none; cursor:pointer; border:1px dashed var(--border); background:transparent; font-weight:800; font-size:15px; padding:14px; border-radius:12px; }
   .addrow .add{ color:var(--accent); border-color:rgba(79,140,255,.5); } .addrow .rem{ color:var(--muted); }
+  .addrow button:disabled{ opacity:.35; cursor:default; }
   .segopt{ flex:1 1 auto; min-width:70px; text-align:center; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:10px; padding:12px 6px; font-size:14px; font-weight:800; cursor:pointer; }
   .segopt.on{ background:var(--accent); border-color:var(--accent); color:#fff; } .seg{ display:flex; gap:6px; flex-wrap:wrap; }
 
@@ -154,10 +165,13 @@
   .sdhead{ font-weight:800; font-size:15px; margin-bottom:6px; }
   .taglab{ font-size:11px; color:var(--muted); margin:10px 2px 6px; }
   .tags{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-  .tag{ padding:9px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface2); color:var(--text); font-size:13px; font-weight:700; cursor:pointer; }
+  /* v3.18 点検3回目 M1：手袋でも押せるよう 39px→44px */
+  .tag{ display:inline-flex; align-items:center; min-height:44px; padding:9px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface2); color:var(--text); font-size:13px; font-weight:700; cursor:pointer; }
   .tag.pre.on{ background:rgba(45,212,191,.16); border-color:var(--teal); color:var(--teal); }
   .tag.post.on{ background:rgba(79,140,255,.18); border-color:var(--accent); color:#cfe0ff; }
   .tag.putt.on{ background:rgba(240,180,41,.18); border-color:var(--amber); color:#ffe08a; }
+  /* ★点検3回目 C1：これが無く、「その他」は選んでも見た目が変わらなかった */
+  .tag.misc.on{ background:rgba(167,139,250,.20); border-color:#a78bfa; color:#ddd1ff; }
   .addtag{ display:flex; gap:6px; margin-top:6px; } .addtag input{ flex:1; padding:8px 10px; font-size:13px; }
   .addtag button{ appearance:none; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--accent); font-weight:800; border-radius:9px; padding:8px 12px; }
 
@@ -176,7 +190,9 @@
   .parpick.on{ background:rgba(79,140,255,.22); border-color:var(--accent); color:var(--accent); }
   .grid2{ display:flex; flex-direction:column; gap:8px; } .prow{ display:flex; align-items:center; gap:8px; } .prow input{ flex:1; }
   .chip{ display:inline-block; background:var(--surface2); border:1px solid var(--border); border-radius:999px; padding:6px 12px; font-size:12px; color:var(--muted); white-space:nowrap; }
-  .setline{ display:flex; align-items:center; gap:10px; margin-bottom:10px; } .setline .slab{ font-size:13px; color:var(--muted); min-width:78px; }
+  .setline{ display:flex; align-items:center; gap:10px; margin-bottom:10px; } .setline .slab{ flex:0 0 auto; font-size:13px; color:var(--muted); min-width:78px; }
+  /* 点検3回目 M4：長い施設名・ラウンド名でラウンド設定が横に溢れていた（375px） */
+  .setline select,.setline input[type=text]{ flex:1 1 auto; min-width:0; width:100%; }
   .drag{ cursor:grab; touch-action:none; user-select:none; color:var(--muted); font-size:20px; padding:6px 8px; line-height:1; flex:0 0 auto; }
   .prow.dragging{ opacity:.6; background:var(--surface3); border-radius:10px; }
   .taghdr{ position:sticky; top:56px; z-index:6; background:var(--bg); padding:8px 2px 6px; font-weight:800; font-size:14px; color:var(--accent); border-bottom:1px solid var(--border); margin-top:12px; }
@@ -184,12 +200,31 @@
   .savechip{ position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:30; background:rgba(62,203,122,.16); border:1px solid rgba(62,203,122,.5); color:var(--good); font-size:12px; font-weight:800; padding:8px 14px; border-radius:999px; pointer-events:none; opacity:0; transition:opacity .15s; }
   .savechip.on{ opacity:1; }
   /* ===== v3.10 グリーンまでの距離・地図（追加のみ） ===== */
-  .distbar{ display:flex; align-items:center; gap:10px; margin:0 4px 10px; padding:10px 12px;
+  .distbar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; row-gap:8px; margin:0 4px 10px; padding:10px 12px;
     background:var(--surface2); border:1px solid var(--border); border-radius:14px; }
   .distbar .big{ font-size:34px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
   .distbar .unit{ font-size:14px; font-weight:700; color:var(--muted); margin-left:3px; }
   .distbar .lab{ font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.03em; }
   .gpick{ display:flex; gap:8px; flex:0 0 auto; }
+  /* v3.18 タグは「押すと開く・複数選べる」プルダウン。閉じているときは選んだタグだけ出す */
+  .tagsel{ margin-bottom:8px; }
+  .tagselbtn{ width:100%; display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 12px;
+    border:1px solid var(--border); border-radius:11px; background:var(--surface2); color:var(--text);
+    font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; text-align:left; }
+  .tagsel.open .tagselbtn{ border-color:var(--accent); border-radius:11px 11px 0 0; }
+  .tagselbtn .tsl{ flex:0 0 auto; font-size:12px; font-weight:700; color:var(--muted); min-width:46px; }
+  .tagselbtn .tsv{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tagselbtn .tsv.non{ color:var(--muted); font-weight:700; }
+  .tagselbtn .tsc{ flex:0 0 auto; color:var(--muted); font-size:11px; }
+  .tagselbtn .tsn{ flex:0 0 auto; min-width:20px; padding:1px 6px; border-radius:8px; background:var(--surface3);
+    color:var(--text); font-size:12px; font-weight:800; text-align:center; }
+  .tagpop{ border:1px solid var(--accent); border-top:none; border-radius:0 0 11px 11px; padding:10px; background:var(--surface); }
+  .tag.pri{ border-color:var(--amber); }
+  /* v3.18 ホール詳細に埋め込む小さな地図。押すと全画面の地図へ */
+  .minimap{ position:relative; margin:0; border:1px solid var(--border); border-radius:14px; overflow:hidden; cursor:pointer; background:#0b0d10; }
+  .minimap canvas{ display:block; width:100%; height:170px; }
+  .minitag{ position:absolute; right:8px; bottom:8px; background:rgba(15,17,21,.74); border:1px solid var(--border);
+    border-radius:999px; padding:5px 10px; font-size:11px; font-weight:800; color:var(--text); pointer-events:none; }
   .gpick button{ appearance:none; border:1px solid var(--border); background:var(--surface3); color:var(--text);
     border-radius:10px; min-height:48px; min-width:48px; padding:6px 10px; font-size:15px; font-weight:800; cursor:pointer; }
   .gpick button.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
@@ -253,7 +288,9 @@ function baseDistOf(name){ const c=baseClubs().find(c=>c.name===name); return c?
    approach.*・putt は旧データ互換のため残置（新UIでは未使用） */
 function defTags(){ return {
   through:{ pre:['左足上がり','左足下り','つま先上がり','つま先下がり','打ち上げ','打ち下ろし','向い風','フォロー','ベア','ディボット','スタイミー','スイングできず'],
-            post:['フェード','ドロー','低い','高い','転がし','手前狙い','奥狙い','ピンデッド'] },
+            post:['フェード','ドロー','低い','高い','転がし','手前狙い','奥狙い','ピンデッド'],
+            /* v3.18 3つ目のタグ群「その他」（松本さん確認D＝空から始めて、使いながら足す） */
+            misc:[] },
   approach:{ pre:['FW','ラフ','ベア','左足下り','向い風','ピン奥','ピン手前','夏芝','冬芝'],
              post:['会心','ナイス','ダフリ','トップ','引っ掛け','ショート','オーバー','スピン効いた','当り薄'] },
   putt:['厚く読みすぎ','薄く読みすぎ','ちょうど','思い通り','芯外し','パンチ','緩んだ','押し出し','ひっかけ'] }; }
@@ -270,7 +307,16 @@ const PRESULT=['カップイン','OK','外れ']; const EXECV=['ナイス','ま�
 const STAGES=[['through','ショット'],['putt','パット']];
 /* 着弾ライ（固定選択・方向は持たない）。着弾＝次打の from に継承。OB・ペナの次は from を手入力（連鎖の例外） */
 const LIES=['FW','ラフ','バンカー','ON','花道','カラー','OB・ペナ','林・他'];
-const FROM_AFTER_OB=['特設ティー','打ち直し','ドロップ'];
+/* v3.18 ペナの次の打の出発点（shot.fromManual）は、着弾と同じライで持つ（松本さん確認3のメモ）。
+   v3.17 までは「特設ティー／打ち直し／ドロップ」で、簡易SGには使えず FW 固定で計算していた。
+   古い記録に入っている「特設ティー」等は、その打の選択肢に足してそのまま残す（RES_LIES は下で定義）。 */
+/* v3.18 ショットの「結果」＝着弾ライとペナを1つのプルダウンにまとめた選択肢（松本さん確定 2026-12-04 確認2）。
+   ★保存先は従来どおり shot.lie / shot.pen。新しい保存項目は増やしていない＝古いデータをそのまま読める。
+   ペナを選んだ打は lie='OB・ペナ' にそろえる（簡易SGの行き止まり扱いと、次打の from 手入力のトリガーがこれを見ているため）。 */
+const RES_LIES=['FW','ラフ','バンカー','ON','花道','カラー','林・他'];
+/* ペナの次の打の出発点の選択肢。着弾のライに「ティー」（打ち直し・特設ティー）を足し、
+   救済の出発点としてあり得ない「ON」を外したもの。「ティー」のときだけ期待打数はティーの表を使う。 */
+const FROM_LIES=['ティー'].concat(RES_LIES.filter(function(L){ return L!=='ON'; }));
 /* パット ビジュアル入力：9エリア（止まった位置）＋読み点線＋実際の実線。セルは 70x70。中央 c:1=カップ付近 */
 const PZG='#F1EFE8',PZGs='#D3D1C7',PZK='#E1F5EE',PZKs='#5DCAA5';
 const PUTBALL={x:150,y:350}, PUTCUP={x:150,y:155};
@@ -280,15 +326,17 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.17';
-const APP_BUILD='2026-12-04';/*v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
+const APP_VERSION='3.18';
+const APP_BUILD='2026-12-04';/*v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
 const NS='golf.v2.';
 const SBAK='golf.v2.bak.settings'; /* 設定の自動バックアップ用キー（#1/#2） */
 function mergeTags(def,s){ if(!s)return def;
-  return { through:{pre:(s.through&&s.through.pre)||def.through.pre, post:(s.through&&s.through.post)||def.through.post},
-           approach:{pre:(s.approach&&s.approach.pre)||def.approach.pre, post:(s.approach&&s.approach.post)||def.approach.post},
+  return { through:{pre:(s.through&&s.through.pre)||def.through.pre, post:(s.through&&s.through.post)||def.through.post,
+                    misc:(s.through&&s.through.misc)||def.through.misc},
+           approach:{pre:(s.approach&&s.approach.pre)||def.approach.pre, post:(s.approach&&s.approach.post)||def.approach.post,
+                     misc:(s.approach&&s.approach.misc)||[]},
            putt:s.putt||def.putt }; }
 function normClubs(arr){ return arr.map(c=> typeof c==='string'?{name:c,dist:baseDistOf(c)}:{name:c.name,dist:(c.dist!=null?c.dist:baseDistOf(c.name))}); }
 const DB={
@@ -584,7 +632,7 @@ function buildRoundText(r){ const lines=[]; const t=selfTotal(r), d=detailScore(
     lines.push(''); lines.push('No.'+h.holeNo+' Par'+h.par+' '+h.yard+'y');
     const sc=ps.filter(p=>h.scores[p.id]!=null).map(p=>p.name+' '+h.scores[p.id]).join(' / ');
     if(sc)lines.push('  スコア: '+sc+(h.puttScore!=null?'（パット'+h.puttScore+'）':''));
-    if(own){ const sl=(s,i)=>['  '+(i+1)+'.', s.pen?'ペナ+'+s.pen:'', s.club||'', s.yard!=null?s.yard+'y':'', (s.pre||[]).concat(s.post||[]).join('・'), s.note||''].filter(Boolean).join(' ');
+    if(own){ const sl=(s,i)=>['  '+(i+1)+'.', s.pen?'ペナ+'+s.pen:'', s.club||'', s.yard!=null?s.yard+'y':'', (s.pre||[]).concat(s.post||[],s.misc||[]).join('・'), s.note||''].filter(Boolean).join(' ');
       if(own.through.shots.length){ lines.push(' ［ショット］'); own.through.shots.forEach((s,i)=>lines.push(sl(s,i))); }
       const te=[own.through.eval.result?'結果'+labPair(CRESULT,own.through.eval.result):'', own.through.eval.intent?'意図'+labPair(CINTENT,own.through.eval.intent):'', own.through.res?'道中結果:'+(own.through.res==='on'?'ON':'アプローチ'):''].filter(Boolean).join(' / ');
       if(te)lines.push('  評価: '+te);
@@ -951,7 +999,8 @@ function aiBulkExit(){ const done=(aiBulk&&aiBulk.applied)||0; aiBulk=null; aiEx
 /* ============ モデル ============ */
 function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function parOn(par){ return Math.max(1, par-2); }
-function mkShot(){ return {club:null,pen:0,res:'',pre:[],post:[],note:'',yard:null,lie:null,fromManual:null}; }
+/* v3.18 misc＝3つ目のタグ群「その他」。古い打には無いので、読むときは必ず tagArr() を通す（追加のみ・後方互換） */
+function mkShot(){ return {club:null,pen:0,res:'',pre:[],post:[],misc:[],note:'',yard:null,lie:null,fromManual:null}; }
 function mkPutt(){ return {dist:null,effDist:null,slopeV:null,slopeH:null,result:null,exec:null,touch:0,tags:[],zone:null,slope:0,line:null}; }
 function mkOwner(par){ return {
   through:{ shots:[...Array(parOn(par))].map(mkShot), eval:{result:null,intent:null}, res:null, remain:null },
@@ -1008,7 +1057,7 @@ function distOpts(cur){ const vals=[]; for(let v=1;v<=20;v++)vals.push(v); for(l
   return vals.map(v=>`<option value="${v}" ${v===cur?'selected':''}>${v}</option>`).join(''); }
 function shotYardOpts(cur){ const vals=[]; for(let v=0;v<=20;v++)vals.push(v); for(let v=25;v<=600;v+=5)vals.push(v);
   if(cur!=null&&!vals.includes(cur)){ vals.push(cur); vals.sort((a,b)=>a-b); }
-  let o='<option value="">−y</option>'; vals.forEach(v=>o+=`<option value="${v}" ${cur===v?'selected':''}>${v}y</option>`); return o; }
+  let o=`<option value="" ${cur==null?'selected':''}>残り</option>`; vals.forEach(v=>o+=`<option value="${v}" ${cur===v?'selected':''}>${v}y</option>`); return o; }
 function yardOpts(cur){ const vals=[]; for(let v=80;v<=620;v+=5)vals.push(v); cur=(cur!=null&&cur!=='')?+cur:null;
   if(cur!=null&&!vals.includes(cur)){ vals.push(cur); vals.sort((a,b)=>a-b); } /* 取り込んだ1y値など5yグリッド外も選択肢に補う */
   return vals.map(v=>`<option value="${v}" ${v===cur?'selected':''}>${v}y</option>`).join(''); }
@@ -1177,16 +1226,27 @@ function holeShotSg(h){ const o=h&&h.owner; if(!o)return [];
   const first=o.putt&&o.putt.first, d0=o.putt&&o.putt.details&&o.putt.details[0];
   const useFirst=(first&&first.dist!=null), fpd=useFirst?first.dist:((d0&&d0.dist!=null)?d0.dist:null), fUnit=(useFirst?first.unit:(d0&&d0.dist!=null?d0.unit:null))||'歩';
   /* ★出発点を Par 固定から「Par＋距離補正」へ（eTee）。v3.16 までの `let Eb=par` が唯一の Par 依存だった */
-  let Eb=eTee(par,h.yard), chainOk=true; const out=[];
-  for(let i=0;i<shots.length;i++){ const s=shots[i], sy=s.yard; let Ea;
+  /* chainWhy＝連鎖が切れた理由。点検3回目 H1：切れた原因が「どこから」なのに
+     「前の打の結果を入れろ」と案内していた（赤い行の隣の印を押すと、埋まっている所を直せと言われる） */
+  let Eb=eTee(par,h.yard), chainOk=true, chainWhy='chain'; const out=[];
+  for(let i=0;i<shots.length;i++){ const s=shots[i], sy=s.yard; let Ea, fromMissing=false;
     if(s.lie==='ON'){ Ea=ePutt(fpd,fUnit); }
     /* OB・ペナで次打が無い（記録が途中）ときは、進んでいないので期待打数を動かさない。v3.16 までは Par に戻していた */
-    else if(s.lie==='OB・ペナ'){ const nx=shots[i+1]; Ea=nx?eLie(nx.yard,'FW'):Eb; }
+    /* ★v3.18 ペナの次の打の出発点（fromManual）にライが入っていれば、それを使う（松本さん確認3のメモ）。
+       v3.17 までは「特設ティー／打ち直し／ドロップ」で、SGには使えず FW 固定だった */
+    /* ★出発点が未入力のときに FW とみなして判定を出すと、0.5打ほど違う答えを断定してしまう。
+       その打は「未」にする（点検2回目 #3） */
+    else if(s.lie==='OB・ペナ'){ const nx=shots[i+1], fm=nx?(nx.fromManual||''):'';
+      fromMissing=!!nx && !fm;
+      const fl=(FROM_LIES.indexOf(fm)>=0)?fm:'FW';
+      Ea=nx?(fl==='ティー'?eTee(par,nx.yard):eLie(nx.yard,fl)):Eb; }
     else { const nx=shots[i+1]; Ea=nx?eLie(nx.yard,s.lie):ePutt(fpd,fUnit); }
     const cat=(sy!=null&&sy<=100)?'short':((i===0&&par!==3)?'tee':'carry');
     /* 1打ぶんのSG＝罰打を除いた「打そのものの出来」。罰打は別に sgPen へ回す */
-    out.push({ sg:Eb-Ea-1-(s.pen||0), cat, ok:(chainOk&&!!s.lie), why:(!s.lie?'lie':(!chainOk?'chain':'')), Ea:Ea });
-    if(!s.lie)chainOk=false;
+    out.push({ sg:Eb-Ea-1-(s.pen||0), cat, ok:(chainOk&&!!s.lie&&!fromMissing),
+      why:(!s.lie?'lie':(!chainOk?chainWhy:(fromMissing?'from':''))), Ea:Ea });
+    if(!s.lie){ chainOk=false; chainWhy='chain'; }
+    else if(fromMissing){ chainOk=false; chainWhy='chainFrom'; }
     Eb=Ea; }
   return out; }
 function holeStat(h,pid){ const o=h.owner, man=h.scores[pid];
@@ -1261,8 +1321,10 @@ const CATNAME={tee:'ティー', carry:'運び', short:'アプローチ'};
 /* 判定できない理由を、その打ごとに日本語で返す（バッジを押すと出す）。v3.17 の点検 #1/#4 */
 function autoWhy(q){ const t=autoThresh();
   if(!q) return 'この打の記録がありません。';
-  if(q.why==='lie') return 'この打の「着弾」（止まった場所）がまだ入っていません。下の「着弾」から選ぶと判定が出ます。';
-  if(q.why==='chain') return 'これより前の打の「着弾」が入っていないため、この打の出発点が分かりません。前の打の「着弾」を入れると判定が出ます。';
+  if(q.why==='lie') return 'この打の「結果」（止まった場所）がまだ入っていません。同じ行の「(結果)」から選ぶと判定が出ます。';
+  if(q.why==='chain') return 'これより前の打の「結果」が入っていないため、この打の出発点が分かりません。前の打の「結果」を入れると判定が出ます。';
+  if(q.why==='from') return 'ペナのあと、次の打をどこから打ったかが入っていません。次の打の行の上にある「どこから」を選ぶと判定が出ます。';
+  if(q.why==='chainFrom') return 'これより前のペナのあと、「どこから」打ったかが入っていないため、この打の出発点が分かりません。赤い「◯打目はどこから」を選ぶと判定が出ます。';
   const b=sgBaseline()[q.cat], nm=CATNAME[q.cat]||'この種類';
   if(b && b.n<t.min) return nm+'の記録がまだ '+b.n+' 打です。'+t.min+' 打たまると判定が始まります（アプリ設定の「判定に要る打数」で下げられます）。\n※基準に数えるのは、ショット＋ペナ＋パットがスコアと合っているホールだけです。';
   return '判定できませんでした。'; }
@@ -1551,7 +1613,8 @@ function pastCourses(){ const seen={}, out=[];
 function newRound(){ const st=DB.settings();
   setup={ editing:null, date:todayStr(), courseName:'', courseNote:'', tpl:null,
     halves:[ mkSetupHalf(1,st), mkSetupHalf(10,st) ],
-    players:[st.nickname||'自分','','',''], puttRec:[true,false,false,false], myPar:[0,0,0,0], logLevel:st.logLevel };
+    players:[st.nickname||'自分','','',''], puttRec:[true,false,false,false], myPar:[0,0,0,0], logLevel:st.logLevel,
+    priorityTags:{pre:[],post:[],misc:[]} };
   S.view='setup'; render(); }
 function mkSetupHalf(startHole,st){ return { name:'', startHole, pars:Array(9).fill(4), yards:Array(9).fill(st.teeDefault[4]||350) }; }
 function editSetup(){ const r=S.round, st=DB.settings();
@@ -1560,7 +1623,10 @@ function editSetup(){ const r=S.round, st=DB.settings();
   setup={ editing:r.roundId, date:r.date, courseName:sp.facName, courseNote:sp.note, tpl:null,
     halves:r.course.halves.map(hf=>({ name:hf.name, startHole:hf.startHole, pars:hf.pars.slice(), yards:(hf.yards||hf.pars.map(p=>st.teeDefault[p]||350)).slice() })),
     players:[0,1,2,3].map(i=>(r.players[i]&&r.players[i].name)||''), puttRec:[0,1,2,3].map(i=>i===0||!!(r.players[i]&&r.players[i].puttRec)),
-    myPar:[0,1,2,3].map(i=>myParOff(r.players[i])), logLevel:r.logLevel };
+    myPar:[0,1,2,3].map(i=>myParOff(r.players[i])), logLevel:r.logLevel,
+    priorityTags:{ pre:((r.priorityTags&&r.priorityTags.pre)||[]).slice(),
+                   post:((r.priorityTags&&r.priorityTags.post)||[]).slice(),
+                   misc:((r.priorityTags&&r.priorityTags.misc)||[]).slice() } };
   setup.players[0]=setup.players[0]||'自分';
   S.view='setup'; render(); }
 function loadTpl(id){ const r=DB.round(id); if(!r)return;
@@ -1619,10 +1685,28 @@ function renderSetup(){
       ${(i===0||setup.players[i])?`<div class="prow" style="margin:-2px 0 2px 0"><span class="sm muted" style="min-width:72px; white-space:nowrap">マイパー</span><select style="flex:1" onchange="if(!setup.myPar)setup.myPar=[0,0,0,0]; setup.myPar[${i}]=+this.value">${MYPAR.map(m=>`<option value="${m}" ${myParOf(i)===m?'selected':''}>${myParLabel(m)}</option>`).join('')}</select></div>`:''}`).join('')}
     <div class="sm muted" style="margin-top:2px; line-height:1.5">マイパーを決めると、<b style="color:var(--text)">「🖼 画像で共有」のスコアカードだけ</b>、その人の○□がマイパー基準になります（ボギーなら、ボギーでマークなし・パーで○）。合計の ± はこれまでどおりコースの Par に対する差です。</div>
       <div class="sm muted">「パット記録」に✓を付けた同伴者は、スコアカードでパット数を、ホール詳細のパットで1stパットを記録できます（自分は常に記録）。</div></div>
-    <h2>記録レベル</h2><div class="card"><div class="seg">${LV.map(([v,l])=>`<div class="segopt ${lvNorm(setup.logLevel)===v?'on':''}" onclick="setup.logLevel=${v};render()">${l}</div>`).join('')}</div></div>`;
+    <h2>記録レベル</h2><div class="card"><div class="seg">${LV.map(([v,l])=>`<div class="segopt ${lvNorm(setup.logLevel)===v?'on':''}" onclick="setup.logLevel=${v};render()">${l}</div>`).join('')}</div></div>
+    ${lvNorm(setup.logLevel)===3?priCard():''}`;
   $('topsub').textContent=editing?'ラウンド設定':'新規ラウンド';
   $('topbtns').innerHTML=`${editing?`<button class="iconbtn" onclick="goHome()">ホームへ</button> `:''}<button class="iconbtn primary" onclick="commitSetup()">${editing?'保存':'開始'}</button>`;
 }
+/* ★v3.18 このラウンドのテーマ（優先タグ・松本さん確認E＝ラウンドごと）。
+   選んだタグは、ショットのタグ欄で ★付きで先頭に並ぶ。保存先は round.priorityTags（追加のみ・無ければ従来どおり） */
+function priOf(kind){ if(!setup.priorityTags)setup.priorityTags={pre:[],post:[],misc:[]};
+  if(!Array.isArray(setup.priorityTags[kind]))setup.priorityTags[kind]=[]; return setup.priorityTags[kind]; }
+function togglePri(kind,t){ const a=priOf(kind), j=a.indexOf(t); if(j>=0)a.splice(j,1); else a.push(t); render(); }
+function priCard(){
+  const tg=DB.settings().tags.through||{};
+  /* 点検3回目 L4：選んだチップにも ★ を付けて、ラウンド中の見え方と合わせる。群ごとの選択数も出す */
+  const grp=(kind)=>{ const master=tg[kind]||[], sel=priOf(kind);
+    const all=master.concat(sel.filter(t=>master.indexOf(t)<0));
+    return `<div class="taglab" style="margin:10px 0 4px">${esc(TAGLAB[kind]||kind)}${sel.length?`　<b style="color:var(--amber)">★${sel.length}</b>`:''}</div>`
+      +(all.length?`<div class="tags">`+all.map(t=>`<div class="tag ${kind} ${sel.indexOf(t)>=0?'on':''}" onclick="togglePri('${kind}','${esc(t)}')">${sel.indexOf(t)>=0?'★':''}${esc(t)}</div>`).join('')+`</div>`
+                  :`<div class="sm muted">まだタグがありません（ラウンド中にショットのタグ欄から足せます）。</div>`); };
+  const n=priOf('pre').length+priOf('post').length+priOf('misc').length;
+  return `<h2>このラウンドのテーマ（任意）</h2><div class="card">
+    <div class="sm muted" style="line-height:1.5">今日とくに気をつけることを選んでおくと、ラウンド中のタグ欄で<b style="color:var(--text)">★付きで先頭</b>に並びます。選ばなくても構いません。${n?`<b style="color:var(--text)">いま ${n} 個</b>`:''}</div>
+    ${grp('pre')}${grp('post')}${grp('misc')}</div>`; }
 function commitSetup(){
   const halves=setup.halves.map(h=>({ name:(h.name||'').trim(), startHole:+h.startHole||1, pars:h.pars.slice(), yards:h.yards.slice() }));
   /* v3.16 コース名（施設）と、ラウンドの名前を分ける。
@@ -1633,13 +1717,15 @@ function commitSetup(){
   const players=playersOf(setup.players, setup.puttRec, setup.myPar);
   if(setup.editing){ const r=S.round;
     r.date=setup.date; r.logLevel=setup.logLevel; r.course={name:cname, facName:facName, note:note||undefined, halves}; r.players=players;
+    r.priorityTags={pre:priOf('pre').slice(), post:priOf('post').slice(), misc:priOf('misc').slice()};
     r.holes.forEach((h,i)=>{ const hi=i<9?0:1, pos=i%9, HH=halves[hi];
       h.half=hi; h.posInHalf=pos; h.holeNo=HH.startHole+pos; h.par=HH.pars[pos]; h.yard=HH.yards[pos]; });
     save(); upsertCourseMaster(facName, halves); S.view='card'; render(); return; }
   const id=todayStr()+'-'+String(Date.now()).slice(-4)+'-'+String(Math.floor(Math.random()*1000));
   const holes=[...Array(18)].map((_,i)=>{ const hi=i<9?0:1, pos=i%9, HH=halves[hi];
     return { holeNo:HH.startHole+pos, half:hi, posInHalf:pos, par:HH.pars[pos], yard:HH.yards[pos], scores:{}, puttScore:null, note:'', owner:null }; });
-  S.round={ roundId:id, date:setup.date, logLevel:setup.logLevel, course:{name:cname, facName:facName, note:note||undefined, halves}, players, holes, themes:['',''] };
+  S.round={ roundId:id, date:setup.date, logLevel:setup.logLevel, course:{name:cname, facName:facName, note:note||undefined, halves}, players, holes, themes:['',''],
+    priorityTags:{pre:priOf('pre').slice(), post:priOf('post').slice(), misc:priOf('misc').slice()} };
   save(); upsertCourseMaster(facName, halves); S.half=0; S.view='card'; render();
 }
 
@@ -1662,7 +1748,9 @@ function importSettings(){ const el=$('setio'); const raw=(el&&el.value||'').tri
   let added=0; const updated=[];
   const src=o.tags||(o.through?o:null); /* 新形式(o.tags) / 旧タグ形式(o.through...) 両対応 */
   const addTags=function(dst,arr){ (arr||[]).forEach(function(t){ if(typeof t==='string'&&t.trim()&&dst.indexOf(t)<0){ dst.push(t); added++; } }); };
-  if(src){ if(src.through){ addTags(appset.tags.through.pre, src.through.pre); addTags(appset.tags.through.post, src.through.post); }
+  /* ★点検3回目 H3（データ保全）：misc を拾っていなかったため、復元すると「その他」だけ黙って消えていた */
+  if(!Array.isArray(appset.tags.through.misc)) appset.tags.through.misc=[];
+  if(src){ if(src.through){ addTags(appset.tags.through.pre, src.through.pre); addTags(appset.tags.through.post, src.through.post); addTags(appset.tags.through.misc, src.through.misc); }
     if(src.approach){ addTags(appset.tags.approach.pre, src.approach.pre); addTags(appset.tags.approach.post, src.approach.post); }
     if(src.putt) addTags(appset.tags.putt, src.putt); }
   if(o.clubs&&o.clubs.length){ o.clubs.forEach(function(c){ const nm=(c&&c.name||'').trim(); if(nm&&!appset.clubs.some(function(x){return x.name===nm;})){ appset.clubs.push({name:nm, dist:(c.dist!=null?+c.dist:baseDistOf(nm))}); added++; } }); }
@@ -1722,13 +1810,14 @@ function renderAppSettings(){
   const clubRow=(c,i)=>`<div class="prow" data-si="${i}"><span class="drag">☰</span><input type="text" value="${esc(c.name)}" oninput="setAsClub(${i},this.value)" style="flex:1">
     <select onchange="setAsClubDist(${i},this.value)" style="min-width:82px">${clubDistOpts(c.dist)}</select>
     <button class="trash" style="min-width:40px" onclick="delAsClub(${i})">✕</button></div>`;
-  const TG=[['through.pre','状況','打つ前'],['through.post','狙い','打つ前'],['putt','パット','']];
+  /* v3.18 点検3回目 H2：「その他」をここに出していなかったため、打ち間違えたタグを消せなかった */
+  const TG=[['through.pre','状況','打つ前'],['through.post','狙い','打つ前'],['through.misc','その他',''],['putt','パット','']];
   const defT=defTags();
   const tagSection=([path,phase,sub])=>{ const arr=tagArr(a.tags,path), def=tagArr(defT,path)||[]; const id='newtag_'+path.replace(/\./g,'_');
     return `<div class="taghdr">${phase}${sub?' ／ '+sub:''}</div>
       <div class="grid2" data-tagsort="${path}" style="margin-top:8px">${arr.map((t,i)=>{ const added=def.indexOf(t)<0; return `<div class="prow" data-si="${i}"><span class="drag">☰</span><span style="flex:1${added?'; font-weight:800':''}">${added?'<span class="sm muted">＋</span> ':''}${esc(t)}</span>
         <button class="trash" style="min-width:40px" onclick="delAsTag('${path}',${i})">✕</button></div>`;}).join('')}</div>
-      <div class="addtag"><input type="text" id="${id}" placeholder="新しいタグ" onkeydown="if(event.key==='Enter'){event.preventDefault();addAsTag('${path}')}"><button onclick="addAsTag('${path}')">追加</button></div>`; };
+      <div class="addtag"><input type="text" id="${id}" placeholder="新しいタグ" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addAsTag('${path}')}"><button onclick="addAsTag('${path}')">追加</button></div>`; };
   const secNick=`<div class="card"><input type="text" value="${esc(a.nickname)}" placeholder="例：自分" oninput="setAsNick(this.value)">
       <div class="sm muted" style="margin-top:6px">新規ラウンド時の「自分」の初期名です（ラウンドごとにラウンド設定で変更できます）。</div></div>`;
   const secTee=`<div class="card">${teeRow(3)}${teeRow(4)}${teeRow(5)}
@@ -2335,18 +2424,32 @@ function navDetail(d){ const n=S.detailHole+d; if(n<0||n>17)return; if(!clipsGua
 function setStage(st){ if(!availStages()[st])return; S.stage=st; loadPutDraft(); render(); }
 function stgObj(){ return OWN()[S.stage]; }
 function shots(){ return stgObj().shots; }
-function pickClub(i,c){ const s=shots()[i]; s.club=c;
+/* v3.18 クラブはプルダウン。空＝未選択（「(クラブ)」） */
+function pickClub(i,c){ const s=shots()[i]; s.club=c||null;
   /* 次打の残り距離の初期値＝「この打の残り − この番手の想定距離」。未設定時のみ補完（人の編集は上書きしない） */
-  if(S.stage==='through'){ const arr=shots(), nx=arr[i+1], d=clubDist(c);
+  if(c && S.stage==='through'){ const arr=shots(), nx=arr[i+1], d=clubDist(c);
     if(nx && nx.yard==null && s.yard!=null && d!=null) nx.yard=Math.max(30, s.yard - d); }
   save(); render(); }
-/* ショット結果：〇・-・×（良し悪し）＋ +1/+2（ペナルティ加算）。+1,+2 のとき pen に反映。"-"は空欄扱い */
-/* ★v3.17 ○× の手入力は廃止（松本さん確定 2026-12-04 問5）。ここはペナルティ専用（問6）。
-   保存先は従来どおり shot.pen。★手入力の shot.res には一切書かない（過去の記録をそのまま残すため）。 */
-function setShotPen(i,v){ const s=shots()[i]; s.pen=Math.max(0,Math.min(5,+v||0)); save(); render(); }
+/* ★v3.17 ○× の手入力は廃止（松本さん確定 2026-12-04 問5）。手入力の shot.res には一切書かない。
+   ★v3.18 ペナ欄と着弾ライを「結果」1つのプルダウンにまとめた（確認2）。保存先は従来どおり lie / pen。 */
+/* いまの打の「結果」の値。ペナが入っていればペナを優先して出す（打数が変わる入力のため） */
+function resVal(s){ if(!s)return ''; if(s.pen>0) return 'P'+s.pen; return s.lie?('L:'+s.lie):''; }
+/* 点検#8：着弾とペナを平らに並べると「打数が増えるものが混ざっている」ことが読めない。2群に分ける */
+function resOpts(s){
+  const cur=resVal(s);
+  const lies=RES_LIES.map(L=>['L:'+L,L]), pens=[['P1','ペナ+1'],['P2','OB・ペナ+2']];
+  /* 古い記録の値（旧「OB・ペナ」・罰打3以上）は、選択肢に足してそのまま保持する */
+  if(cur.slice(0,2)==='L:' && !lies.some(o=>o[0]===cur)) lies.push([cur, cur.slice(2)+'（旧）']);
+  if(cur.charAt(0)==='P' && !pens.some(o=>o[0]===cur)) pens.push([cur, 'ペナ+'+cur.slice(1)]);
+  return {lies:lies, pens:pens};
+}
+function setShotRes(i,v){ const s=shots()[i];
+  if(v===''){ s.pen=0; s.lie=null; }
+  else if(v.slice(0,2)==='L:'){ s.lie=v.slice(2); s.pen=0; }
+  else { s.pen=Math.max(1,Math.min(9,+v.slice(1)||1)); s.lie='OB・ペナ'; }
+  save(); render(); }
 function setShotYard(i,v){ shots()[i].yard=(v===''?null:+v); save(); }
-/* 着弾ライ：トグル選択。着弾は次打の from に継承（表示は render で算出） */
-function setLie(i,v){ const s=shots()[i]; s.lie=(s.lie===v?null:v); save(); render(); }
+/* 着弾ライは v3.18 で「結果」プルダウン（setShotRes）に統合した。着弾は次打の from に継承（表示は render で算出） */
 /* OB・ペナの次打：from を手入力（特設ティー等）。連鎖の例外 */
 function setFromManual(i,v){ shots()[i].fromManual=(v===''?null:v); save(); render(); }
 function addShot(){ const a=shots(); const s=mkShot();
@@ -2358,12 +2461,37 @@ function addShot(){ const a=shots(); const s=mkShot();
   else if(S.stage==='approach'){ s.yard = a.length===0 ? null : halfFloor(a[a.length-1].yard); }
   a.push(s); save(); render(); }
 function shotMin(){ return S.stage==='through'?1:0; }
-function remLast(){ const a=shots(); if(a.length>shotMin())a.pop(); save(); render(); }
-function delShot(i){ const a=shots(); if(a.length>shotMin())a.splice(i,1); save(); render(); }
-function toggleTag(i,kind,t){ const arr=shots()[i][kind]; const j=arr.indexOf(t); if(j>=0)arr.splice(j,1); else arr.push(t); save(); render(); }
+/* ★点検2回目 #2（Critical）：✕ に確認を付けたのに、同じものを消すこちらに無かった。同じ文で確認する */
+function remLast(){ const a=shots(); if(a.length<=shotMin())return;
+  const i=a.length-1, s=a[i]||{}, lab=[s.club,(s.yard!=null?s.yard+'y':''),(s.pen>0?'ペナ+'+s.pen:s.lie)].filter(Boolean).join('・');
+  if(!confirm('最後の'+(i+1)+'打目'+(lab?'（'+lab+'）':'')+'の記録を消しますか？\nクラブ・残り距離・結果・タグ・キーポイント・地図の位置も消えます。元には戻せません。')) return;
+  a.pop(); save(); render(); }
+/* ★v3.18 点検#1（Critical）：確認も取り消しも無く1タップで打が消えていた。すぐ下の「結果」プルダウンと
+   重なる位置にあるため、誤爆すると クラブ・残り・結果・タグ・メモ・地図の位置がまとめて消える。
+   地図の「位置を消す」（clearShotPos）と同じ作法で確認を取る。 */
+function delShot(i){ const a=shots(); if(a.length<=shotMin())return;
+  const s=a[i]||{}, lab=[s.club, (s.yard!=null?s.yard+'y':''), (s.pen>0?'ペナ+'+s.pen:s.lie)].filter(Boolean).join('・');
+  if(!confirm((i+1)+'打目'+(lab?'（'+lab+'）':'')+'の記録を消しますか？\nクラブ・残り距離・結果・タグ・キーポイント・地図の位置も消えます。元には戻せません。')) return;
+  a.splice(i,1); save(); render(); }
+/* v3.18 古い打には misc が無い。読むときも書くときも必ずここを通す（勝手に配列を作っても保存の形は変わらない） */
+/* ★名前に注意：アプリ設定の tagArr(tags,'through.pre') とは別物。こちらは「1打の」タグ配列。
+   同じ名前にすると設定画面のタグ編集が壊れる（v3.18 の開発中に実際に踏んだ） */
+function shotTags(s,kind){ if(!Array.isArray(s[kind])) s[kind]=[]; return s[kind]; }
+function shotTagsRead(s,kind){ return Array.isArray(s[kind])?s[kind]:[]; }  /* 画面に出すだけのとき（記録は触らない） */
+function toggleTag(i,kind,t){ const arr=shotTags(shots()[i],kind); const j=arr.indexOf(t); if(j>=0)arr.splice(j,1); else arr.push(t); save(); render(); }
 function addTagInput(i,kind){ const el=$('shottag_'+kind+'_'+i); const v=(el&&el.value||'').trim(); if(!v)return;
-  const s=DB.settings(); const master=s.tags[S.stage][kind]; if(!master.includes(v)){ master.push(v); DB.saveSettings(s); }
-  const arr=shots()[i][kind]; if(!arr.includes(v))arr.push(v); save(); render(); }
+  const s=DB.settings(); if(!s.tags[S.stage][kind]) s.tags[S.stage][kind]=[];
+  const master=s.tags[S.stage][kind]; if(!master.includes(v)){ master.push(v); DB.saveSettings(s); }
+  const arr=shotTags(shots()[i],kind); if(!arr.includes(v))arr.push(v); save(); render(); }
+/* v3.18 タグ欄の開閉。render() で作り直すので、開いているかは画面の外（ここ）で覚えておく */
+var tagOpen={}, autoNoteOpen=false;
+function toggleAutoNote(){ autoNoteOpen=!autoNoteOpen; render(); }
+/* 点検3回目 M3：キーにホールを入れる。入れないと、開いたまま次のホールへ行くと向こうでも開いている */
+function tagKey(i,kind){ return S.detailHole+'_'+S.stage+'_'+kind+'_'+i; }
+function toggleTagBox(i,kind){ const k=tagKey(i,kind); tagOpen[k]=!tagOpen[k]; render();
+  setTimeout(function(){ const el=document.getElementById('shottag_'+kind+'_'+i); if(el&&tagOpen[k])el.scrollIntoView({block:'nearest'}); },0); }
+/* このラウンドのテーマ（優先タグ）。選択肢の先頭に並べる */
+function priTags(kind){ try{ const p=S.round&&S.round.priorityTags; return (p&&Array.isArray(p[kind]))?p[kind]:[]; }catch(e){ return []; } }
 function setNote(i,v){ shots()[i].note=v; saveDebounced(); }
 function setHoleNote(v){ H().note=v; saveDebounced(); }
 function setHoleMemo2(v){ H().memo2=v; saveDebounced(); } /* v3.03 同伴者・出来事メモ（新キー・後方互換） */
@@ -2386,23 +2514,52 @@ function addPuttTag(i){ const el=$('putttag_'+i); const v=(el&&el.value||'').tri
   const s=DB.settings(); if(!s.tags.putt.includes(v)){ s.tags.putt.push(v); DB.saveSettings(s); }
   const a=OWN().putt.details[i].tags; if(!a.includes(v))a.push(v); save(); render(); }
 
-function tagGroup(i,kind,selected){ const master=DB.settings().tags[S.stage][kind];
-  const all=[...master, ...(selected||[]).filter(t=>!master.includes(t))];
-  const chips=all.map(t=>`<div class="tag ${kind} ${selected.includes(t)?'on':''}" onclick="toggleTag(${i},'${kind}','${esc(t)}')">${esc(t)}</div>`).join('');
-  return `<div class="tags">${chips}</div><div class="addtag"><input type="text" id="shottag_${kind}_${i}" placeholder="＋タグ追加" onkeydown="if(event.key==='Enter'){event.preventDefault();addTagInput(${i},'${kind}')}"><button onclick="addTagInput(${i},'${kind}')">追加</button></div>`; }
-function stageContent(){
-  if(S.stage==='putt') return puttContent();
+/* ★v3.18 タグは「押すと開く・複数選べる」プルダウンにした（松本さん確認C＝A）。
+   閉じているときは選んだタグだけを1行で出す。ラウンドのテーマ（優先タグ）は ★付きで先頭に並べる。
+   保存の形は従来どおり shot.pre / shot.post の配列（misc だけ v3.18 で増えた・無ければ空扱い）。 */
+const TAGLAB={pre:'状況',post:'狙い',misc:'その他'};
+function tagGroup(i,kind,selected){
+  const st=DB.settings().tags[S.stage]||{}, master=st[kind]||[], sel=selected||[];
+  const pri=priTags(kind).filter(t=>master.indexOf(t)>=0||sel.indexOf(t)>=0);
+  const all=pri.concat(master.filter(t=>pri.indexOf(t)<0), sel.filter(t=>master.indexOf(t)<0&&pri.indexOf(t)<0));
+  const open=!!tagOpen[tagKey(i,kind)];
+  const chips=all.map(t=>`<div class="tag ${kind} ${sel.indexOf(t)>=0?'on':''}${pri.indexOf(t)>=0?' pri':''}" onclick="toggleTag(${i},'${kind}','${esc(t)}')">${pri.indexOf(t)>=0?'★':''}${esc(t)}</div>`).join('');
+  /* 点検3回目 M2：選んだタグが長いと切れて読めないので、件数を先に出す。L3：★も前置する */
+  const shown=sel.map(t=>(pri.indexOf(t)>=0?'★':'')+t).join('・');
+  return `<div class="tagsel${open?' open':''}">`
+    +`<button type="button" class="tagselbtn" onclick="toggleTagBox(${i},'${kind}')" aria-expanded="${open}" aria-label="${i+1}打目の${esc(TAGLAB[kind]||kind)}のタグ">`
+      +`<span class="tsl">${esc(TAGLAB[kind]||kind)}</span>`
+      +(sel.length?`<span class="tsn">${sel.length}</span>`:'')
+      +`<span class="tsv${sel.length?'':' non'}">${sel.length?esc(shown):'選ぶ'}</span>`
+      +`<span class="tsc">${open?'▲':'▼'}</span></button>`
+    +(open?`<div class="tagpop"><div class="tags">${chips||'<span class="sm muted">まだタグがありません。下の欄から足せます。</span>'}</div>`
+      +`<div class="addtag"><input type="text" id="shottag_${kind}_${i}" placeholder="＋タグ追加" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();addTagInput(${i},'${kind}')}"><button onclick="addTagInput(${i},'${kind}')">追加</button></div></div>`:'')
+    +`</div>`; }
+function stageContent(memoHtml){
+  if(S.stage==='putt') return puttContent()+(memoHtml||'');
   const stg=stgObj(), arr=stg.shots, isT=S.stage==='through', rOpts=isT?CRESULT:ARESULT;
   const clubs=DB.settings().clubs, uy=DB.settings().units.toGreen;
-  const strip=(i,s)=>`<div class="cstrip" data-idx="${i}">${clubs.map(c=>`<div class="cbtn ${s.club===c.name?'on':''}" data-club="${esc(c.name)}" onclick="pickClub(${i},'${esc(c.name)}')">${esc(c.name)}</div>`).join('')}</div>`;
-  const ydSel=(i,s)=>`<select class="ydbox" onchange="setShotYard(${i},this.value)">${shotYardOpts(s.yard)}</select>`;
-  /* v3.17 ペナルティ専用の3択（打数が変わる唯一の入力なので、0 以外は赤で目立たせる）。
-     旧データに 3 以上の罰打がある打は、その値を選択肢に足して保持する。 */
-  const penOpts=[['ペナなし',0],['ペナ ＋1',1],['ペナ ＋2',2]];
-  const penSel=(i,s)=>{ const cur=s.pen||0;
-    let o=penOpts.map(([lab,val])=>`<option value="${val}" ${cur===val?'selected':''}>${lab}</option>`).join('');
-    if(cur>2) o+=`<option value="${cur}" selected>ペナ ＋${cur}</option>`;
-    return `<select class="pensel2 ${cur>0?'act':''}" onchange="setShotPen(${i},this.value)">${o}</select>`; };
+  /* v3.18 クラブはプルダウン（確認4でボタン列は廃止）。未選択は「(クラブ)」。
+     設定から消したクラブが入っている打は、その値も選択肢に残す（過去の記録を落とさない） */
+  const clubSel=(i,s)=>{ const names=clubs.map(c=>c.name);
+    const all=(s.club&&names.indexOf(s.club)<0)?names.concat([s.club]):names;
+    return `<select class="clubsel${s.club?'':' non'}" onchange="pickClub(${i},this.value)" aria-label="${i+1}打目のクラブ">`
+      +`<option value=""${s.club?'':' selected'}>(クラブ)</option>`
+      +all.map(n=>`<option value="${esc(n)}"${s.club===n?' selected':''}>${esc(n)}</option>`).join('')+`</select>`; };
+  /* 点検#9：残り未入力の「残り？」が、値が入っているときと同じ白・黒太字で見分けられなかった */
+  const ydSel=(i,s)=>`<select class="ydbox${s.yard==null?' non':''}" onchange="setShotYard(${i},this.value)" aria-label="${i+1}打目の残り距離">${shotYardOpts(s.yard)}</select>`;
+  /* v3.18 結果＝着弾ライとペナを1つにまとめたプルダウン（確認2）。
+     ペナは打数が変わる唯一の入力なので、選ばれている間は赤で目立たせる。 */
+  const resSel=(i,s)=>{ const cur=resVal(s), g=resOpts(s);
+    const op=([v,lab])=>`<option value="${v}"${cur===v?' selected':''}>${esc(lab)}</option>`;
+    /* 点検#4：未選択は灰にする（クラブだけ灰で、結果は選択済みと同じ白だった） */
+    return `<select class="ressel${s.pen>0?' act':(cur?'':' non')}" onchange="setShotRes(${i},this.value)" aria-label="${i+1}打目の結果">`
+      +`<option value=""${cur?'':' selected'}>(結果)</option>`
+      +`<optgroup label="着弾（止まった場所）">`+g.lies.map(op).join('')+`</optgroup>`
+      +`<optgroup label="ペナルティ（打数が増えます）">`+g.pens.map(op).join('')+`</optgroup>`
+      +`</select>`; };
+  /* ★v3.18 ペナの打の「止まった場所」は持たない（松本さん確認2＝A）。
+     簡易SGに要るのは「次にどこから打つか」で、それは次の打の from（fromManual）に入れる。 */
   /* v3.17 ○× は SG からの自動判定（読み取り専用）。判定できない打は「—」。
      以前に手で入れた 〇/× がある打は、その記録も小さく残す（消さない・上書きしない） */
   const autos=isT?autoResList(H()):[];
@@ -2415,36 +2572,57 @@ function stageContent(){
   /* 以前に手で入れた 〇／× は、行が混み合わないよう下の注記で見せる（記録は消していない） */
   const manNote=(s)=>(s.res==='〇'||s.res==='×')?`<div class="manres">以前の手入力：${esc(s.res)}</div>`:'';
   /* from 表示：初手=tee／通常=前打の着弾を継承／前打がOB・ペナなら from を手入力 */
-  const fromRow=(i)=>{
-    if(i===0) return `<div class="sfrom">from <b>tee</b></div>`;
-    const prev=arr[i-1];
-    if(prev && prev.lie==='OB・ペナ'){ const cur=arr[i].fromManual||'';
-      return `<div class="sfrom warn">OB・ペナの次：from <select onchange="setFromManual(${i},this.value)"><option value="">選択</option>`
-        +FROM_AFTER_OB.map(o=>`<option value="${o}" ${cur===o?'selected':''}>${o}</option>`).join('')+`</select></div>`; }
-    return `<div class="sfrom">from <b>${(prev&&prev.lie)?esc(prev.lie):'—'}</b></div>`;
+  /* v3.18 この細い行の右に、自動判定（〇／未）と ✕（削除）を寄せる。
+     下の入力の行を [番号][距離][クラブ][結果] の1行に収めるため（確認1）。 */
+  /* 点検#7：打が1つしか無いときは消せない。押しても何も起きないより、押せないことを見せる */
+  const canDel=arr.length>shotMin();
+  const rightBtns=(i,s)=>`<span class="frt">${isT?autoBadge(i,s):''}`
+    +`<button class="delx" onclick="delShot(${i})" aria-label="${i+1}打目を削除" title="${i+1}打目を削除"${canDel?'':' disabled'}>✕</button></span>`;
+  const fromRow=(i,s)=>{
+    let body, warn='';
+    if(i===0) body=`from <b>tee</b>`;
+    else { const prev=arr[i-1];
+      /* 点検#5：出発点を選んだ後も赤いままだった。止めた関門と同じ条件で解除する */
+      if(prev && prev.lie==='OB・ペナ'){ const cur=arr[i].fromManual||''; warn=cur?'':' warn';
+        /* 出発点はライで選ぶ（簡易SGがこの値を使う）。古い記録の「特設ティー」等は選択肢に残す */
+        const opts=FROM_LIES.concat((cur&&FROM_LIES.indexOf(cur)<0)?[cur]:[]);
+        body=`${i+1}打目はどこから <select onchange="setFromManual(${i},this.value)"><option value="">選択</option>`
+          +opts.map(o=>`<option value="${esc(o)}" ${cur===o?'selected':''}>${esc(o)}</option>`).join('')+`</select>`; }
+      else body=`from <b>${(prev&&prev.lie)?esc(prev.lie):'—'}</b>`; }
+    return `<div class="sfrom${warn}"><span class="ftxt">${body}</span>${rightBtns(i,s)}</div>`;
   };
-  const lieStrip=(i,s)=>`<div class="lielab">着弾</div><div class="liestrip">`+LIES.map(L=>`<div class="liebtn ${s.lie===L?'on':''}" onclick="setLie(${i},'${esc(L)}')">${esc(L)}</div>`).join('')+`</div>`;
-  const row=(s,i)=>`<div class="srow">${fromRow(i)}<div class="srowhead"><div class="seq">${i+1}</div>
-      <div class="cname ${s.club?'':'non'}">${s.club?esc(s.club):'クラブ'}</div>${ydSel(i,s)}${penSel(i,s)}${autoBadge(i,s)}
-      <button class="delx" onclick="delShot(${i})">✕</button></div>${manNote(s)}${s.yard==null?`<div class="sm" style="color:var(--amber); margin:2px 0 4px">残り未入力：残りを選ぶと、100y以内はアプローチとして数えます（未入力の間は運び扱い）</div>`:''}${strip(i,s)}${lieStrip(i,s)}</div>`;
+  /* v3.18 並びは 番号 → 距離 → クラブ → 結果（松本さん指定）。クラブ・着弾のボタン列は廃止 */
+  const row=(s,i)=>`<div class="srow">${fromRow(i,s)}<div class="srowhead"><div class="seq">${i+1}</div>${ydSel(i,s)}${clubSel(i,s)}${resSel(i,s)}</div>${manNote(s)}${s.yard==null?`<div class="sm" style="color:var(--amber); margin:2px 0 4px">残り未入力：残りを選ぶと、100y以内はアプローチとして数えます（未入力の間は運び扱い）</div>`:''}</div>`;
   /* v2.35.0 旧アプローチ欄に残っている打（まだ「まとめる」を押していないとき）は、ここで存在を知らせる */
   const apN=(OWN().approach&&OWN().approach.shots||[]).length;
   const apNote=apN?`<div class="card" style="border-color:var(--amber); background:rgba(240,180,41,.08); margin-bottom:8px"><div style="font-weight:800; color:var(--amber)">このホールには画面に出ていない記録が ${apN} 打あります</div><div class="sm muted" style="margin:4px 0 8px">以前の「アプローチ」欄の打です（合計打数には入っています）。ショット欄へまとめると、ここに並んで直せるようになります。</div><button class="bigbtn" style="border-color:var(--amber); background:var(--amber); color:#3a2a00" onclick="apprMergeAll()">ショット欄へまとめる</button></div>`:'';
   const detail=(s,i)=>`<div class="sdetail"><div class="sdhead">${i+1}打目${s.club?' ・ '+esc(s.club):''}${s.yard!=null?' ・ '+s.yard+uy:''}</div>
-      <div class="taglab">状況（打つ前）</div>${tagGroup(i,'pre',s.pre)}
-      <div class="taglab">狙い（打つ前・球筋・落とし所）</div>${tagGroup(i,'post',s.post)}
+      ${tagGroup(i,'pre',shotTagsRead(s,'pre'))}${tagGroup(i,'post',shotTagsRead(s,'post'))}${tagGroup(i,'misc',shotTagsRead(s,'misc'))}
       <div class="taglab">キーポイント（打った後・自由記述）</div><textarea placeholder="気づき・反省・球筋など" oninput="setNote(${i},this.value)">${esc(s.note)}</textarea></div>`;
   /* v3.17 自動○×の説明。記録がまだ少ないうちは全部「—」になるので、その理由を先に書いておく */
   const _bl=sgBaseline(), _th=autoThresh();
   const _thin=isT&&['tee','carry','short'].some(k=>_bl[k].n<_th.min);
-  const autoNote=isT?`<div class="sm muted" style="margin:0 2px 2px; line-height:1.5">〇／× は<b>SGからの自動判定</b>です（手入力は廃止しました）。基準は、その種類（ティー・運び・アプローチ）の<b>自分の中央値</b>。そこから ＋${_th.good.toFixed(2)} 以上で〇、${_th.bad.toFixed(2)} 以下で×、間は「-」。<b>「未」は判定なし</b>です。<b>どの印も押すと理由や内訳が出ます。</b>${_thin?'<br><b style="color:var(--amber)">いまは記録が少ないため、ほとんどが「未」になります。打数がたまると自動で付きはじめます。</b>':''}<br>〇／× は<b>そのときの自分の記録と比べた相対評価</b>なので、記録が増えると過去の打の判定も変わります。しきい値はアプリ設定の「自動○×の基準」で変えられます。</div>`:'';
+  /* v3.18 毎ホール 215px の説明が入力の上を占めていたので畳んだ（松本さん確認Aのメモ）。
+     「いまは記録が少ないので未になる」という、いま効いている話だけは畳まずに残す */
+  const autoNote=isT?(
+    (_thin?`<div class="sm" style="margin:0 2px 6px; color:var(--amber); font-weight:800; line-height:1.5">いまは記録が少ないため、ほとんどが「未」になります。打数がたまると自動で付きはじめます。</div>`:'')
+    +`<button type="button" class="ghostbtn" style="margin:0 2px 6px; width:calc(100% - 4px); padding:9px; font-size:13px; font-weight:700" onclick="toggleAutoNote()">${autoNoteOpen?'▲ 自動○×の説明を閉じる':'？ 自動○× とは'}</button>`
+    +(autoNoteOpen?`<div class="sm muted" style="margin:0 2px 6px; line-height:1.5">〇／× は<b>SGからの自動判定</b>です（手入力は廃止しました）。基準は、その種類（ティー・運び・アプローチ）の<b>自分の中央値</b>。そこから ＋${_th.good.toFixed(2)} 以上で〇、${_th.bad.toFixed(2)} 以下で×、間は「-」。<b>「未」は判定なし</b>です。<b>どの印も押すと理由や内訳が出ます。</b><br>〇／× は<b>そのときの自分の記録と比べた相対評価</b>なので、記録が増えると過去の打の判定も変わります。しきい値はアプリ設定の「自動○×の基準」で変えられます。</div>`:'')
+  ):'';
+  /* ★v3.18 点検3回目 H5／M5：打の入力 → その打の詳細（タグ）→ メモ → ホールアウト・意図 の順にした。
+     以前は 入力 → ホールアウト → 意図 → 詳細 → （画面のいちばん下に）メモ で、
+     打つたびに入力とタグが1,000px以上離れ、録音は4.6画面ぶん下にあった。
+     L2：★の説明は打ごとに繰り返さず、見出しの下に1回だけ出す。 */
   return `<h2>ショット</h2>${autoNote}${apNote}${arr.map(row).join('')}
-    <div class="addrow"><button class="add" onclick="addShot()">＋ 1打追加</button><button class="rem" onclick="remLast()">△ 1打削除</button></div>
+    <div class="addrow"><button class="add" onclick="addShot()">＋ 1打追加</button><button class="rem" onclick="remLast()" ${canDel?'':'disabled'}>△ 最後を消す</button></div>
+    <h2>1打ごとの詳細</h2>
+    <div class="sm muted" style="margin:-2px 4px 8px; line-height:1.4">状況＝打つ前の状況／狙い＝球筋・落とし所／その他＝自由。★は<b style="color:var(--text)">このラウンドのテーマ</b>（ラウンド設定で選べます）。</div>
+    ${arr.map(detail).join('')}
+    ${memoHtml||''}
     <h2>ホールアウト（グリーン外で終了）</h2><div class="card">
       <div class="seg" style="margin-top:0"><div class="segopt ${OWN().putt.chipIn?'on':''}" onclick="setHoleOut('chipin')">チップイン</div><div class="segopt ${OWN().putt.okOn?'on':''}" onclick="setHoleOut('ok')">OK（寄せワン）</div></div></div>
     <h2>意図</h2><div class="card">
-      <div class="seg" style="margin-top:0">${CINTENT.map(([v,l])=>`<div class="segopt ${stg.eval.intent===v?'on':''}" onclick="setEval('intent','${v}')">${l}</div>`).join('')}</div></div>
-    <h2>1打ごとの詳細</h2>${arr.map(detail).join('')}`;
+      <div class="seg" style="margin-top:0">${CINTENT.map(([v,l])=>`<div class="segopt ${stg.eval.intent===v?'on':''}" onclick="setEval('intent','${v}')">${l}</div>`).join('')}</div></div>`;
 }
 /* ===== パット ビジュアル入力（Phase1：同心ゾーン＋通過点ドラッグ） ===== */
 function putDistOpts(cur){ var vals=[0.5,1,1.5,2,2.5]; for(var v=3;v<=30;v++)vals.push(v);
@@ -2560,6 +2738,16 @@ function renderDetail(){
   const singleBtn=`<button class="ghostbtn" style="margin-top:8px; ${recSingleBusy?'border-color:var(--bad); color:var(--bad)':''}" onclick="toggleRec()" ${(recState==='transcribing'||recClipBusy||(recState==='rec'&&!recSingleBusy))?'disabled':''}>${recSingleBusy?'● 録音中…（タップで停止）':recState==='transcribing'?'⏳ 文字起こし中…':'🎙 単発：録音して文字起こし'}</button>`;
   const clipBtn=`<button class="ghostbtn" style="margin-top:8px; ${recClipBusy?'border-color:var(--bad); color:var(--bad)':''}" onclick="toggleClipRec()" ${(recState==='transcribing'||(recState==='rec'&&!recClipBusy))?'disabled':''}>${recClipBusy?'● 録音中…（タップで停止）':'🎙 ショットごと：1打分を録音（追加）'}</button>`;
   const clipCtrl=curClips.length?`<div class="frow" style="margin-top:8px; align-items:center; gap:8px; flex-wrap:wrap"><span class="sm" style="font-weight:800">録音クリップ ${curClips.length}件</span><button class="ghostbtn" style="flex:0 0 auto; width:auto; padding:8px 12px" onclick="delLastClip()" ${recBusy?'disabled':''}>直前を削除</button><button class="add" style="flex:1 1 120px" onclick="transcribeClips()" ${recBusy?'disabled':''}>📝 まとめて文字起こし（${curClips.length}件）</button></div><div class="sm muted" style="margin-top:4px">※端末に保存されます（ホール移動・アプリ再起動でも保持）。文字起こし成功で自動削除。</div>`:'';
+  /* v3.18 メモは「1打ごとの詳細」の直後に差し込む（点検3回目 H5。画面のいちばん下だと録音が遠すぎた） */
+  const memoCards=`<h2>メモ</h2>
+    <div class="card" style="margin-bottom:10px"><div class="taglab" style="margin:0 0 6px">ホールメモ（テキスト／音声）</div>
+      <textarea class="holememo" rows="7" placeholder="このホールのメモ（ショット・パットのこと）" oninput="setHoleNote(this.value)">${esc(h.note)}</textarea>
+      ${singleBtn}${clipBtn}${clipCtrl}
+      <button class="ghostbtn" style="margin-top:8px" onclick="aiExtractStart()" ${recState!=='idle'?'disabled':''}>🤖 メモから打を解析（AI・確認あり）</button></div>
+    <div class="card" style="margin-bottom:10px"><div class="taglab" style="margin:0 0 6px">同伴者・出来事メモ（ショット以外）</div>
+      <textarea class="holememo" rows="4" placeholder="例：Aさん 池越えでナイスオン／前の組が詰まって10分待ち" oninput="setHoleMemo2(this.value)">${esc(h.memo2||'')}</textarea>
+      <button class="ghostbtn" style="margin-top:8px; ${recM2?'border-color:var(--bad); color:var(--bad)':''}" onclick="toggleRec('memo2')" ${(recState==='transcribing'||(recState==='rec'&&!recM2))?'disabled':''}>${recM2?'● 録音中…（タップで停止）':recState==='transcribing'?'⏳ 文字起こし中…':'🎙 録音して文字起こし'}</button>
+      <div class="sm muted" style="margin-top:4px">※AIの「メモから打を解析」には使いません（上のホールメモだけを読みます）。</div></div>`;
   $('app').innerHTML=`
     <div class="backbar"><button class="backbtn" onclick="backToCard()">‹ スコアカード</button><div class="sp"></div><div class="sm muted">自動保存中</div></div>
     <div class="titlebar">
@@ -2568,25 +2756,20 @@ function renderDetail(){
       <button class="navh" onclick="navDetail(1)" ${S.detailHole===17?'disabled':''}>次 ›</button>
       <select class="ydsel" style="margin-left:0" onchange="setYardHole(this.value)">${yardOpts(h.yard)}</select></div>
     ${themeOf(h.half)?`<div class="themebar">🎯 ${esc(themeOf(h.half))}</div>`:''}
-    ${(nineOfHalf(h.half)&&nineOfHalf(h.half).greens)?distBarHtml(h):''}
-    <div class="card" style="margin-bottom:10px"><div class="taglab" style="margin:0 0 6px">ホールメモ（テキスト／音声）</div>
-      <textarea class="holememo" rows="7" placeholder="このホールのメモ（ショット・パットのこと）" oninput="setHoleNote(this.value)">${esc(h.note)}</textarea>
-      ${singleBtn}${clipBtn}${clipCtrl}
-      <button class="ghostbtn" style="margin-top:8px" onclick="aiExtractStart()" ${recState!=='idle'?'disabled':''}>🤖 メモから打を解析（AI・確認あり）</button>
-      <button class="ghostbtn" style="margin-top:8px" onclick="openMemos()">📝 ラウンドのメモを見返す</button></div>
-    <div class="card" style="margin-bottom:10px"><div class="taglab" style="margin:0 0 6px">同伴者・出来事メモ（ショット以外）</div>
-      <textarea class="holememo" rows="4" placeholder="例：Aさん 池越えでナイスオン／前の組が詰まって10分待ち" oninput="setHoleMemo2(this.value)">${esc(h.memo2||'')}</textarea>
-      <button class="ghostbtn" style="margin-top:8px; ${recM2?'border-color:var(--bad); color:var(--bad)':''}" onclick="toggleRec('memo2')" ${(recState==='transcribing'||(recState==='rec'&&!recM2))?'disabled':''}>${recM2?'● 録音中…（タップで停止）':recState==='transcribing'?'⏳ 文字起こし中…':'🎙 録音して文字起こし'}</button>
-      <div class="sm muted" style="margin-top:4px">※AIの「メモから打を解析」には使いません（上のホールメモだけを読みます）。</div></div>
+    ${distBarHtml(h)}
+    ${(holeGreen(h)||holeTeePt(h))?`<div style="margin:0 4px 10px">${miniOpen
+      ?`<button class="ghostbtn" style="margin:0 0 6px" onclick="toggleMini()">▲ 地図を閉じる</button>
+        <div class="minimap" onclick="openGmap()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGmap();}" role="button" tabindex="0" aria-label="このホールの地図。押すと全画面で開きます"><canvas id="gcvmini"></canvas><div class="minitag">🛰 押すと全画面</div></div>`
+      :`<button class="ghostbtn" style="margin:0" onclick="toggleMini()">🛰 このホールの地図を見る</button>`}</div>`:''}
     <div class="stagetabs">${STAGES.map(tab).join('')}</div>
-    ${stageContent()}`;
+    ${stageContent(memoCards)}
+    <div class="addrow" style="margin:14px 2px 18px">
+      <button class="navh" style="flex:1" onclick="navDetail(-1)" ${S.detailHole===0?'disabled':''}>‹ 前のホール</button>
+      <button class="navh" style="flex:1" onclick="navDetail(1)" ${S.detailHole===17?'disabled':''}>次のホール ›</button></div>`;
   $('topsub').textContent='ホール詳細'; $('topbtns').innerHTML='';
-  const sc=DB.settings().startClubs;
-  document.querySelectorAll('.cstrip').forEach(el=>{ const on=el.querySelector('.cbtn.on');
-    if(on){ el.scrollLeft = on.offsetLeft - el.clientWidth/2 + on.offsetWidth/2; return; }
-    const idx=+el.dataset.idx;
-    const startClub = S.stage==='approach'?sc.approach:(idx===0?sc.first:sc.second);
-    const se=el.querySelector('[data-club="'+startClub+'"]'); if(se) el.scrollLeft = se.offsetLeft - 4; });
+  /* v3.18 クラブのボタン列を廃止したので、横スクロール位置の調整は要らなくなった */
+  /* 埋め込みの地図。幅が確定してから描く（1回目は0幅のことがあるので少し待ってもう一度） */
+  miniDraw(); setTimeout(function(){ if(S.view==='detail') miniDraw(); }, 120);
   if(S.stage==='putt') wirePuttSvg();
 }
 function backToCard(){ if(!clipsGuard())return; S.view='card'; render(); refreshClipCounts(); }
@@ -2655,7 +2838,12 @@ function coursesCached(){ var now=Date.now();
   _csCache.v=DB.courses(); _csCache.t=now; return _csCache.v; }
 function coursesCacheClear(){ _csCache.t=0; _csCache.v=null; }
 function nineOfHalf(hf){ try{ var r=S.round; if(!r)return null;
-  var fac=coursesCached().find(function(c){ return (c.name||'').trim()===(r.course.name||'').trim(); }); if(!fac)return null;
+  /* ★v3.18 不具合の修正：ここだけ v3.16 の「コース名とラウンド名を分ける」直しから漏れていた。
+     マスターは facName（例「堺カントリー」）で持つのに、ラウンド名（例「堺カントリー（松→竹）」）と
+     突き合わせていたため、ラウンド設定を保存した直後からグリーン座標が引けなくなり、
+     距離表示と地図が出なくなっていた（2026-12-05 実測）。facName を優先して照合する。 */
+  var key=((r.course&&(r.course.facName||r.course.name))||'').trim();
+  var fac=coursesCached().find(function(c){ return (c.name||'').trim()===key; }); if(!fac)return null;
   var HH=r.course.halves[hf], nm=((HH&&HH.name)||'').trim()||(hf===0?'OUT':'IN');
   return fac.nines.find(function(n){ return (n.name||'').trim()===nm; })||null; }catch(e){ return null; } }
 /* v3.11 ホール → 9h。ラウンド中はハーフ名から引く。コースマスターから地図を開いたとき（ラウンド外）は、
@@ -2746,6 +2934,9 @@ function gpsPaint(){
       /* 最初に測位が入った時点で1回だけ、このホールに合わせ直す（開いた直後は現在地が無く範囲を決められないため） */
       if(!gmapS.gotFix && gps.pos){ gmapS.gotFix=true; gmapFit(); } else gmapDraw();
     }
+    /* v3.18 ホール詳細の小さな地図も、位置が動いたら描き直す */
+    else if(S.view==='detail'){ miniDraw();
+    }
     gpsTrack();
   }catch(e){}
 }
@@ -2769,7 +2960,7 @@ function distBarHtml(h, compact){
       +'<div style="font-size:10px; color:var(--muted); font-weight:700; white-space:nowrap">このホール</div></div>'):'';
   var g=holeGreen(h);
   if(!g){
-    return '<div class="distbar"><div style="flex:1; min-width:0"><div class="lab">グリーンまで</div>'
+    return '<div class="distbar"><div style="flex:1 1 150px; min-width:150px"><div class="lab">グリーンまで</div>'
       +'<div class="sm muted" style="margin-top:3px">このホールのグリーン座標が未登録です</div></div>'
       +(S.view==='gmap'?'':'<button class="iconbtn" onclick="openGmap()">🛰 地図で登録</button>')+'</div>';
   }
@@ -2779,7 +2970,8 @@ function distBarHtml(h, compact){
       +(d==null?'–':(bad?('約'+d):String(d)))+'</span><span class="unit">'+distUnit()+'</span></div>');
   return '<div class="distbar">'
     +'<span class="'+gpsDotCls()+'" id="gpsdot"></span>'
-    +'<div style="flex:1; min-width:0"><div class="lab">グリーンまで <span id="gpsstat" class="muted" style="font-weight:700">'+esc(gpsStatText())+'</span></div>'
+    /* ★v3.18 幅375pxで「もう一度」と「🛰 地図」が並ぶと、ここが潰れて縦書きになっていた。最低幅を決めてボタン側を折り返す */
+    +'<div style="flex:1 1 150px; min-width:150px"><div class="lab">グリーンまで <span id="gpsstat" class="muted" style="font-weight:700">'+esc(gpsStatText())+'</span></div>'
     +num
     +'<div id="gpswarn" class="gpswarn"'+(warn?'':' style="display:none"')+'>'+esc(warn)+'</div>'
     +(h.greenOv?'<div class="gpsnote" style="color:var(--amber)">グリーンを手直し中（このラウンドだけ）</div>':'')
@@ -2787,7 +2979,10 @@ function distBarHtml(h, compact){
     /* ★測位が落ちている間もグリーンの切替は使える。v3.11 の点検で、エラー中は A/B が画面から消えていた */
     +pick
     +(gps.err?'<button class="iconbtn" id="gpsretry" onclick="gpsRetry()">もう一度</button>':'')
-    +(gps.err||S.view==='gmap'?'':'<button class="iconbtn" onclick="openGmap()">🛰 地図</button>')+'</div>';
+    /* ★v3.18 測位が落ちている間も地図へ行けるようにした（確認5）。以前は gps.err のとき地図ボタンごと消えていた。
+       ただしホール詳細に地図を埋め込んでいるときは、同じ行き先の入口が2つ並ぶので出さない（点検2回目 #7） */
+    +((S.view==='gmap'||(S.view==='detail'&&(holeGreen(h)||holeTeePt(h))))?''
+      :'<button class="iconbtn" onclick="openGmap()">🛰 地図</button>')+'</div>';
 }
 /* グリーンの切替：バーのボタンはそのホールだけ。ラウンド全部の切替はスコアカードと地図画面から。
    ★2択なので「同じボタンをもう一度押しても解除しない」。手袋での二度押しで逆のグリーンに変わると、番手を2本間違える */
@@ -2880,6 +3075,13 @@ var gmapS={cx:0, cy:0, sc:1, w:360, h:380, dpr:1, ready:false, tiles:{}, mode:'v
            rot:0, north:false, aimFix:null};
 /* v3.11 ラウンド外（コースマスターから）で地図を開いているときの対象。null＝ラウンド中 */
 var gprev=null;
+/* ★v3.18 ホール詳細に小さな地図を埋め込む（松本さん確認5＝B）。
+   全画面の地図と同じ描画（gmapDraw）を使い回し、描く先の canvas と状態だけ差し替える。
+   GCV/HUD＝いま描いている canvas と左上表示のid。miniS＝小さい地図ぶんの位置・倍率（全画面とは別に持つ）。 */
+var GCV='gcv', HUD='ghud', miniS=null;
+/* 既定は畳んでおく。ラウンド中に一番使うショット入力を、スクロールの手前に出すため（松本さん確認Aのメモ） */
+var miniOpen=false;
+function toggleMini(){ miniOpen=!miniOpen; render(); }
 function gmapIsRound(){ return !gprev; }
 /* いま地図が映しているホール（ラウンド中＝round のホール／ラウンド外＝9h から作った仮のホール） */
 function gmapHole(){
@@ -2926,6 +3128,11 @@ function openGmapPreview(ci,ni,i){
   gmapS.ready=false; gmapS.gotFix=false; gmapS.sel=null; gmapS.mode='view'; gmapS.aimFix=null;
   render();
 }
+/* v3.18 地図からの戻り先を選べるようにした（スコアカード／ホール詳細） */
+function gmapTo(v){ gprev=null; S.view=v;
+  if(v==='detail'){ try{ loadPutDraft(); }catch(e){} }
+  render();
+  if(v==='card'){ try{ refreshClipCounts(); }catch(e){} } }
 function closeGmap(){
   if(gprev){ gprev=null; S.view='courseEdit'; render(); return; }
   S.view=S.gmapBack||'detail';
@@ -3015,7 +3222,8 @@ function gmapFit(){
   }
   /* 余白は上下で変える。上には左上の表示（2行・約52px）と旗の棒（約30px）、下には右下のボタンがある。
      向きをそろえるとグリーンが上・ティーが下に来るので、上を厚めに取らないと旗が表示に隠れる */
-  var padX=80, padTop=96, padBot=56;
+  /* 小さい地図は画面の表示・ボタンが無いので、余白を詰める（全画面と同じ余白だと収まらない） */
+  var padX=gmapS.mini?24:80, padTop=gmapS.mini?30:96, padBot=gmapS.mini?22:56;
   var sw=(gmapS.w-padX)/Math.max(8,(x1-x0)), sh=(gmapS.h-(padTop+padBot))/Math.max(8,(y1-y0));
   gmapS.sc=Math.max(0.15, Math.min(4, Math.min(sw,sh))); /* 下限0.15＝700m級のホールでも収まる */
   /* 中身の中心を、画面の中心より (padTop-padBot)/2 だけ下へずらす */
@@ -3039,9 +3247,29 @@ function gmapInit(){
    canvas のリサイズと重なると描画が取りこぼされる。少し待ってから1回だけ描き直す */
 var _tileT=null;
 function tileLoaded(){ if(_tileT)return;
-  _tileT=setTimeout(function(){ _tileT=null; if(S.view==='gmap') gmapDraw(); }, 80); }
+  _tileT=setTimeout(function(){ _tileT=null;
+    if(S.view==='gmap') gmapDraw();
+    else if(S.view==='detail') miniDraw(); }, 80); }
+/* ★v3.18 ホール詳細に埋め込む小さな地図。全画面と同じ gmapDraw を、描く先と状態だけ差し替えて呼ぶ。
+   タイルの取り込み済みキャッシュ（tiles）は全画面と共有する（同じ場所を2回取りに行かない）。 */
+function miniDraw(){
+  var cv=document.getElementById('gcvmini'); if(!cv||!S.round)return;
+  var keepS=gmapS, keepId=GCV, keepHud=HUD, keepPrev=gprev;
+  try{
+    gprev=null; GCV='gcvmini'; HUD='';
+    if(!miniS) miniS={cx:0,cy:0,sc:1,w:0,h:0,dpr:1,ready:true,tiles:keepS.tiles,mode:'view',
+                      drag:null,pinch:null,sel:null,rot:0,north:false,aimFix:null,mini:true};
+    miniS.tiles=keepS.tiles; miniS.mini=true; miniS.mode='view'; miniS.sel=null;
+    gmapS=miniS;
+    var w=cv.clientWidth||340, hgt=170, dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(hgt*dpr); cv.style.height=hgt+'px';
+    gmapS.w=w; gmapS.h=hgt; gmapS.dpr=dpr;
+    gmapFit(); /* 末尾で gmapDraw() を呼ぶ＝いまは gcvmini に描かれる */
+  }catch(e){}
+  finally{ gmapS=keepS; GCV=keepId; HUD=keepHud; gprev=keepPrev; }
+}
 function gmapDraw(){
-  var cv=document.getElementById('gcv'); if(!cv)return;
+  var cv=document.getElementById(GCV); if(!cv)return;
   if(!S.round&&!gprev)return; /* v3.11 コースマスターからのレイアウト確認はラウンドが無くても描く */
   var ctx=cv.getContext('2d'), dpr=gmapS.dpr||1;
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -3057,7 +3285,7 @@ function gmapDraw(){
     ctx.fillText(l1, gmapS.w/2, gmapS.h*0.34);
     ctx.font='13px sans-serif';
     ctx.fillText(l2, gmapS.w/2, gmapS.h*0.34+26);
-    var hud0=document.getElementById('ghud');
+    var hud0=document.getElementById(HUD);
     if(hud0) hud0.textContent=gmapIsRound()?(gps.err?gps.err:'測位中…'):'座標なし';
     return;
   }
@@ -3154,12 +3382,23 @@ function gmapDraw(){
     ss.forEach(function(s,k){ var p=ll2s(s.pos); if(k===0&&!tee) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
     var gg=holeGreen(h); if(gg){ var gp0=ll2s(gg); ctx.lineTo(gp0.x,gp0.y); }
     ctx.stroke(); ctx.setLineDash([]);
+    var autos=[]; try{ autos=gmapIsRound()?autoResList(h):[]; }catch(e){}
     ss.forEach(function(s){ var p=ll2s(s.pos), on=(gmapS.sel===s.i), rr=on?14:11;
       ctx.beginPath(); ctx.arc(p.x,p.y,rr,0,6.2832);
       ctx.fillStyle=on?'#ffd266':'rgba(240,180,41,.92)'; ctx.fill();
       ctx.lineWidth=2.5; ctx.strokeStyle='#0f1115'; ctx.stroke();
       ctx.fillStyle='#0f1115'; ctx.font='bold 13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(String(s.n), p.x, p.y+0.5); });
+      ctx.fillText(String(s.n), p.x, p.y+0.5);
+      /* v3.18 丸の横に番手と自動○×を出す（確認6とそのメモ）。どちらも無い打は番号だけ */
+      var cl=(s.s&&s.s.club)||'', ar=autos[s.i]||'', txt=[cl,ar].filter(Boolean).join(' ');
+      if(txt){ ctx.font='bold 12px sans-serif'; ctx.textAlign='left';
+        /* 点検#15：右端で切れないよう、入らなければ左へ出す。文字は白（丸と同系の琥珀より読みやすい） */
+        var tw=ctx.measureText(txt).width, lx=(p.x+rr+5+tw > gmapS.w-6)?(p.x-rr-5-tw):(p.x+rr+5);
+        ctx.lineWidth=3.5; ctx.strokeStyle='rgba(15,17,21,.92)'; ctx.strokeText(txt, lx, p.y+0.5);
+        ctx.fillStyle='#ffffff'; ctx.fillText(txt, lx, p.y+0.5);
+        if(ar){ ctx.fillStyle=(ar==='〇')?'#3ecb7a':(ar==='×')?'#f0b429':'#ffffff';
+          ctx.fillText(ar, lx+(cl?ctx.measureText(cl+' ').width:0), p.y+0.5); } } });
+    ctx.textAlign='center';
   }
   /* グリーン（旗） */
   var g=holeGreen(h);
@@ -3172,7 +3411,7 @@ function gmapDraw(){
     ctx.beginPath(); ctx.moveTo(p.x,p.y-30); ctx.lineTo(p.x+15,p.y-24); ctx.lineTo(p.x,p.y-18); ctx.closePath();
     ctx.fillStyle='#ff5d5d'; ctx.fill(); }
   /* 左上の表示。v3.11 Par と距離を併記し、ティーがあれば実測のティー→グリーンも出す */
-  var hud=document.getElementById('ghud');
+  var hud=document.getElementById(HUD);
   if(hud){ var d=(g&&gps.pos)?distNum(gps.pos,g):null, bad2=gpsBad();
     var lay='<span style="color:var(--muted); font-weight:700">Par '+(h.par||'–')
       +(h.yard?('・'+h.yard+'y'):'')
@@ -3480,10 +3719,17 @@ function renderGmap(){
   var atFirst=prev?(gprev.i===0):(S.detailHole===0), atLast=prev?(gprev.i===8):(S.detailHole===17);
   var teePt=holeTeePt(h);
   $('app').innerHTML=''
-    +'<div class="backbar"><button class="backbtn" onclick="closeGmap()">‹ 戻る</button><div class="sp"></div>'
+    /* v3.18 ラウンド中は戻り先を2つ出す（松本さん確認5のメモ）。「戻る」だけだと、どこへ戻るのか分からない */
+    +'<div class="backbar" style="flex-wrap:wrap; row-gap:8px">'
+    +(prev?'<button class="backbtn" onclick="closeGmap()">‹ 戻る</button>'
+          :'<button class="backbtn" onclick="gmapTo(&#39;card&#39;)">‹ スコアカード</button>'
+           +'<button class="backbtn" onclick="gmapTo(&#39;detail&#39;)">‹ ホール詳細</button>')
+    +(prev?'<div class="sp"></div>':'')
+    /* 戻り先が2つになったぶん、ホール送りは次の行にまとめる（375px で「前」と「次」が離れないように） */
+    +'<div style="display:flex; align-items:center; gap:10px; '+(prev?'':'flex:1 0 100%; justify-content:center')+'">'
     +'<button class="navh" onclick="gmapNav(-1)" '+(atFirst?'disabled':'')+'>‹ 前</button>'
     +'<b style="padding:0 6px; font-size:15px">'+esc(hn)+' No.'+h.holeNo+'</b>'
-    +'<button class="navh" onclick="gmapNav(1)" '+(atLast?'disabled':'')+'>次 ›</button></div>'
+    +'<button class="navh" onclick="gmapNav(1)" '+(atLast?'disabled':'')+'>次 ›</button></div></div>'
     +(prev?'':distBarHtml(h, true))
     +'<div class="mapwrap"><canvas id="gcv" role="img" aria-label="'+esc(hn+' '+h.holeNo+'番の航空写真。'
       +(holeGreen(h)?'グリーンが上':'グリーン未登録')+(teePt?'・ティーが下':'・ティー未登録')
