@@ -110,7 +110,9 @@
 
   /* ホーム */
   .filters{ display:flex; gap:8px; margin:0 4px 10px; }
+  /* ★v3.27 点検#16：「開く」と 🗑（ラウンドまるごと削除）の間隔が 10px で、ほかのボタン列（14px）より狭かった */
   .rcard{ display:flex; align-items:center; gap:10px; }
+  .rcard .trash{ margin-left:6px; }
   .rcard .open{ appearance:none; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:10px; min-height:46px; padding:10px 16px; font-weight:800; }
   .trash{ appearance:none; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--muted); border-radius:10px; min-height:46px; min-width:48px; font-size:18px; }
   .rscore{ margin-top:8px; padding-top:8px; border-top:1px solid var(--border); display:flex; align-items:baseline; gap:10px; }
@@ -185,6 +187,14 @@
   .sfrom .ftxt{ flex:1 1 auto; min-width:0; }
   /* 点検#1：✕ は誤爆するとデータが消える。判定バッジとの間を広げ、下の入力欄とも離す */
   .sfrom .frt{ flex:0 0 auto; display:flex; align-items:center; gap:14px; }
+  /* ★v3.27 点検#12：OB・ペナの次の打は、この行に「どこから」のプルダウンが入る。
+     v3.24 で ▲▼ を足して右のボタン列が 102px→218px になり、プルダウンが 88px に潰れて
+     「どこか／ら」で改行し、出どころの印も単独で次の行に落ちていた。
+     プルダウンのある行だけ、文とプルダウンを1行まるごと使い、ボタンを下の行に回す */
+  .sfrom.wrap2{ flex-wrap:wrap; row-gap:8px; }
+  .sfrom.wrap2 .ftxt{ flex:1 0 100%; }
+  .sfrom.wrap2 .frt{ margin-left:auto; }
+  .sfrom.wrap2 select{ min-height:44px; }
   .sfrom .frt .delx{ margin-left:0; }
   /* ★v3.25 点検#8：▲▼ が ✕（削除）と同じ赤で横に並び、一番危険なボタンと見分けが付かなかった。
      並べ替えは壊す操作ではないので、赤は ✕ だけに残す */
@@ -441,7 +451,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.26';
+const APP_VERSION='3.27';
 const APP_BUILD='2026-12-06';/*v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -1172,10 +1182,27 @@ function swingOfHole(hi){ var r=S.round;
   if(!r||!Array.isArray(r.swingShots))return [];
   return r.swingShots.filter(function(c){ return c&&c.hi===hi; })
     .sort(function(a,b){ return (a.t||0)-(b.t||0); }); }
+/* ★v3.27 点検#15：候補の行が「時刻・±m・強さ」だけで、打ったものかどうかを決める手がかりが
+   実質 時刻しか無かった（候補は地図にも描かれない）。直前の打点からの距離を出す。
+   ＝その距離が飛距離として成り立つかで、素振りかどうかを読める */
+function swingPrevDist(h,c){ try{
+  if(!c||!c.pos)return null;
+  var a=(h&&h.owner&&h.owner.through&&h.owner.through.shots)||[];
+  var best=null;
+  if(c.t!=null){ a.forEach(function(s){
+    if(!s||!s.pos||s.pos.t==null)return;
+    var t=+s.pos.t; if(t<c.t && (!best || t>best.t)) best={t:t, pos:s.pos}; }); }
+  /* 時刻で決められないときは、位置の入っている最後の打を使う */
+  if(!best){ for(var i=a.length-1;i>=0;i--){ if(a[i]&&a[i].pos){ best={t:0, pos:a[i].pos}; break; } } }
+  return best?Math.round(geoY(best.pos, c.pos)):null;
+}catch(e){ return null; } }
 function holeSwingBody(h, hi){
   var l=swingOfHole(hi); if(!l.length)return '';
+  var u=distUnit();
   var rows=l.map(function(c){
     var tm=autoTimeStr(c.t), p=[];
+    var pd=swingPrevDist(h,c);
+    if(pd!=null) p.push('直前の打点から <b>'+Math.round(u==='m'?(pd/M2Y):pd)+u+'</b>');
     if(tm) p.push(tm);
     if(c.acc!=null) p.push('±'+Math.round(c.acc)+'m');
     if(c.peak!=null) p.push('強さ '+Math.round(c.peak));
@@ -3381,7 +3408,9 @@ function stageContent(part){
         body=`${i+1}打目はどこから <select onchange="setFromManual(${i},this.value)"><option value="">選択</option>`
           +opts.map(o=>`<option value="${esc(o)}" ${cur===o?'selected':''}>${esc(o)}</option>`).join('')+`</select>`; }
       else body=`<b>${(prev&&prev.lie)?esc(prev.lie):'—'}</b>から`; }
-    return `<div class="sfrom${warn}"><span class="ftxt">${body}${srcBadge(s)}</span>${rightBtns(i,s)}</div>`;
+    /* ★v3.27 点検#12：プルダウンのある行だけ、折り返して1行まるごと使う */
+    const wrap2=(body.indexOf('<select')>=0)?' wrap2':'';
+    return `<div class="sfrom${warn}${wrap2}"><span class="ftxt">${body}${srcBadge(s)}</span>${rightBtns(i,s)}</div>`;
   };
   /* v3.18 並びは 番号 → 距離 → クラブ → 結果（松本さん指定）。クラブ・着弾のボタン列は廃止 */
   const row=(s,i)=>`<div class="srow">${fromRow(i,s)}<div class="srowhead"><div class="seq">${i+1}</div>${ydSel(i,s)}${clubSel(i,s)}${resSel(i,s)}</div>${manNote(s)}${s.yard==null?`<div class="sm" style="color:var(--amber); margin:2px 0 4px">残り未入力：残りを選ぶと、100y以内はアプローチとして数えます（未入力の間は運び扱い）</div>`:''}</div>`;
@@ -3693,6 +3722,10 @@ function holeShotsView(h){
     return '<div class="vrow"><span class="seq">'+(i+1)+'</span>'
       +'<span class="vmain"><b>'+(s.club?esc(s.club):'<span class="muted">番手なし</span>')+'</b>'
       +(s.yard!=null?('　残り '+s.yard+esc(uy)):'')+(res?('　'+esc(res)):'')
+      /* ★v3.27 点検#13：閲覧には出どころの印が出ず、取り込んだあとはどのホールも「入力済み」＝
+         閲覧で開くので、印が必ず1タップ先にあった。読むだけの印なので閲覧にも出す
+         （スコアカードと地図には出さない＝松本さんの判断8は守る） */
+      +srcBadge(s)
       +'<div class="sm muted" style="margin-top:2px">'+esc(from)+' から</div></span>'
       +'<button type="button" class="autores '+cls+'" onclick="'+(a?('showAutoGood('+i+')'):('showAutoWhy('+i+')'))+'" aria-label="'+(a?('自動判定 '+a):'判定なし')+'（押すと説明）">'+(a||'未')+'</button>'
       +'</div>'; }).join('');
@@ -3704,7 +3737,15 @@ function holeShotsView(h){
     +'<div class="sm muted" style="margin:4px 0 0">以前の「アプローチ」欄の打です（合計打数には入っています）。「編集」に切り替えるとショット欄へまとめられます。</div></div>'):'';
   /* ★v3.20 点検M6：閲覧から値を直す入口がヘッダのトグルだけだった */
   var editBtn='<button class="ghostbtn" style="margin:10px 2px 0" onclick="setHoleMode(&#39;edit&#39;)">✏ このホールを編集する</button>';
-  return '<h2>ショット</h2>'+apNote+(rows?rows:'<div class="vnone">打の記録はありません。</div>')
+  /* ★v3.27 点検#13：印の読み方は、編集側と同じ1行を閲覧にも出す */
+  var leg=arr.some(function(s){ return shotSrc(s); })
+    ? '<div class="sm muted" style="margin:0 2px 6px; line-height:1.7">'
+      +'<span style="white-space:nowrap"><span class="ssrc watch">時計</span> 時計で押した</span>　'
+      +'<span style="white-space:nowrap"><span class="ssrc gps">GPS</span> このアプリのGPS</span>　'
+      +'<span style="white-space:nowrap"><span class="ssrc hand">手</span> 手で置いた</span>　'
+      +'<span style="white-space:nowrap"><b>⟳</b>＝スイング検知から採用</span>　'
+      +'<span style="white-space:nowrap"><b>✎</b>＝地図で手直し</span></div>' : '';
+  return '<h2>ショット</h2>'+apNote+leg+(rows?rows:'<div class="vnone">打の記録はありません。</div>')
     +oldOutHtml(h)+editBtn;
 }
 function holePuttView(h){
