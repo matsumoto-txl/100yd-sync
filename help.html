@@ -29,8 +29,8 @@ body{ background:var(--bg); color:var(--text);
 
 /* ===== 見出し ===== */
 h1{ font-size:21px; font-weight:800; margin:22px 0 6px; line-height:1.4; }
-h2{ font-size:19px; font-weight:800; margin:40px 0 10px; padding-top:14px; border-top:2px solid var(--border); line-height:1.4; scroll-margin-top:62px; }
-h3{ font-size:16px; font-weight:800; margin:26px 0 6px; color:var(--text); line-height:1.5; scroll-margin-top:62px; }
+h2{ font-size:19px; font-weight:800; margin:40px 0 10px; padding-top:14px; border-top:2px solid var(--border); line-height:1.4; scroll-margin-top:72px; }
+h3{ font-size:16px; font-weight:800; margin:26px 0 6px; color:var(--text); line-height:1.5; scroll-margin-top:72px; }
 h3 .num{ color:var(--accent); }
 p{ margin:8px 0; }
 ul,ol{ margin:8px 0; padding-left:1.35em; }
@@ -62,7 +62,7 @@ th{ background:var(--surface2); font-weight:800; color:var(--muted); font-size:1
 ol.steps{ counter-reset:s; list-style:none; padding-left:0; margin:12px 0; }
 ol.steps>li{ counter-increment:s; position:relative; padding:0 0 0 38px; margin:12px 0; }
 ol.steps>li::before{ content:counter(s); position:absolute; left:0; top:2px; width:26px; height:26px;
-  background:var(--accent); color:#fff; border-radius:50%; font-size:14px; font-weight:800;
+  background:var(--accent); color:#06224f; border-radius:50%; font-size:14px; font-weight:800;
   display:flex; align-items:center; justify-content:center; }
 
 /* 画面の図（疑似画面）。スマホ幅に収まるよう、等幅のアスキー図は使わない */
@@ -72,7 +72,7 @@ ol.steps>li::before{ content:counter(s); position:absolute; left:0; top:2px; wid
 .mock .r:last-child{ border-bottom:0; }
 .mock .r .l{ flex:1; min-width:0; font-weight:700; }
 .mock .r .c{ flex:0 0 auto; color:var(--muted); font-size:12px; text-align:right; max-width:52%; line-height:1.5; }
-.mock .big{ text-align:center; font-weight:800; background:var(--accent); color:#fff;
+.mock .big{ text-align:center; font-weight:800; background:var(--accent); color:#06224f;
   border-radius:10px; padding:13px; margin:9px 0 7px; font-size:15px; }
 .mock .btns{ display:flex; gap:8px; justify-content:center; padding:4px 0 6px; }
 .mock .btns span{ border:1px solid var(--border); border-radius:8px; padding:5px 14px; font-size:13px; background:var(--surface); }
@@ -116,12 +116,33 @@ figure.noimg .ph{ display:block; }
 .toc a{ display:block; padding:9px 2px; border-top:1px solid var(--border); text-decoration:none; font-size:14.5px; }
 .toc a .n{ color:var(--muted); font-weight:700; margin-right:7px; }
 
-/* 上へ */
-.up{ position:fixed; right:14px; bottom:18px; z-index:40;
-  width:48px; height:48px; border-radius:50%; border:1px solid var(--border);
-  background:rgba(32,36,45,.92); color:var(--text); font-size:18px; cursor:pointer;
-  display:none; align-items:center; justify-content:center; }
-.up.on{ display:flex; }
+.toc a:active, .now a:active{ background:var(--surface2); border-radius:8px; }
+/* 目次の2段目（3章・6章の小見出し） */
+.toc ol ol{ margin:0 0 4px 0; }
+.toc ol ol a{ padding:9px 2px 9px 20px; font-size:13.5px; color:var(--text); font-weight:400; }
+.toc ol ol a .n{ font-size:12px; }
+
+/* 章の中の小目次 */
+.stoc{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:2px 12px 6px; margin:10px 0 18px; }
+.stoc .g{ display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+.stoc a{ display:block; min-height:44px; padding:11px 2px; border-top:1px solid var(--border);
+  text-decoration:none; font-size:13.5px; line-height:1.45; }
+.stoc a:active{ background:var(--surface2); border-radius:8px; }
+.stoc a .n{ color:var(--muted); font-weight:700; margin-right:5px; }
+
+/* 畳める参照用の表 */
+details.fold{ border:1px solid var(--border); border-radius:12px; margin:12px 0; background:var(--surface); }
+details.fold>summary{ cursor:pointer; font-weight:800; padding:13px 14px; font-size:15px; list-style:none; min-height:44px; }
+details.fold>summary::-webkit-details-marker{ display:none; }
+details.fold>summary::after{ content:" ▾ 開く"; color:var(--muted); font-size:13px; font-weight:700; }
+details.fold[open]>summary::after{ content:" ▴ 閉じる"; }
+details.fold>summary:active{ background:var(--surface2); }
+details.fold .tw{ margin:0 10px 10px; }
+details.fold table{ font-size:13.5px; }
+
+/* 1章の4列表は、小さい画面で折り返させる */
+table.t4 th{ white-space:normal; }
+table.t4 th,table.t4 td{ padding:6px 7px; font-size:13px; }
 footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; }
 </style>
 </head>
@@ -129,8 +150,9 @@ footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); c
 <div class="phone">
 
 <div class="top">
-  <a class="backbtn" href="./index.html">‹ アプリへ</a>
+  <a class="backbtn" id="backlink" href="./index.html">‹ アプリへ</a>
   <div class="t">使い方</div>
+  <a class="backbtn" href="#toc">≡ 目次</a>
 </div>
 
 <h1>100yd Sync の使い方</h1>
@@ -143,7 +165,7 @@ footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); c
   <a href="#flow-after">帰ってからの2ステップ</a>
 </div>
 
-<details class="toc" open>
+<details class="toc" id="toc" open>
   <summary>目次</summary>
   <ol>
     <li><a href="#about"><span class="n">1</span>3つのアプリの関係</a></li>
@@ -176,7 +198,7 @@ footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); c
 スマホの「100yd Sync」はブラウザのアプリ（PWA）なので、<b>時計と直接つながれません</b>。Bluetooth 越しに時計とやりとりできるのは、Android のアプリだけです。そこで「相棒アプリ」が間に入って、時計からの記録を受け取り、100yd Sync へ渡しています。
 <br><br><b>操作するのは 100yd Sync と時計だけ</b>でよい形にしてあります。相棒アプリは、原則として開く必要がありません（朝に1回開くのを除く）。</div>
 
-<div class="tw"><table>
+<div class="tw"><table class="t4">
 <tr><th></th><th>⌚ 時計</th><th>📱 相棒</th><th>📱 100yd Sync</th></tr>
 <tr><th>打った場所</th><td><b>記録する</b></td><td>運ぶ</td><td>受け取る・直す</td></tr>
 <tr><th>番手</th><td><b>選ぶ</b></td><td>一覧を時計へ送る</td><td>番手を決めておく</td></tr>
@@ -197,10 +219,18 @@ footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); c
 <p>初めて行くコースのときだけです。同じコースの2回目からは要りません。</p>
 <ol class="steps">
   <li>100yd Sync の <span class="key">⚙ アプリ設定</span> →「コースマスター」→<b>コースマスターを編集</b>。</li>
-  <li>そのコースの <b>Par と距離</b>を入れます（スコアカードの写真から読み取る口もあります → <a href="#master">3-10</a>）。</li>
+  <li>そのコースの <b>Par と距離</b>を入れます（スコアカードの写真から読み取る口もあります → <a href="#master">3-9</a>）。</li>
   <li><b>グリーンの座標</b>を入れます。アプリに入っている4コースなら「🛰 グリーン座標を読み込む」1発。無いコースは地図で置きます。</li>
-  <li>施設の画面の <b>⌚ コース写真を作って時計へ送る</b> を押します。航空写真をホールごとに切り出して、コースの座標と一緒に時計へ送ります（18ホールで1〜2分）。</li>
+  <li>コースと写真を<b>時計へ送ります</b>。道が2つあります（下）。</li>
+  <li>相棒アプリで <b>「番手を時計へ送る」</b> を1回押します。これをしないと、時計で番手を選べません。</li>
 </ol>
+
+<p><b>コースと写真を時計へ送る道は2つあります。</b></p>
+<div class="tw"><table>
+<tr><th>道</th><th>手順</th><th>状態</th></tr>
+<tr><th>① 相棒アプリから</th><td>相棒アプリを開き、下のほうの「コース」で順に押します。<b>「コースを取り込む」</b>（100yd Sync の書き出しJSONを選ぶ）→ 施設の<b>「選ぶ」</b>→<b>「時計へ送る」</b>→<b>「コース写真を作って送る」</b>（18ホールで1分ほど・約1.7MB）。</td><td><b>実機で通っています。</b>確実なのはこちらです。</td></tr>
+<tr><th>② 100yd Sync から</th><td>コースマスター → 施設 → <b>⌚ コース写真を作って時計へ送る</b>（→ <a href="#photo">3-10</a>）。相棒アプリを開かずに済みます。</td><td>★<b>まだ実機で通していません</b>（2026-12-06 時点）。</td></tr>
+</table></div>
 <div class="note warn"><span class="h">ティー座標を置いたら「保存」を押す</span>
 コース編集で置いたティー・グリーンは、<b>右上の「保存」を押すまで端末に残りません</b>。写真を送る前に保存してください。</div>
 
@@ -232,6 +262,22 @@ footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); c
 
 <!-- ========================================================= -->
 <h2 id="pwa">3. スマホのアプリ（100yd Sync）</h2>
+
+<div class="stoc"><div class="g">
+  <a href="#pwa-home"><span class="n">3-1</span>ホーム・始め方</a>
+  <a href="#card"><span class="n">3-2</span>スコアカード</a>
+  <a href="#hole"><span class="n">3-3</span>ホール画面</a>
+  <a href="#shots"><span class="n">3-4</span>ショットの入れ方</a>
+  <a href="#map"><span class="n">3-5</span>地図</a>
+  <a href="#memo"><span class="n">3-6</span>メモと録音</a>
+  <a href="#import"><span class="n">3-7</span>時計の取り込み</a>
+  <a href="#stats"><span class="n">3-8</span>スタッツ</a>
+  <a href="#master"><span class="n">3-9</span>コースマスター</a>
+  <a href="#photo"><span class="n">3-10</span>コース写真</a>
+  <a href="#settings"><span class="n">3-11</span>アプリ設定</a>
+  <a href="#backup"><span class="n">3-12</span>バックアップ</a>
+  <a href="#update"><span class="n">3-13</span>更新</a>
+</div></div>
 
 <p>ホーム画面のアイコンから開きます。ブラウザで <span class="muted">matsumoto-txl.github.io/100yd-sync/</span> を開いても同じものです（記録も同じ）。</p>
 
@@ -370,7 +416,7 @@ footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); c
   <li><b>録音</b> … その場でスマホに録って、文字に起こします。録音中は、どの画面にいても止められるバーが出ます。</li>
   <li><b>メモから打を解析</b> … 文章（または文字起こし）を読んで、<b>打ごとの行に分けて</b>ショット欄へ入れます。「7番アイアン、右のラフ、ダフリ」のような言い方で通ります。</li>
 </ul>
-<p class="sm muted">文字起こしと解析は、オンラインのときだけ動きます（Gemini を使います → <a href="#settings">3-12</a>）。時計で録った音声は、相棒アプリ側で文字起こしされ、取り込みのときに一緒に入ります。</p>
+<p class="sm muted">文字起こしと解析は、オンラインのときだけ動きます（Gemini を使います → <a href="#settings">3-11</a>）。時計で録った音声は、相棒アプリ側で文字起こしされ、取り込みのときに一緒に入ります。</p>
 
 <h3 id="import"><span class="num">3-7</span> 時計の記録を取り込む</h3>
 <p>入口は3つありますが、ふだんは①だけです。</p>
@@ -430,32 +476,33 @@ footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); c
   <div class="ph">［画像］<b>アプリ設定</b>。見出しをタップで開閉する一覧</div>
   <figcaption><b>アプリ設定。</b>見出しをタップで開閉します。開いた状態は端末が覚えています。<b>直したら右上の「保存」</b>を押してください。</figcaption>
 </figure>
+<details class="fold"><summary>アプリ設定の13項目</summary>
 <div class="tw"><table>
 <tr><th>項目</th><th>中身</th></tr>
 <tr><th>ニックネーム</th><td>新しいラウンドでの「自分」の名前。</td></tr>
-<tr><th>初期ヤード</th><td>新しいラウンドの Par 別の距離の初期値。</td></tr>
+<tr><th>新しいラウンドの初期ヤード（Par別）</th><td>新しいラウンドの Par 別の距離の初期値。</td></tr>
 <tr><th>単位</th><td>ショット・アプローチ・パットで別々に（y / m / 歩）。</td></tr>
 <tr><th>SGの基準・自動○×</th><td>簡易SG の基準にする標準ヤードと、〇／× にする差。</td></tr>
 <tr><th>番手</th><td><b>14本の一覧と飛距離。</b>☰ でドラッグして並べ替え。ここで決めた一覧が、時計の番手ボタンにもなります。</td></tr>
 <tr><th>タグ</th><td>状況・狙い・その他・パットのタグ。足す・消す・並べ替え。</td></tr>
 <tr><th>設定のバックアップ</th><td>設定だけを書き出す／読み込む（→ 下）。</td></tr>
 <tr><th>コースマスター</th><td>→ <a href="#master">3-9</a>。</td></tr>
-<tr><th>記録レベル</th><td>新しいラウンドの既定。</td></tr>
+<tr><th>デフォルト記録レベル</th><td>新しいラウンドの既定。</td></tr>
 <tr><th>バックアップ・復元</th><td>記録の書き出しと復元（→ <a href="#backup">3-12</a>）。</td></tr>
 <tr><th>⌚ 時計の記録を取り込む</th><td>→ <a href="#import">3-7</a>。</td></tr>
 <tr><th>Gemini（AI連携）</th><td>文字起こし・AI解析に使うキー。<b>この端末にだけ保存</b>され、バックアップにも入りません。</td></tr>
 <tr><th>バージョン情報</th><td>版番号と更新の確認（→ <a href="#update">3-13</a>）。</td></tr>
-</table></div>
+</table></div></details>
 
 <h3 id="backup"><span class="num">3-12</span> 書き出しとバックアップ</h3>
 <div class="tw"><table>
-<tr><th>どこ</th><th>ボタン</th><th>何が出るか</th></tr>
-<tr><th>ホーム</th><td>📝 記録を書き出し</td><td>テキスト／JSON。AI に診断させるときに使います。</td></tr>
-<tr><th>設定</th><td>📥 バックアップ書き出し（JSON）</td><td><b>全部の記録。これが本物のバックアップです。</b></td></tr>
-<tr><th>設定</th><td>📤 復元：別名で追加</td><td>いまの記録を消さずに、バックアップを足します（<b>おすすめ</b>）。</td></tr>
-<tr><th>設定</th><td>📤 復元：上書き</td><td>同じラウンドをバックアップの内容に置き換えます。</td></tr>
-<tr><th>設定</th><td>📄 スコアをCSVで書き出し</td><td>表計算で見る用。<b>これでは復元できません。</b></td></tr>
-<tr><th>設定</th><td>📋 設定を書き出す／📥 読み込む</td><td>番手・タグ・単位などの設定だけ。タグと番手は足すだけで、消えません。</td></tr>
+<tr><th>ボタン</th><th>何が出るか</th></tr>
+<tr><th>ホーム｜📝 記録を書き出し</th><td>テキスト／JSON。AI に診断させるときに使います。</td></tr>
+<tr><th>設定｜📥 バックアップ書き出し（JSON・復元可）</th><td><b>全部の記録。これが本物のバックアップです。</b></td></tr>
+<tr><th>設定｜📤 復元：別名で追加（推奨・非破壊）</th><td>いまの記録を消さずに、バックアップを足します（<b>おすすめ</b>）。</td></tr>
+<tr><th>設定｜📤 復元：上書き（同IDを置換）</th><td>同じラウンドをバックアップの内容に置き換えます。</td></tr>
+<tr><th>設定｜📄 スコアをCSVで書き出し</th><td>表計算で見る用。<b>これでは復元できません。</b></td></tr>
+<tr><th>設定｜📋 書き出す（ファイル＋コピー）／📥 読み込む（復元）</th><td>「設定のバックアップ／復元」の中。番手・タグ・単位などの設定だけ。タグと番手は足すだけで、消えません。</td></tr>
 </table></div>
 <div class="note warn"><span class="h">容量には上限があります</span>
 端末に入れられるのは、だいたい<b>25ラウンドぶん</b>です（軌跡を含むラウンドは1件で約200KB）。足りなくなると取り込みのときに警告が出ます。古いラウンドを消す前に、必ずバックアップを書き出してください。</div>
@@ -502,6 +549,13 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
 <!-- ========================================================= -->
 <h2 id="watch">5. 時計のアプリ（100yd Watch）</h2>
 
+<div class="stoc"><div class="g">
+  <a href="#watch-round"><span class="n">5-2</span>ラウンド中の画面</a>
+  <a href="#watch-start"><span class="n">5-1</span>始め方</a>
+  <a href="#watch-swing"><span class="n">5-3</span>スイング検知</a>
+  <a href="#watch-list"><span class="n">5-4</span>記録を見る・送る</a>
+</div></div>
+
 <p>Pixel Watch で動きます。ラウンド中に触るのは、ほぼ <b>「ここで打つ」</b> と <b>「＋」</b> の2つだけです。</p>
 
 <figure id="fig-watch-home">
@@ -533,7 +587,7 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
 
 <div class="tw"><table>
 <tr><th>操作</th><th>すること</th></tr>
-<tr><th>● ここで打つ</th><td><b>毎打、打つ直前に1回。</b>ボールの横に立って押します（打った後ではありません）。押すと、いまの位置が打点として記録され、<b>通知が45秒止まり</b>（その間は画面が点いたまま）、45秒後に短く1回振動します。</td></tr>
+<tr><th>● ここで打つ</th><td><b>毎打、打つ直前に1回。</b>ボールの横に立って押します（打った後ではありません）。押すと、いまの位置が打点として記録され、<b>押した直後に短く1回振動</b>します。あわせて<b>通知が45秒止まり</b>（その間は画面が点いたまま）、45秒後に通知が戻るとき<b>やや長く1回</b>振動します。</td></tr>
 <tr><th>番手（PW）</th><td>押すと一覧。選ぶと、次の「ここで打つ」に付きます。</td></tr>
 <tr><th>取り消す</th><td>押した直後だけ出ます。その打点が消えて、打数も戻ります。</td></tr>
 <tr><th>＋ / −</th><td>ホールを進める／戻す。<b>自動では進みません。</b>インスタートなら 10H→11H…18H→1H。</td></tr>
@@ -549,7 +603,8 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
 </figure>
 
 <div class="note"><span class="h">押せたかどうかは、振動で分かります</span>
-記録できたら<b>短く1回</b>、できなかったら（GPS がまだ来ていない等）<b>2回</b>振動します。位置が間に合わなくても「測位中…」として打は残り、25秒以内に位置が出れば自動で埋まります。<b>捨てていません。</b></div>
+<b>押した直後</b>に、記録できたら<b>短く1回</b>、できなかったら（GPS がまだ来ていない等）<b>2回</b>振動します。<b>45秒待つ必要はありません。</b>45秒後の振動（やや長く1回）は、通知が戻った合図で、記録できたかどうかとは関係ありません。
+<br><br>位置が間に合わなくても「測位中…」として打は残り、25秒以内に位置が出れば自動で埋まります。<b>捨てていません。</b></div>
 
 <div class="note warn"><span class="h">物理ボタンは使えません</span>
 竜頭も横のボタンも、押すとアプリが引っ込んでしまいます（Pixel Watch の仕様で、こちらでは変えられません）。記録はすべて<b>画面の大ボタン</b>から行います。</div>
@@ -571,6 +626,17 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
 
 <!-- ========================================================= -->
 <h2 id="trouble">6. 困ったとき</h2>
+
+<div class="stoc"><div class="g">
+  <a href="#t-gps">⛳ 距離が出ない</a>
+  <a href="#t-shift">打が1つずれた</a>
+  <a href="#t-nothing">スマホに届かない</a>
+  <a href="#t-club">番手が出ない</a>
+  <a href="#t-lost">記録が消えて見える</a>
+  <a href="#t-mismatch">赤い ！ が出る</a>
+  <a href="#t-update">更新が来ない</a>
+  <a href="#t-share">共有先に出ない</a>
+</div></div>
 
 <h3 id="t-update">アプリの更新が来ない</h3>
 <ol>
@@ -614,6 +680,7 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
 
 <!-- ========================================================= -->
 <h2 id="words">7. 画面に出てくる言葉</h2>
+<details class="fold"><summary>用語の一覧</summary>
 <div class="tw"><table>
 <tr><th>言葉</th><th>意味</th></tr>
 <tr><th>簡易SG</th><td>Strokes Gained。その打が、自分の平均と比べて何打ぶん得／損したか。ホールの<b>実際のヤード</b>で計算します。</td></tr>
@@ -625,17 +692,16 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
 <tr><th>9h（ナイン）</th><td>コースマスターで、9ホールをひとまとめにした単位。18h は 9h が2つ。</td></tr>
 <tr><th>近接度</th><td>1stパットが外れたあと、カップまで残った距離の平均。</td></tr>
 <tr><th>マイパー</th><td>自分用の基準打数。共有画像のスコアカードの○□だけに効きます。</td></tr>
-</table></div>
+</table></div></details>
 
 <footer>
-  <p>100yd Sync 使い方 ／ 2026-12-06 時点<br>
-  このページはアプリと一緒に端末に入るので、<b>電波が無くても開けます</b>。</p>
+  <p>100yd Sync 使い方 ／ 2026-12-06 時点</p>
+  <p>★ このページは、いまは<b>電波のあるところでしか開けません</b>。アプリと一緒に端末へ入れて圏外でも開ける形には、まだしていません（`sw.js` に入れるのはこれからです）。</p>
   <p><a class="backbtn" href="./index.html" style="margin-top:6px">‹ アプリへ戻る</a></p>
 </footer>
 
 </div>
 
-<button class="up" id="up" aria-label="いちばん上へ戻る">↑</button>
 <script>
 (function(){
   /* 画像がまだ無いときは、説明だけのプレースホルダに切り替える（壊れた画像を見せない） */
@@ -646,13 +712,15 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
       if (im.complete && im.naturalWidth === 0 && im.parentNode) im.parentNode.classList.add('noimg');
     })(imgs[i]);
   }
-  /* 上へ戻る */
-  var up = document.getElementById('up');
-  var onScroll = function(){
-    if (window.scrollY > 600) up.classList.add('on'); else up.classList.remove('on');
-  };
-  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
-  up.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+  /* 「アプリへ」は、アプリから来たときは履歴を戻る。
+     index.html を開き直すと、ラウンド中でもホーム画面から入り直しになるため。 */
+  var back = document.getElementById('backlink');
+  if (back) back.addEventListener('click', function(e){
+    try{
+      var sameApp = document.referrer && document.referrer.indexOf(location.origin) === 0;
+      if (sameApp && history.length > 1){ e.preventDefault(); history.back(); }
+    }catch(x){ /* 失敗したら、ふつうに index.html を開く */ }
+  });
 })();
 </script>
 </body>
