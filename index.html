@@ -441,7 +441,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.25';
+const APP_VERSION='3.26';
 const APP_BUILD='2026-12-06';/*v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -2907,9 +2907,9 @@ function renderCourseEdit(){ const list=coursesEdit||[], ci=cmSel;
         ?`<div class="sm" style="margin:2px; color:var(--good); font-weight:700">📍 位置あり（${facCenter(ci).lat.toFixed(5)}, ${facCenter(ci).lng.toFixed(5)}）</div>
           <div class="sm muted" style="margin:2px; line-height:1.5">グリーンを1つも登録していなくても、各 9h の地図で衛星写真が出ます。</div>`
         :`<div class="sm muted" style="margin:2px; line-height:1.5">住所を入れて上のボタンを押すと、グリーン未登録でも衛星写真が出せます。「緯度,経度」（Googleマップで右クリック）でも構いません。<br>★ゴルフ場の<b style="color:var(--text)">名前では引けません</b>（住所の検索のため）。</div>`}</div>
+    <button class="ghostbtn" style="margin-top:8px; border-color:var(--accent); color:var(--accent); font-weight:800" onclick="hiOpen(${ci})">⌚ コース写真を作って時計へ送る</button>
+    <div class="sm muted" style="margin:4px 2px 0; line-height:1.5">衛星写真をホールごとに1枚につなぎ、コースの座標と一緒に時計へ渡します（相棒アプリの画面を開く操作はありません）。</div>
     ${c.nines.length?c.nines.map((_,ni)=>nineBlock(ni)).join(''):'<div class="card"><div class="sm muted">この施設には 9h がありません。下の「＋ 9h を追加」から作ってください。</div></div>'}
-    <button class="ghostbtn" style="margin-top:12px; border-color:var(--accent); color:var(--accent); font-weight:800" onclick="hiOpen(${ci})">⌚ コース写真を作って時計へ送る</button>
-    <div class="sm muted" style="margin:4px 2px 0; line-height:1.5">このアプリで衛星写真をホールごとに1枚につなぎ、コースの座標と一緒に時計へ渡します（相棒アプリの画面を開く操作はありません）。Wi-Fi のあるところでどうぞ。</div>
     <button class="ghostbtn" style="margin-top:8px" onclick="cmAddNine(${ci})">＋ 9h（nine）を追加</button>
     <div style="height:24px"></div>`;
   $('topsub').textContent='コース編集';
@@ -4995,7 +4995,7 @@ function renderGmap(){
 }
 /* ============ v3.10 ここまで ============ */
 
-/* ============ ★v3.25 コース写真を作って時計へ渡す（操作は PWA だけで完結する） ============
+/* ============ ★v3.26 コース写真を作って時計へ渡す（操作は PWA だけで完結する） ============
    松本さんのご要望（2026-12-05／確認シート QVAVxzKTa1uu7qWkXh4yqw で確定）：
      「操作するのは PWA のみ。裏で相棒アプリが動くのはよいが、相棒アプリを操作するのはゼロにしたい」
    そこで PWA 側で ①コース座標 ②ホールごとの衛星写真 の両方を作り、**1本のファイルにまとめて**渡す。
@@ -5018,22 +5018,26 @@ var HI_Q=0.72;       /* JPEG の品質。相棒アプリ（HoleImages.kt）と�
 
 function hiOpen(ci){
   var c=(coursesEdit||[])[ci]; if(!c){ alert('施設が見つかりません'); return; }
-  var ns=[]; (c.nines||[]).forEach(function(n,i){ if(greensInfo(n)) ns.push(i); });
-  if(!ns.length) ns=[0];
-  hiS={ci:ci, n1:ns[0], n2:(ns[1]!=null?ns[1]:ns[0]), course:null, imgs:null, busy:false, msg:'', sec:0, bytes:0};
+  hiS={ci:ci, course:null, imgs:null, busy:false, msg:'', sec:0, bytes:0};
   S.view='holeimg'; render();
 }
-function hiBack(){ hiFree(); hiS=null; S.view='courseEdit'; render(); }
+function hiBack(){
+  /* ★点検9：作っている途中で戻ると、作りかけが黙って消える。先に確かめる */
+  if(hiS&&hiS.busy&&!confirm('写真を作っている途中です。やめて戻りますか？\n（作りかけは破棄されます）')) return;
+  if(hiS) hiS.run=null;
+  hiFree(); hiS=null; S.view='courseEdit'; render(); }
+function hiBig(h){ if(!hiS)return; hiS.big=(hiS.big===h?null:h); render(); }
 function hiFree(){ try{ (hiS&&hiS.imgs||[]).forEach(function(x){ URL.revokeObjectURL(x.url); }); }catch(e){} }
 function hiFac(){ return (coursesEdit||[])[hiS&&hiS.ci]; }
-function hiSetNine(which,v){ if(!hiS||hiS.busy)return; hiFree(); hiS[which]=+v; hiS.imgs=null; hiS.msg=''; render(); }
-
-/* 選んだ 9h×2 から、時計へ送るコースの形を作る（相棒アプリの Courses.buildAll と同じ形） */
+/* 施設の 9h を全部ぶん、時計へ送るコースの形にする（相棒アプリの Courses.buildAll と同じ）。
+   ★2026-12-06 watch-next からの指摘で「選んだ2つだけ」をやめた。
+     時計は nines を全部受け取り、**回る順（前半）は朝に時計で選ぶ**作りになっている。
+     写真を前半・後半ぶんに絞ると、朝に選び直したときに写真が無いホールが出る。
+     27h・36h の施設でも、1枚40KB前後なので全部送って困らない。 */
 function hiCourse(){
   var c=hiFac(); if(!c)return null;
-  var nis=[hiS.n1]; if(hiS.n2!==hiS.n1) nis.push(hiS.n2);
   var holes=[], nines=[], h=1;
-  nis.forEach(function(ni){ var n=(c.nines||[])[ni]; if(!n)return; var from=h;
+  (c.nines||[]).forEach(function(n){ if(!n)return; var from=h;
     for(var i=0;i<9;i++){
       var o={h:h};
       if(n.pars&&n.pars[i]!=null) o.par=n.pars[i];
@@ -5091,15 +5095,21 @@ function hiBuildOne(o){
     var ti=((i%mx)+mx)%mx;
     (function(ii,jj,tt){ jobs.push(hiTile(tt,jj).then(function(im){ return {i:ii, j:jj, im:im}; })); })(i,j,ti);
   } }
+  var okN=0;
   return Promise.all(jobs).then(function(got){
-    got.forEach(function(t){ if(!t.im)return;
+    got.forEach(function(t){ if(!t.im)return; okN++;
       /* 継ぎ目に線が残らないよう1px重ねる */
       cx.drawImage(t.im, (t.i*TS-x0)*sc, (t.j*TS-y0)*sc, TS*sc+1, TS*sc+1); });
+    /* ★点検1：タイルを1枚も取れなかったら「真っ黒な写真」ができてしまう。
+       下地を敷いているので toBlob は通る＝黙って成功したように見える。ここで失敗として返す。
+       当日は作り直せないので、黒い画面を時計で見て初めて気づく、が一番まずい */
+    if(!okN) return null;
     return new Promise(function(res){ cv.toBlob(function(b){ res(b); }, 'image/jpeg', HI_Q); });
   }).then(function(blob){
     if(!blob) return null;
     return hiB64(blob).then(function(b64){
       return {h:o.h, w:W, hpx:H, tee:!!tee, bytes:blob.size, url:URL.createObjectURL(blob), b64:b64,
+              tiles:jobs.length, ok:okN,
               meta:{h:o.h, z:TZ, x0:x0, y0:y0, scale:sc, w:W, hpx:H}}; }); });
 }
 
@@ -5109,43 +5119,65 @@ function hiStart(){
   if(!co||!co.holes.length){ alert('ホールがありません。'); return; }
   if(!co.holes.filter(function(o){return !!o.green;}).length){
     alert('グリーン座標が1つも登録されていません。\n先にコースマスターの「🛰 グリーン座標を読み込む」か、地図での登録をお願いします。'); return; }
-  hiFree(); hiS.imgs=null; hiS.msg=''; hiS.course=co; hiS.busy=true; hiTiles={}; render();
-  var t0=Date.now(), out=[], idx=0;
-  function prog(s){ var el=document.getElementById('hiprog'); if(el) el.textContent=s; }
+  hiFree(); hiS.imgs=null; hiS.msg=''; hiS.ng=false; hiS.big=null; hiS.course=co; hiS.busy=true; hiTiles={};
+  var run={}; hiS.run=run;   /* ★点検9：途中で画面を離れたら、この回の結果は捨てる */
+  render();
+  var t0=Date.now(), out=[], idx=0, noCoord=[], noTile=[], thin=[];
+  function prog(s){ var el=document.getElementById('hiprog'); if(el) el.textContent=s;
+    var b=document.getElementById('hibtn'); if(b) b.textContent=s; }
   function done(){
+    if(!hiS||hiS.run!==run){ out.forEach(function(x){ try{ URL.revokeObjectURL(x.url); }catch(e){} }); hiTiles={}; return; }
     hiS.imgs=out; hiS.busy=false;
     hiS.sec=Math.round((Date.now()-t0)/100)/10;
     hiS.bytes=out.reduce(function(a,b){ return a+b.bytes; },0);
+    hiS.fail={noCoord:noCoord, noTile:noTile, thin:thin};
     hiTiles={};   /* タイルは持ち続けない（端末のメモリを空ける） */
     render();
   }
   function next(){
+    if(!hiS||hiS.run!==run){ done(); return; }
     if(idx>=co.holes.length){ done(); return; }
     var o=co.holes[idx++];
-    prog(o.h+'番ホールの写真を作っています…（'+out.length+'／'+co.holes.length+'）');
-    hiBuildOne(o).then(function(r){ if(r) out.push(r); next(); })
-                 .catch(function(){ next(); });
+    prog('⏳ '+o.h+'番ホールを作っています…（'+out.length+'／'+co.holes.length+'）');
+    hiBuildOne(o).then(function(r){
+      if(r){ out.push(r);
+             /* 一部のタイルしか取れなかったホール＝写真に黒い帯が残る */
+             if(r.ok<r.tiles) thin.push(r.h); }
+      else if(!o.green) noCoord.push(o.h);
+      else noTile.push(o.h);        /* 座標はあるのに写真が取れなかった＝通信 */
+      next(); })
+    .catch(function(){ noTile.push(o.h); next(); });
   }
   next();
 }
 
-function hiFileName(){ return 'watchpack-'+todayStr()+'.txt'; }
+/* ★点検16：同じ日に2コース作ると見分けがつかないので、施設名を入れる。
+   共有で化けないよう、使える文字だけに絞る */
+function hiFileName(){
+  var nm=((hiS&&hiS.course&&hiS.course.name)||'').replace(/[\\\/:*?"<>|\s]+/g,'').slice(0,20);
+  return 'watchpack-'+(nm?nm+'-':'')+todayStr()+'.txt'; }
 function hiPackText(){
   return JSON.stringify({ app:'100yd-sync-watch-pack', schema:1, at:new Date().toISOString(),
     name:(hiS.course&&hiS.course.name)||'', course:hiS.course,
     images:hiS.imgs.map(function(x){ return {h:x.h, meta:x.meta, jpg:x.b64}; }) });
 }
 function hiShare(){
-  if(!hiS||!hiS.imgs||!hiS.imgs.length) return;
+  if(!hiS||!hiS.imgs||!hiS.imgs.length||hiS.sending) return;
   var f=null;
   try{ f=new File([hiPackText()], hiFileName(), {type:'text/plain'}); }catch(e){ f=null; }
   if(f && navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
+    hiS.sending=true;   /* ★点検21：共有シートを閉じる前の二度押しを止める */
     navigator.share({files:[f], title:'コース写真（時計へ）'})
-      .then(function(){ hiS.msg='渡しました。相棒アプリが受け取ると、そのまま時計へ送ります。'; render(); })
-      .catch(function(e){ if(e&&e.name==='AbortError') return;
-        hiS.msg='共有できませんでした（'+((e&&e.name)||'不明')+'）。下の「ファイルに保存」からお渡しください。'; render(); });
+      .then(function(){ hiS.sending=false; hiS.ng=false;
+        hiS.msg='渡しました。相棒アプリが受け取ると、そのまま時計へ送ります。'; render(); })
+      .catch(function(e){ hiS.sending=false;
+        if(e&&e.name==='AbortError'){ render(); return; }
+        /* ★点検8：内部のエラー名は出さない。緑で出さない。位置は「すぐ下の」で合わせる */
+        hiS.ng=true;
+        hiS.msg='この端末では相棒アプリへ渡せませんでした。すぐ下の「ファイルに保存」からお渡しください。'; render(); });
   }else{
-    hiS.msg='この端末のブラウザでは共有が使えませんでした。下の「ファイルに保存」からお渡しください。'; render();
+    hiS.ng=true;
+    hiS.msg='この端末のブラウザでは共有が使えませんでした。すぐ下の「ファイルに保存」からお渡しください。'; render();
   }
 }
 function hiSave(){
@@ -5155,72 +5187,114 @@ function hiSave(){
     var a=document.createElement('a'); a.href=u; a.download=hiFileName();
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} }, 8000);
-    hiS.msg='ファイルに保存しました。相棒アプリの「コースを取り込む」から選んでください。'; render();
-  }catch(e){ hiS.msg='保存できませんでした。'; render(); }
+    hiS.ng=false;
+    hiS.msg='ファイルに保存しました（'+hiFileName()+'）。相棒アプリの「コースを取り込む」から選んでください。'; render();
+  }catch(e){ hiS.ng=true; hiS.msg='保存できませんでした。'; render(); }
 }
 
+function hiNums(a){ return (a||[]).join('・')+'番'; }
 function renderHoleImg(){
   var c=hiFac();
   if(!c||!hiS){ S.view='courses'; render(); return; }
   var nines=c.nines||[];
-  var opt=function(sel){ return nines.map(function(n,i){
-      var gi=greensInfo(n), ti=teesInfo(n);
-      return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(n.name||('9h'+(i+1)))
-        +'（⛳'+(gi?gi.cnt:0)+'/9・🍵'+(ti?ti.cnt:0)+'/9）</option>'; }).join(''); };
+  var nineRows=nines.map(function(n,i){
+      var gi=greensInfo(n), ti=teesInfo(n), st=nineStart(n.startHole);
+      return '<div class="sm" style="display:flex; gap:8px; margin:2px; align-items:baseline">'
+        +'<b style="flex:0 0 auto">'+esc(n.name||('9h'+(i+1)))+'</b>'
+        +'<span class="muted" style="flex:1; min-width:0">'+(st?st+'〜'+(st+8)+'番':'')+'</span>'
+        +'<span style="flex:0 0 auto; font-weight:700; color:var(--'+((gi&&gi.cnt===9)?'good':'amber')+')">⛳'+(gi?gi.cnt:0)+'/9</span>'
+        +'<span style="flex:0 0 auto; font-weight:700; color:var(--'+((ti&&ti.cnt===9)?'good':'muted')+')">🍵'+(ti?ti.cnt:0)+'/9</span>'
+        +'</div>'; }).join('');
   var co=hiS.course||hiCourse();
   var withG=co?co.holes.filter(function(o){return !!o.green;}).length:0;
   var withT=co?co.holes.filter(function(o){return !!o.tee;}).length:0;
   var tot=co?co.holes.length:0;
-  var imgs=hiS.imgs;
+  var imgs=hiS.imgs, f=hiS.fail||{}, canMake=(tot>0&&withG>0&&!hiS.busy);
+  /* ★点検13：コースマスターの「保存」を押していない変更があるまま送ると、
+     時計だけが知っていて端末が知らないコースになる */
+  var dirty=false;
+  try{ dirty=(JSON.stringify(coursesEdit||[])!==JSON.stringify(DB.courses()||[])); }catch(e){}
 
-  var head=`<div class="backbar"><button class="backbtn" onclick="hiBack()">‹ コース編集</button><div class="sp"></div><div class="sm muted">コース写真</div></div>
+  var head=`<div class="backbar"><button class="backbtn" onclick="hiBack()">‹ コース編集</button><div class="sp"></div><div class="sm muted">${esc(c.name||'コース写真')}</div></div>
     <div class="card" style="border-color:var(--accent); background:rgba(79,140,255,.06)"><div class="sm">
-      時計はラウンド中に写真を取りに行けないので、<b>先に作って渡しておきます</b>。
-      作るのはこのアプリ（PWA）です。<b>相棒アプリの画面を開く必要はありません</b>——渡すと、そのまま時計へ送られます。
-      <br>Wi-Fi のあるところでどうぞ（地理院の衛星写真を取りに行きます）。</div></div>`;
+      時計はラウンド中に写真を取りに行けないので、<b>先に作って渡しておきます</b>。作るのはこのアプリです。
+      <b>相棒アプリの画面を開く必要はありません</b>。<b>Wi-Fi のあるところでどうぞ</b>（衛星写真を取りに行きます）。</div></div>
+    ${dirty?'<div class="card" style="border-color:var(--amber)"><div class="sm" style="font-weight:700; color:var(--amber)">コースマスターに未保存の変更があります</div><div class="sm muted" style="margin-top:4px; line-height:1.5">このまま送れますが、コースマスターで「キャンセル」を押すと、時計だけがこのコースを持っている状態になります。先に「保存」を押しておくのが安全です。</div></div>':''}`;
 
   var pick=`<div class="card">
-      <div style="font-weight:800; margin-bottom:6px">${esc(c.name||'（施設名未設定）')}</div>
-      <div class="setline"><span class="slab">前半9h</span><select ${hiS.busy?'disabled':''} onchange="hiSetNine('n1',this.value)">${opt(hiS.n1)}</select></div>
-      <div class="setline"><span class="slab">後半9h</span><select ${hiS.busy?'disabled':''} onchange="hiSetNine('n2',this.value)">${opt(hiS.n2)}</select></div>
-      <div class="sm ${withG?'':'cmwarn'}" style="margin:4px 2px; font-weight:700; ${withG?'color:var(--good)':''}">
-        ⛳ グリーン座標 ${withG}/${tot}　🍵 ティー座標 ${withT}/${tot}</div>
+      <div style="font-weight:800; margin-bottom:4px">この施設の全 ${tot} ホールを作ります</div>
+      ${nineRows||'<div class="sm muted" style="margin:2px">9h がありません</div>'}
+      <div class="sm ${withG?'':'cmwarn'}" style="margin:6px 2px; font-weight:700; ${withG?'color:var(--good)':''}">
+        合計　⛳ グリーン座標 ${withG}/${tot}　🍵 ティー座標 ${withT}/${tot}</div>
       <div class="sm muted" style="margin:0 2px 8px; line-height:1.5">
-        ${withG?'':'グリーン座標が無いホールの写真は作れません。<br>'}
-        ティーがあるホールは「ティーが下・グリーンが上」に向きます。無いホールはグリーンの周り300m四方を切り出します（北が上）。</div>
-      <button class="ghostbtn" style="border-color:var(--accent); color:var(--accent); font-weight:800" ${hiS.busy?'disabled':''} onclick="hiStart()">
-        ${imgs?'↺ 作り直す':'🛰 '+tot+'ホール分の写真を作る'}</button>
-      <div class="sm" id="hiprog" style="margin:8px 2px 0; font-weight:700; min-height:1.2em">${hiS.busy?'準備しています…':''}</div>
+        ${tot===0?'この施設には 9h がありません。コース編集の「＋ 9h（nine）を追加」から作ってください。<br>'
+          :(withG===0?'<b style="color:var(--bad)">グリーン座標が1つも無いので、写真を作れません。</b>コースマスターの「🛰 グリーン座標を読み込む」か、コース編集の地図から登録してください。<br>':'')}
+        <b>回る順（前半・後半）は朝に時計で選びます。</b>ここでは 9h を選びません——どの 9h から回ることになっても写真があるように、全部ぶんを渡します。<br>
+        ティーがあるホールは、<b>時計の画面で</b>「ティーが下・グリーンが上」に向きます（この画面の写真はどれも北が上です）。ティーが無いホールはグリーンの周り300m四方を切り出します。</div>
+      <button class="ghostbtn" id="hibtn" style="border-color:var(--accent); color:var(--accent); font-weight:800${canMake?'':'; opacity:.45; cursor:default'}"
+        ${canMake?'':'disabled'} onclick="hiStart()">${hiS.busy?'⏳ 準備しています…':(imgs?'↺ 作り直す':'🛰 '+tot+'ホール分の写真を作る')}</button>
+      <div class="sm" id="hiprog" style="margin:8px 2px 0; font-weight:700; min-height:1.2em; color:var(--accent)">${hiS.busy?'⏳ 準備しています…':''}</div>
     </div>`;
 
-  var grid='';
-  if(imgs && imgs.length){
-    var cells=imgs.map(function(x){
-      return `<div style="flex:0 0 auto; width:104px">
-        <img src="${x.url}" alt="${x.h}番ホール" style="width:104px; height:104px; object-fit:cover; border-radius:8px; border:1px solid var(--line); background:#0b0d10">
-        <div class="sm" style="text-align:center; font-weight:700; margin-top:2px">${x.h}${x.tee?'':' <span class="muted" style="font-weight:400">北↑</span>'}</div>
-        <div class="sm muted" style="text-align:center">${Math.round(x.bytes/1024)}KB</div></div>`; }).join('');
-    var miss=tot-imgs.length;
-    grid=`<div class="card">
-      <div style="font-weight:800; margin-bottom:2px">できた写真（${imgs.length}枚）</div>
-      <div class="sm muted" style="margin-bottom:8px">${hiS.sec}秒・合計 ${Math.round(hiS.bytes/1024)}KB${miss>0?'／座標が無い '+miss+'ホールは作れませんでした':''}<br>ホールが写真からはみ出していないか、ここで確かめてください。</div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px">${cells}</div>
-      <div class="sm muted" style="margin-top:8px">出典：地理院タイル（seamlessphoto）</div></div>
-    <div class="card">
-      <button class="ghostbtn" style="border-color:var(--accent); color:var(--accent); font-weight:800" onclick="hiShare()">⌚ 時計へ送る（相棒アプリへ渡す）</button>
-      <button class="ghostbtn" style="margin-top:8px" onclick="hiSave()">💾 ファイルに保存（共有が使えないとき）</button>
-      <div class="sm muted" style="margin-top:8px; line-height:1.5">共有シートで「<b>100yd 相棒</b>」を選んでください。コースの座標と写真を1本にまとめて渡すので、相棒アプリ側の操作はありません。</div>
-      ${hiS.msg?'<div class="sm" style="margin-top:8px; font-weight:700; color:var(--good)">'+esc(hiS.msg)+'</div>':''}
-    </div>`;
-  }else if(hiS.msg){
-    grid='<div class="card"><div class="sm" style="font-weight:700">'+esc(hiS.msg)+'</div></div>';
+  /* 失敗の内訳。原因が掴めたものだけを書く（点検7） */
+  var warn='';
+  if(imgs){
+    if((f.noTile||[]).length) warn+=`<div class="card" style="border-color:var(--bad)">
+      <div class="sm" style="font-weight:800; color:var(--bad)">${f.noTile.length}ホールの写真を取れませんでした（${esc(hiNums(f.noTile))}）</div>
+      <div class="sm muted" style="margin-top:4px; line-height:1.5">座標はあるので、衛星写真が届いていません。通信を確かめて「↺ 作り直す」を押してください。<b>このまま送ると、そのホールは時計で何も出ません。</b></div></div>`;
+    if((f.thin||[]).length) warn+=`<div class="card" style="border-color:var(--amber)">
+      <div class="sm" style="font-weight:800; color:var(--amber)">${f.thin.length}ホールは写真の一部が欠けています（${esc(hiNums(f.thin))}）</div>
+      <div class="sm muted" style="margin-top:4px; line-height:1.5">黒い帯が残ります。気になる場合は通信の良いところで「↺ 作り直す」を押してください。</div></div>`;
+    if((f.noCoord||[]).length) warn+=`<div class="card">
+      <div class="sm" style="font-weight:700">${f.noCoord.length}ホールはグリーン座標が無いため作れませんでした（${esc(hiNums(f.noCoord))}）</div>
+      <div class="sm muted" style="margin-top:4px; line-height:1.5">コース編集の地図から、そのホールのグリーンを置けます。</div></div>`;
   }
 
-  $('app').innerHTML=head+pick+grid+'<div style="height:24px"></div>';
+  var body='';
+  if(imgs && imgs.length){
+    var msg=hiS.msg?`<div class="sm" style="margin-top:8px; font-weight:700; color:var(--${hiS.ng?'bad':'good'})">${esc(hiS.msg)}</div>`:'';
+    /* 渡すボタンはサムネイルの上。18枚ぶんスクロールさせない（点検6） */
+    body=`<div class="card">
+      <div style="font-weight:800">できた写真 ${imgs.length}枚${tot>imgs.length?'<span class="cmwarn">（'+tot+'ホール中）</span>':''}</div>
+      <div class="sm muted" style="margin:2px 0 10px">${hiS.sec}秒・合計 ${Math.round(hiS.bytes/1024)}KB</div>
+      <button class="ghostbtn" style="border-color:var(--accent); color:var(--accent); font-weight:800${hiS.sending?'; opacity:.45; cursor:default':''}" ${hiS.sending?'disabled':''} onclick="hiShare()">⌚ 時計へ送る（相棒アプリへ渡す）</button>
+      <div class="sm muted" style="margin:8px 2px; line-height:1.5">共有シートで「<b>100yd 相棒</b>」を選んでください。コースの座標と写真を1本にまとめて渡すので、相棒アプリ側の操作はありません。</div>
+      <button class="ghostbtn" style="margin-top:16px" onclick="hiSave()">💾 ファイルに保存</button>
+      <div class="sm muted" style="margin:6px 2px 0">共有が使えないときは、こちらで保存して相棒アプリの「コースを取り込む」から選んでください。</div>
+      ${msg}</div>`;
+
+    var big='';
+    if(hiS.big!=null){ var bx=imgs.filter(function(x){return x.h===hiS.big;})[0];
+      if(bx) big=`<div style="margin-bottom:10px">
+        <img src="${bx.url}" alt="${bx.h}番ホール" style="width:100%; border-radius:8px; border:1px solid var(--line); background:#0b0d10" onclick="hiBig(${bx.h})">
+        <div class="sm" style="text-align:center; margin-top:4px"><b>${bx.h}番</b>　${bx.w}×${bx.hpx}px・${Math.round(bx.bytes/1024)}KB　<span class="muted">押すと閉じます</span></div></div>`; }
+
+    var cells=imgs.map(function(x){
+      return `<div style="min-width:0; cursor:pointer" onclick="hiBig(${x.h})">
+        <img src="${x.url}" alt="${x.h}番ホール" style="width:100%; aspect-ratio:1/1; object-fit:contain; border-radius:8px; border:1px solid var(--line); background:#0b0d10">
+        <div class="sm" style="text-align:center; font-weight:700; margin-top:2px">${x.h}番</div>
+        <div class="sm muted" style="text-align:center">${Math.round(x.bytes/1024)}KB</div></div>`; }).join('');
+
+    body+=`<div class="card">
+      <div class="sm muted" style="margin-bottom:8px; line-height:1.5">ホールが写真からはみ出していないか確かめてください。<b>押すと大きく見られます</b>。</div>
+      ${big}<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">${cells}</div>
+      <div class="sm muted" style="margin-top:10px">出典：地理院タイル（seamlessphoto）</div></div>`;
+  }else if(imgs){
+    /* ★点検2：1枚も作れなかったときに何も出ない、を防ぐ */
+    body=`<div class="card" style="border-color:var(--bad)">
+      <div class="sm" style="font-weight:800; color:var(--bad)">写真を1枚も作れませんでした</div>
+      <div class="sm muted" style="margin-top:4px; line-height:1.5">
+        ${(f.noTile||[]).length?'衛星写真が届いていません。Wi-Fi などの通信を確かめて「↺ 作り直す」を押してください。'
+          :'グリーン座標が入っていません。コースマスターの「🛰 グリーン座標を読み込む」か、コース編集の地図から登録してください。'}</div></div>`;
+  }else if(hiS.msg){
+    body=`<div class="card"><div class="sm" style="font-weight:700; color:var(--${hiS.ng?'bad':'good'})">${esc(hiS.msg)}</div></div>`;
+  }
+
+  $('app').innerHTML=head+pick+warn+body+'<div style="height:24px"></div>';
   $('topsub').textContent='コース写真';
   $('topbtns').innerHTML='';
 }
-/* ============ v3.25 ここまで ============ */
+/* ============ v3.26 ここまで ============ */
 
 /* ============ ルート ============ */
 let _lastView=null, _lastHole=null;
