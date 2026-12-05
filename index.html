@@ -128,6 +128,17 @@
   .stagetabs{ display:flex; gap:8px; margin:0 2px 4px; }
   /* 飛んだ先が固定ブロックの下に隠れないようにする余白 */
   #shotsec{ scroll-margin-top:190px; }
+  /* ★v3.22 点検M2：取り込みの入れ先の選択。開閉セクション（.hsecbtn）の流用をやめ、
+     選んでいるものが背景でも分かるようにする（枠線の色だけに頼らない・角も丸いまま） */
+  .destbtn{ appearance:none; width:100%; display:flex; align-items:center; gap:8px; cursor:pointer;
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:12px; min-height:48px; padding:9px 12px; font-size:14px; font-weight:800;
+    text-align:left; margin-bottom:6px; }
+  .destbtn.on{ border-color:var(--accent); background:rgba(79,140,255,.14); }
+  .destbtn:disabled{ opacity:.5; cursor:default; }
+  .destbtn .dsl{ flex:1; min-width:0; }
+  .destbtn .dsn{ flex:0 0 auto; font-size:12px; font-weight:700; color:var(--muted); }
+  .destbtn.on .dsn{ color:var(--accent); }
   .stab{ flex:1; text-align:center; padding:13px 6px; border:1px solid var(--border); border-radius:12px; background:var(--surface2); color:var(--muted); font-weight:800; font-size:15px; cursor:pointer; }
   .stab.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
   .cbadge{ display:inline-block; margin-left:6px; min-width:20px; padding:1px 6px; border-radius:8px; background:rgba(0,0,0,.28); font-size:13px; font-variant-numeric:tabular-nums; }
@@ -419,8 +430,8 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.21';
-const APP_BUILD='2026-12-05';/*v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
+const APP_VERSION='3.22';
+const APP_BUILD='2026-12-05';/*v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
 const NS='golf.v2.';
@@ -646,6 +657,319 @@ function doRestore(data, mode){
     if(DB.round(r.roundId)){ r.roundId=todayStr()+'-'+String(Date.now()+n).slice(-4); r.course={name:((r.course&&r.course.name)||'')+'（復元）',halves:r.course.halves}; }
     DB.saveRound(r); n++; });
   const lg=restoreLegacy(data,false); alert(n+'件を別名で追加しました。'+(lg?'（旧形式の記録も'+lg+'件追加）':'')); goHome();
+}
+/* ============ ⌚ スマートウォッチの記録の取り込み（v3.22・2026-12-05） ============
+   Wear OS アプリ（golf_app_watch）が書き出す JSON を読み込む口。検討メモ §8「データの流れと形」と
+   §13-0c(1)（自動で拾った点は候補として保存し、承認してから shot にする）に合わせている。
+
+   ★データ保全（CLAUDE.md §12）
+     ・既存の保存キーも名前空間（golf.v2.）もスキーマも1つも変えない。足すだけ。
+     ・足すもの … round.autoShots（候補）／round.watchImports（取り込み履歴）／shot.pos／shot.carry
+       round.track は v3.10 から既にある（地図に描かれる）ので、そこへ足す。
+     ・既定は「新しいラウンドとして追加」。既存のラウンドへ足すのは松本さんが選んだときだけで、
+       そのときも足すのは軌跡と候補だけ＝スコア・ショットには触らない。
+     ・同じ時計ラウンドを二度取り込もうとしたら止める（重複を作らない）。
+
+   ★時計の「ホール」は 1 から数えた回った順（時計側の hole.value は 1 で始まり、人が進める）。
+     ラウンドの holes[] も回った順なので、時計のホール N → holes[N-1] に対応づける。
+     ただし取り違えると別のホールに入るので、取り込む前に対応表を画面で見せて確かめてもらう。 */
+var wimp=null;
+function openWatchImport(){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange=function(){ var f=inp.files&&inp.files[0]; if(!f)return; var rd=new FileReader();
+    rd.onload=function(){ var j;
+      try{ j=JSON.parse(rd.result); }catch(e){ alert('JSONとして読み込めませんでした。時計アプリが書き出したファイルを選んでください。'); return; }
+      wimp=parseWatchJson(j, f.name);
+      if(wimp.err){ alert(wimp.err); wimp=null; return; }
+      S.view='watchimp'; render(); };
+    rd.readAsText(f); };
+  inp.click(); }
+/* 読み込んだ JSON を確かめて、画面に出す形に整える。だめなら {err:'…'} を返す */
+function parseWatchJson(j, fname){
+  /* ★v3.22 点検H5：app キーの無い JSON が素通りして取り込み画面まで進んでいた。配列も object 扱いだった */
+  if(!j || typeof j!=='object' || Array.isArray(j)) return {err:'時計アプリの記録ではないようです（中身が読めませんでした）。'};
+  if(j.app!=='100yd-sync-watch'){
+    if(j.app==='100yd-sync') return {err:'これはこのアプリのバックアップです。アプリ設定の「復元」から読み込んでください。'};
+    return {err:'時計アプリの記録ではないようです'+(j.app?('（app: '+String(j.app).slice(0,40)+'）'):'（app の表示がありません）')+'。\n時計アプリが書き出した .json を選んでください。'}; }
+  var shots=Array.isArray(j.shots)?j.shots:[], track=Array.isArray(j.track)?j.track:[];
+  if(!shots.length && !track.length) return {err:'この記録には、打点も軌跡も入っていません。'};
+  /* ホールごとの内訳。番号の若い順に並べる */
+  /* ★v3.22 点検H2：弾いた打点を「1件」としか出していなかった。どれを直せばよいか分かるように中身を残す */
+  var byHole={}, bad=0, badList=[];
+  shots.forEach(function(s,i){
+    var n=(s&&s.hole!=null)?(s.hole|0):0;
+    var noPos=!(s&&s.pos&&s.pos.lat!=null&&s.pos.lng!=null);
+    if(noPos||n<1||n>18){ bad++;
+      badList.push({ hole:(s&&s.hole!=null)?s.hole:null, no:(s&&s.no!=null)?s.no:(i+1), t:(s&&s.t)||null,
+        why: noPos ? '位置が入っていません' : (n<1?'ホール番号が1より小さいです':'ホール番号が18を超えています') });
+      return; }
+    (byHole[n]=byHole[n]||[]).push(s); });
+  var holes=Object.keys(byHole).map(Number).sort(function(a,b){ return a-b; });
+  var d=j.startedAt?new Date(+j.startedAt):null;
+  var date=d&&!isNaN(d)?(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')):todayStr();
+  var bat=Array.isArray(j.battery)?j.battery:[];
+  return { j:j, file:fname||'', date:date, started:d, byHole:byHole, holes:holes, bad:bad, badList:badList,
+    nShot:shots.length-bad, nTrack:track.length,
+    bat:(bat.length?{from:bat[0].level, to:bat[bat.length-1].level}:null),
+    dest:'new' };
+}
+function setWimpDest(v){ if(wimp){ wimp.dest=v; render(); } }
+function wimpMore(){ if(wimp){ wimp.destLimit=(wimp.destLimit||12)+24; render(); } }
+/* その時計ラウンドを、すでに取り込んであるラウンドを全部から探す（新規追加のときの二重取り込み対策） */
+function watchImportedIn(wRound){ var out=[]; if(!wRound)return out;
+  try{ DB.index().forEach(function(x){ var r=DB.round(x.id); if(!r)return;
+    if((r.watchImports||[]).some(function(y){ return y.wRound===wRound; })) out.push(r); }); }catch(e){}
+  return out; }
+function closeWatchImport(){ wimp=null; S.view='appset'; render(); }
+function renderWatchImport(){
+  var w=wimp;
+  if(!w){ S.view='appset'; render(); return; }
+  var mins=(w.j.startedAt&&w.j.endedAt)?Math.round((w.j.endedAt-w.j.startedAt)/60000):null;
+  /* ★v3.22 点検H3：先頭12件までしか出さず、13ラウンド目からは後から足せなくなっていた */
+  var all=DB.index(), lim=w.destLimit||12, idx=all.slice(0, lim), more=Math.max(0, all.length-idx.length);
+  var destRound=(w.dest!=='new')?DB.round(w.dest):null;
+  var dup=destRound&&(destRound.watchImports||[]).some(function(x){ return x.wRound===w.j.roundId; });
+  /* ★v3.22 点検H4：「新しいラウンドとして追加」では重複を見ておらず、押すたびに同じ記録が増えた */
+  var already=watchImportedIn(w.j.roundId);
+  /* 対応表：時計のホール番号 → このラウンドの何番ホールになるか */
+  var mapRows=w.holes.map(function(n){
+    var hh=destRound?destRound.holes[n-1]:null;
+    var to=destRound
+      ? (hh?(hh.holeNo+'番（'+(hh.half===0?'前半':'後半')+(hh.posInHalf+1)+'番目・Par'+hh.par+'）'):'<span style="color:var(--amber)">このラウンドに無い</span>')
+      : (n+'番（'+(n<=9?'前半':'後半')+((n-1)%9+1)+'番目）');
+    return '<tr><td style="padding:4px 8px 4px 0; white-space:nowrap">時計の '+n+'</td>'
+      +'<td style="padding:4px 8px 4px 0; white-space:nowrap">'+w.byHole[n].length+'打</td>'
+      +'<td style="padding:4px 0">→ '+to+'</td></tr>'; }).join('');
+  /* ★v3.22 点検M2：開閉セクションの部品（.hsecbtn）を流用していたので、選んでいるのに「開いているのに中身が無い」見え方になり、
+     選択中かどうかも細い枠線の色だけだった。専用の見た目にして、背景でも分かるようにする（role=radio も付ける） */
+  var destBtn=function(v,lab,sub,dis){ var on=(w.dest===v);
+    return '<button type="button" class="destbtn'+(on?' on':'')+'" role="radio" aria-checked="'+(on?'true':'false')+'"'
+      +(dis?' disabled':'')+' onclick="setWimpDest(&#39;'+v+'&#39;)">'
+      +'<span class="dsl">'+(on?'◉ ':'○ ')+lab+'</span>'+(sub?('<span class="dsn">'+sub+'</span>'):'')+'</button>'; };
+  $('app').innerHTML=
+    '<div class="backbar"><button class="backbtn" onclick="closeWatchImport()">‹ アプリ設定</button></div>'
+    +'<h2>⌚ 時計の記録を取り込む</h2>'
+    +'<div class="card" style="margin-bottom:12px">'
+      +'<div class="taglab" style="margin:0 0 6px">読み込んだファイルの中身</div>'
+      +'<div class="vrow" style="margin-top:0"><span class="muted" style="flex:0 0 96px">ファイル</span><b style="word-break:break-all">'+esc(w.file||'(名称なし)')+'</b></div>'
+      +'<div class="vrow"><span class="muted" style="flex:0 0 96px">記録した日</span><b>'+esc(w.date)+'</b>'+(mins!=null?'<span class="sm muted">（'+mins+'分）</span>':'')+'</div>'
+      +'<div class="vrow"><span class="muted" style="flex:0 0 96px">打点</span><b>'+w.nShot+'件</b><span class="sm muted">'+(w.holes.length?(w.holes.length+'ホール分'):'ホールの情報なし')+'</span></div>'
+      +'<div class="vrow"><span class="muted" style="flex:0 0 96px">軌跡</span><b>'+w.nTrack+'点</b>'+(w.j.intervalSec?'<span class="sm muted">（'+w.j.intervalSec+'秒ごと）</span>':'')+'</div>'
+      +(w.bat?'<div class="vrow"><span class="muted" style="flex:0 0 96px">電池</span><b>'+w.bat.from+'% → '+w.bat.to+'%</b></div>':'')
+      +(w.bad?('<div class="sm" style="color:var(--amber); margin-top:8px; line-height:1.6">'+w.bad+'件は取り込めません。'
+        +(w.badList||[]).slice(0,10).map(function(b){
+          return '<br>・時計のホール '+(b.hole==null?'（無し）':esc(String(b.hole)))+' の'+(b.no!=null?(b.no+'打目'):'打点')
+            +(b.t?('（'+autoTimeStr(b.t)+'）'):'')+'＝'+esc(b.why); }).join('')
+        +((w.badList||[]).length>10?('<br>・ほか '+((w.badList||[]).length-10)+'件'):'')+'</div>'):'')
+    +'</div>'
+    +'<h2>どこに入れますか</h2>'
+    +'<div style="margin:0 2px 12px">'
+      +destBtn('new','新しいラウンドとして追加',already.length?'この記録は取り込み済み':'推奨・既存の記録に触らない')
+      +(idx.length?('<div class="sm muted" style="margin:10px 2px 6px">または、すでにあるラウンドに足す（足すのは<b>軌跡と候補だけ</b>です。スコアとショットは変えません）</div>'
+        +idx.map(function(x){ var r=DB.round(x.id);
+            /* ★v3.22 点検M4：本体が無い（index だけ残った）ラウンドが黙って消え、「足したいラウンドが無い」理由が分からなかった */
+            if(!r) return '<div class="vrow" style="opacity:.6; margin-top:0 0 6px"><span class="muted">'+esc(x.date||'')+'　データを読み込めません</span></div>';
+            return destBtn(x.id, esc(r.date+'　'+((r.course&&r.course.name)||'コース未設定')),
+              (r.watchImports||[]).some(function(y){ return y.wRound===w.j.roundId; })?'この記録は取り込み済み'
+                :((r.watchImports||[]).length?'時計の記録あり':'')); }).join('')
+        +(more?('<button type="button" class="ghostbtn" style="margin-top:4px" onclick="wimpMore()">ほか '+more+'件を表示する</button>'):'')):'')
+    +'</div>'
+    +(w.holes.length?('<div class="card" style="margin-bottom:12px"><div class="taglab" style="margin:0 0 6px">ホールの対応（時計の番号＝回った順）</div>'
+      +'<table style="font-size:13px; line-height:1.5">'+mapRows+'</table>'
+      +'<div class="sm muted" style="margin-top:8px; line-height:1.5">時計のホール番号は「回り始めてから何ホール目か」です。スタートが10番でも、時計は 1 から数えます。ここが違っていたら、取り込まずに時計側の番号を直してください。</div></div>'):'')
+    +(dup?'<div class="card" style="border-color:var(--amber); margin-bottom:12px"><div class="sm" style="color:var(--amber); font-weight:800">この時計の記録は、選んだラウンドに取り込み済みです。</div><div class="sm muted" style="margin-top:4px">二重に入るので、このままでは取り込めません。別のラウンドか「新しいラウンドとして追加」を選んでください。</div></div>'
+      :(already.length?('<div class="card" style="border-color:var(--amber); margin-bottom:12px"><div class="sm" style="color:var(--amber); font-weight:800">この時計の記録は、すでに取り込んであります。</div>'
+        +'<div class="sm muted" style="margin-top:4px; line-height:1.6">取り込み済み：'+already.map(function(r){ return esc(r.date+'　'+((r.course&&r.course.name)||'コース未設定')); }).join('／')
+        +'<br>このまま進めると、同じ内容がもう1つ増えます。取り込む前に確かめます。</div></div>'):''))
+    +'<div class="card" style="margin-bottom:12px"><div class="sm muted" style="line-height:1.6">'
+      +'取り込んだ打点は<b>「候補」として入ります</b>。各ホールの<b>編集</b>画面の「⌚ 時計の候補」で承認すると、はじめてショットに入ります（位置が入り、飛距離とグリーンまでの残りが計算されます）。'
+      +'<b>承認するまで、いまの記録は何も変わりません。</b>既に入っているクラブ・残り距離・結果も上書きしません。'
+      +'</div></div>'
+    /* ★v3.22 点検M7：押せない理由が画面の上の方だけにあり、スクロールした先では「押せないボタン」しか見えなかった */
+    +(dup?'<div class="sm" style="color:var(--amber); margin:0 4px 6px; font-weight:700">取り込み済みのため押せません。上で別の入れ先を選んでください。</div>':'')
+    /* ★v3.22 点検L4：いちばん大事な確定ボタンが、副次操作用の透明ボタンの見た目だった */
+    +'<div class="addrow" style="margin:0 2px 20px">'
+      +'<button class="rem" style="flex:1" onclick="closeWatchImport()">やめる</button>'
+      +'<button class="add" style="flex:2; border-style:solid; border-color:var(--accent); '
+        +(dup?'color:var(--muted)':'background:var(--accent); color:#fff')+'"'+(dup?' disabled':'')+' onclick="doWatchImport()">この内容で取り込む</button></div>';
+  $('topsub').textContent='時計の記録の取り込み'; $('topbtns').innerHTML='';
+}
+/* 時計の記録だけから作る、まっさらなラウンド。コースは未設定（あとでラウンド設定から直せる） */
+function mkWatchRound(w){
+  var st=DB.settings();
+  var halves=[0,1].map(function(hi){ return { name:'', startHole:hi?10:1, pars:Array(9).fill(4),
+    yards:Array(9).fill((st.teeDefault&&st.teeDefault[4])||350) }; });
+  var holes=[...Array(18)].map(function(_,i){ var hi=i<9?0:1, pos=i%9, HH=halves[hi];
+    return { holeNo:HH.startHole+pos, half:hi, posInHalf:pos, par:HH.pars[pos], yard:HH.yards[pos],
+      scores:{}, puttScore:null, note:'', owner:null }; });
+  return { roundId:w.date+'-'+String(Date.now()).slice(-4)+'-'+String(Math.floor(Math.random()*1000)),
+    date:w.date, logLevel:st.logLevel,
+    course:{ name:'時計の記録（コース未設定）', facName:'', halves:halves },
+    players:playersOf([st.nickname||'自分','','',''],[true,false,false,false],[0,0,0,0]),
+    holes:holes, themes:['',''], priorityTags:{pre:[],post:[],misc:[]} };
+}
+function doWatchImport(){
+  var w=wimp; if(!w)return;
+  var isNew=(w.dest==='new'), r;
+  if(isNew){
+    /* ★v3.22 点検H4：新規追加のときだけ重複を見ておらず、押すたびに同じ記録のラウンドが増えた */
+    var al=watchImportedIn(w.j.roundId);
+    if(al.length && !confirm('この時計の記録は、すでに取り込んであります。\n\n'
+      +al.map(function(x){ return '・'+x.date+'　'+((x.course&&x.course.name)||'コース未設定'); }).join('\n')
+      +'\n\nこのまま進めると、同じ内容のラウンドがもう1つ増えます。\n新しいラウンドとして追加しますか？')) return;
+    r=mkWatchRound(w); }
+  else{
+    r=DB.round(w.dest);
+    if(!r){ alert('そのラウンドが見つかりませんでした。'); return; }
+    if((r.watchImports||[]).some(function(x){ return x.wRound===w.j.roundId; })){
+      alert('この時計の記録は、このラウンドに取り込み済みです。'); return; }
+    if(!confirm('「'+r.date+'　'+((r.course&&r.course.name)||'コース未設定')+'」に足します。\n\n足すのは軌跡と「候補」だけです。スコア・ショット・メモは変えません。\nよろしいですか？')) return;
+  }
+  if(!Array.isArray(r.autoShots)) r.autoShots=[];
+  if(!Array.isArray(r.track)) r.track=[];
+  var add=0;
+  w.holes.forEach(function(n){
+    w.byHole[n].slice().sort(function(a,b){ return (a.no||0)-(b.no||0); }).forEach(function(s,k){
+      r.autoShots.push({ id:String(w.j.roundId||'w')+'-'+n+'-'+(s.no!=null?s.no:(k+1))+'-'+add,
+        src:'watch', wRound:w.j.roundId||null,
+        hole:n, hi:n-1, no:(s.no!=null?(s.no|0):(k+1)),
+        pos:{ lat:+s.pos.lat, lng:+s.pos.lng },
+        t:(s.t!=null?+s.t:null), acc:(s.acc!=null?+s.acc:null),
+        carry:(s.carry!=null?+s.carry:null), st:'new' });
+      add++; }); });
+  var tr=0;
+  (Array.isArray(w.j.track)?w.j.track:[]).forEach(function(p){
+    if(!p||p.lat==null||p.lng==null)return;
+    r.track.push({ lat:+(+p.lat).toFixed(6), lng:+(+p.lng).toFixed(6), t:(p.t!=null?+p.t:null) }); tr++; });
+  /* 既存の gpsTrack と同じ上限。古い点から落とす */
+  if(r.track.length>6000) r.track.splice(0, r.track.length-6000);
+  if(!Array.isArray(r.watchImports)) r.watchImports=[];
+  r.watchImports.push({ wRound:w.j.roundId||null, at:new Date().toISOString(), shots:add, track:tr, file:w.file||'' });
+  DB.saveRound(r);
+  wimp=null; S.round=r; S.half=0; S.view='card'; render();
+  /* ★v3.22 点検C1：どのホールに入ったかを出す。スコアカードのホール欄にも ⌚ の件数が出る */
+  var brk=w.holes.map(function(n){ var hh=r.holes[n-1];
+    return '　・'+(hh?hh.holeNo:n)+'番に '+w.byHole[n].length+'件'; }).join('\n');
+  alert('取り込みました。\n\n・打点 '+add+'件を「候補」として入れました'+(w.bad?'（'+w.bad+'件は取り込めませんでした）':'')+'\n'+brk
+    +'\n・軌跡 '+tr+'点を足しました\n'
+    +(isNew?'・新しいラウンドとして追加しました（コースは未設定です）\n':'')
+    +'\nスコアカードのホール欄に ⌚ と件数が出ます。そのホールを開いて「編集」の「⌚ 時計の候補」から承認すると、ショットに入ります。既存のスコア・ショットは変えていません。');
+}
+/* --- 候補（round.autoShots）の読み出しと承認 --- */
+function autoOfHole(hi){ var r=S.round;
+  if(!r||!Array.isArray(r.autoShots))return [];
+  return r.autoShots.filter(function(c){ return c&&c.hi===hi; })
+    .sort(function(a,b){ return (a.no||0)-(b.no||0); }); }
+function autoNewCount(hi){ return autoOfHole(hi).filter(function(c){ return c.st==='new'; }).length; }
+/* 候補を実際のショットに入れる（保存と描き直しは呼び出し側で1回だけ）。
+   ★既に入っている値は上書きしない＝入れた記録を消さない（CLAUDE.md §12）
+
+   ★carry は時計の値をそのまま入れない。意味が逆だから。
+     このアプリの shot.carry … その打から「次の」打点までの距離＝その打の飛距離（recalcCarry が計算する）
+     時計の shot.carry      … 「前の」打点からこの打点までの距離＝ひとつ前の打の飛距離
+     そのまま入れると1打ずれる。位置だけ入れて、飛距離は既存の recalcCarry に計算させる。 */
+function applyAuto(c){
+  var r=S.round, h=r&&r.holes[c.hi]; if(!h||c.st==='ok')return false;
+  if(!h.owner) h.owner=mkOwner(h.par);
+  var a=h.owner.through.shots, n=Math.max(1, c.no|0);
+  while(a.length<n) a.push(mkShot());
+  var s=a[n-1], ap={};
+  if(!s.pos){ s.pos={ lat:+(+c.pos.lat).toFixed(6), lng:+(+c.pos.lng).toFixed(6) };
+    if(c.acc!=null) s.pos.acc=Math.round(c.acc);
+    if(c.t!=null) s.pos.t=c.t;
+    ap.pos=1; }
+  if(s.yard==null){ var d=autoRemain(h,c); if(d!=null){ s.yard=d; ap.yard=d; } }
+  recalcCarry(h);
+  /* ★v3.22 点検C2：取り消せるようにするため、「この承認で入れた値」だけ覚えておく。
+     あとで手で直した値を巻き添えにしないよう、戻すときは値が変わっていないものだけ消す */
+  c.st='ok'; c.shotIdx=n-1; c.applied=ap; return true; }
+/* ★v3.22 点検C2（Critical）：承認に取り消しが無く、「使わない」にだけ戻す道があった（危険な側に戻れない逆転）。
+   さらに、グリーン座標が未登録のまま承認すると、あとで座標を登録しても残り距離が永久に入らなかった。
+   戻す → グリーンを登録 → もう一度入れる、で埋められるようにする。 */
+function unApproveAuto(id){ var r=S.round; if(!r)return;
+  var c=(r.autoShots||[]).filter(function(x){ return x.id===id; })[0];
+  if(!c||c.st!=='ok')return;
+  var h=r.holes[c.hi], s=(h&&h.owner)?h.owner.through.shots[c.shotIdx|0]:null;
+  var ap=c.applied||{}, back=[];
+  /* 入れた値が、そのまま残っているものだけ消す（地図や入力欄で手直ししていたら触らない） */
+  var delPos = !!(s && ap.pos && s.pos
+    && Math.abs(s.pos.lat-(+(+c.pos.lat).toFixed(6)))<1e-9
+    && Math.abs(s.pos.lng-(+(+c.pos.lng).toFixed(6)))<1e-9);
+  var delYard = !!(s && ap.yard!=null && s.yard===ap.yard);
+  if(delPos) back.push('位置');
+  if(delYard) back.push('残り '+ap.yard+distUnit());
+  if(!confirm('この候補を「未確認」に戻します。\n\n'+(back.length?('このショットから '+back.join('・')+' を消します。')
+      :'このショットの値は、あとから直されているので消しません。')
+    +'\nクラブ・結果・タグは触りません。\n\nよろしいですか？')) return;
+  if(delPos) delete s.pos;
+  if(delYard) s.yard=null;
+  if(s && h) recalcCarry(h);
+  c.st='new'; delete c.shotIdx; delete c.applied; save(); render(); }
+/* 承認したときに入る「残り距離」。グリーン座標が無ければ null＝入れない（松本さん 2026-12-05：空のときだけ埋める） */
+function autoRemain(h,c){ try{ var g=holeGreen(h); return (g&&c&&c.pos)?distNum(c.pos,g):null; }catch(e){ return null; } }
+function approveAuto(id){ var r=S.round; if(!r)return;
+  var c=(r.autoShots||[]).filter(function(x){ return x.id===id; })[0];
+  if(!c)return; if(applyAuto(c)){ save(); render(); } }
+function approveAutoHole(hi){ var r=S.round; if(!r)return;
+  var l=autoOfHole(hi).filter(function(c){ return c.st==='new'; }); if(!l.length)return;
+  if(!confirm(l.length+'件の候補を、このホールのショットに入れます。\n（クラブ・残り距離など、既に入っている値は上書きしません）')) return;
+  var n=0; l.forEach(function(c){ if(applyAuto(c)) n++; });
+  if(n){ save(); render(); } }
+function dismissAuto(id){ var r=S.round; if(!r)return;
+  var c=(r.autoShots||[]).filter(function(x){ return x.id===id; })[0];
+  if(!c||c.st==='ok')return; c.st='no'; save(); render(); }
+function unDismissAuto(id){ var r=S.round; if(!r)return;
+  var c=(r.autoShots||[]).filter(function(x){ return x.id===id; })[0];
+  if(!c||c.st!=='no')return; c.st='new'; save(); render(); }
+function autoTimeStr(t){ try{ if(!t)return ''; var d=new Date(+t); if(isNaN(d))return '';
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
+/* ホール画面の「⌚ 時計の候補」の中身。編集側だけで出す（閲覧側は1行の案内だけ） */
+function holeAutoBody(h, hi){
+  var l=autoOfHole(hi), g=holeGreen(h), u=distUnit();
+  var rows=l.map(function(c){
+    /* ★v3.22 点検L3：残り距離は設定の単位（y/m）なのに、こちらは 'y' 固定だった。同じ行に y と m が混ざる */
+    var carry=(c.carry!=null)?(Math.round(u==='m'?(c.carry/M2Y):c.carry)+u):'—';
+    var rem=autoRemain(h,c), tm=autoTimeStr(c.t);
+    /* 入れたあとは「承認すると…が入ります」ではなく、実際にそのショットに入っている値を出す */
+    var sNow=(c.st==='ok')?((h.owner&&h.owner.through.shots[c.shotIdx|0])||null):null;
+    /* 入れる前は「前の打点から」で、どの打かを見分けてもらう。入れたあとは、そのショットに入った値だけ出す
+       （「前の打点から」はひとつ前の打の飛距離なので、並べると取り違える） */
+    var p=[];
+    if(c.st==='ok'){
+      /* ★v3.22 点検M3：「✓ 入れました」だけでは、位置しか入らなかったのか全部入ったのか読めなかった */
+      if(sNow&&sNow.yard!=null) p.push('残り <b>'+sNow.yard+u+'</b>');
+      if(sNow&&sNow.carry!=null) p.push('この打の飛距離 <b>'+sNow.carry+'y</b>');
+      if(sNow&&sNow.yard==null) p.push('<span style="color:var(--amber)">残り距離は入っていません'+(g?'':'（承認したときグリーン座標が未登録でした）')+'</span>');
+    }else if(c.st==='no'){
+      /* ★v3.22 点検H1：承認ボタンが無い行に「承認すると…が入ります」が残っていた */
+      p.push('前の打点から <b>'+carry+'</b>');
+    }else{
+      p.push('前の打点から <b>'+carry+'</b>');
+      if(rem!=null) p.push('承認すると残り <b>'+rem+u+'</b> が入ります');
+    }
+    if(tm) p.push(tm);
+    if(c.acc!=null) p.push('±'+Math.round(c.acc)+'m');
+    var info='<div class="sm muted" style="margin-top:3px; line-height:1.5">'+p.join('　／　')+'</div>';
+    var head='<b style="white-space:nowrap">'+(c.no|0)+'打目</b>';
+    /* ★v3.22 点検M1：「戻す」だけ 36px で、同じ節の他のボタン（44px）より小さかった */
+    var backBtn=function(fn,lab){ return '<button type="button" class="pr1" style="min-height:44px; padding:8px 14px; font-size:13px; margin-left:auto; flex:0 0 auto; white-space:nowrap" onclick="'+fn+'(&#39;'+esc(c.id)+'&#39;)">'+lab+'</button>'; };
+    if(c.st==='ok') return '<div class="vrow" style="display:block"><div style="display:flex; align-items:center; gap:8px">'+head
+      +'<span style="color:var(--accent); font-weight:800; flex:1; min-width:0">✓ '+((c.shotIdx|0)+1)+'打目に位置を入れました</span>'+backBtn('unApproveAuto','戻す')+'</div>'+info+'</div>';
+    if(c.st==='no') return '<div class="vrow" style="display:block; opacity:.65"><div style="display:flex; align-items:center; gap:8px">'+head
+      +'<span class="muted" style="font-weight:800; flex:1; min-width:0">使いません</span>'+backBtn('unDismissAuto','戻す')+'</div>'+info+'</div>';
+    return '<div class="vrow" style="display:block"><div>'+head+'</div>'+info
+      +'<div class="fix2" style="margin-top:7px">'
+        +'<button type="button" class="ghostbtn" style="border-color:var(--accent); color:var(--accent)" onclick="approveAuto(&#39;'+esc(c.id)+'&#39;)">'+(c.no|0)+'打目に入れる</button>'
+        +'<button type="button" class="ghostbtn" onclick="dismissAuto(&#39;'+esc(c.id)+'&#39;)">使わない</button></div></div>'; }).join('');
+  var newN=l.filter(function(c){ return c.st==='new'; }).length;
+  /* ★v3.22 点検M5：「グリーン座標が未登録」を候補1件ごとに繰り返していた。節の先頭に1回だけ出し、登録する道も付ける */
+  var gWarn=g?'':'<div class="sm" style="color:var(--amber); line-height:1.5; margin:0 0 7px">このホールは<b>グリーン座標が未登録</b>です。このまま入れると残り距離は入りません。'
+      +'<button type="button" class="ghostbtn" style="margin-top:6px; border-color:var(--amber); color:var(--amber)" onclick="openHoleFix()">📐 地図の修正を開いてグリーンを登録する</button>'
+      +'<div class="sm muted" style="margin-top:4px">先に入れてしまっても、あとで「戻す」→もう一度入れれば残り距離が入ります。</div></div>';
+  return '<div class="sm muted" style="margin:0 0 6px; line-height:1.5">時計が記録した打点です。入れると、そのショットに<b>位置'+(g?'・グリーンまでの残り':'')+'</b>が入り、<b>飛距離</b>は前後の打点から計算し直します。クラブ・結果など、すでに入れた値は上書きしません。</div>'
+    +gWarn
+    +(newN>1?('<button type="button" class="ghostbtn" style="margin:0 0 9px; border-color:var(--accent); color:var(--accent)" onclick="approveAutoHole('+hi+')">残り'+newN+'件をまとめて入れる</button>'):'')
+    +rows;
 }
 function exportCSV(){ try{
   const rows=[['日付','コース','ホール','Par','ヤード','プレイヤー','スコア','ショット','アプローチ','パット','ホールメモ','同伴者・出来事メモ']];
@@ -1961,6 +2285,10 @@ function renderAppSettings(){
       <button class="ghostbtn" onclick="restoreBackup('overwrite')">📤 復元：上書き（同IDを置換）</button>
       <button class="ghostbtn" onclick="exportCSV()">📄 スコアをCSVで書き出し（表計算用・復元不可）</button>
       <div class="sm muted">JSONは完全な復元用、CSVは閲覧用（復元不可）。機種変更・万一の備えに、こまめに書き出しを。</div></div>`;
+  /* ★v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON の取り込み口 */
+  const secWatch=`<div class="card">
+      <button class="ghostbtn" onclick="openWatchImport()">⌚ 時計の記録を取り込む（JSON）</button>
+      <div class="sm muted" style="margin-top:8px; line-height:1.6">時計アプリが書き出したファイルを選ぶと、中身（日付・打点の数・軌跡の点数・ホールの対応）を見せてから取り込みます。<br>打点は<b>「候補」として入り</b>、各ホールの<b>編集</b>画面の「⌚ 時計の候補」で承認して、はじめてショットに入ります。<b>既存のラウンド・スコア・ショットは変わりません。</b></div></div>`;
   const secGemini=`<div class="card">
       <div class="taglab" style="margin:0 0 4px">APIキー（この端末のみ保存・バックアップに含めません）</div>
       <input type="text" value="${esc(getKey())}" placeholder="Google AI Studio で取得したキーを貼り付け" oninput="setKey(this.value)" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -1982,6 +2310,7 @@ function renderAppSettings(){
     +asSec('course','コースマスター',secCourse)
     +asSec('loglv','デフォルト記録レベル',secLog)
     +asSec('backup','バックアップ・復元',secBackup)
+    +asSec('watch','⌚ 時計の記録を取り込む',secWatch)
     +asSec('gemini','Gemini（AI連携）',secGemini)
     +asSec('ver','バージョン情報',secVer);
   $('topsub').textContent='アプリ設定';
@@ -2332,6 +2661,10 @@ function renderCard(){
     const det=h.owner?(`<span class="cntbadge${mism?' bad':''}">${throughCount(h)}-${approachCount(h)}-${puttCount(h)}</span>`
       +(mism?`<span class="mmwarn">スコア${msc}<br>詳細の計${dtot}</span>`:'')):'';
     const clipN=clipCounts[clipRK(idx)]||0; const mic=clipN?`<span class="cntbadge" style="align-self:flex-start; color:var(--bad); border-color:var(--bad)">🎙${clipN} 未処理</span>`:'';
+    /* ★v3.22 点検C1（Critical）：時計から取り込んだ候補が、どのホールにあるか分かる画面がどこにも無く、
+       取り込み直後の alert を閉じると18ホールを1つずつ開いて探すしかなかった。ここに未確認の件数を出す */
+    let wN=0; try{ wN=autoNewCount(idx); }catch(e){}
+    const wbd=wN?`<span class="cntbadge" style="align-self:flex-start; color:var(--amber); border-color:var(--amber)" title="時計から取り込んだ、まだ確認していない候補">⌚${wN}</span>`:'';
     /* v3.19 ホール欄から、そのホールの地図へ直接行く。数字＝地図に位置が入ったショット数／ショット数。
        ★点検#M2：緑は「全部の打に位置が入った」ときだけ。途中は琥珀（済んだように見せない） */
     let posN=0, shotN=0; try{ posN=shotsWithPos(h).length; shotN=nonPuttShots(h).length; }catch(e){}
@@ -2346,7 +2679,7 @@ function renderCard(){
           : ` <span style="font-weight:700">${esc(l.res)}</span>`):'';
         const pm=l.pen?` <span style="color:var(--bad); font-weight:800">+${l.pen}</span>`:'';
         return `<div>${l.club?esc(l.club):'<span class="muted">·</span>'}${mark}${pm}</div>`;}).join(''):'<span class="muted">－</span>'}</div>`;
-    rows+=`<div class="scrow"><div class="hcell ${hasDetailInput(h)?'':'todo'} ${mism?'warn':''}" onclick="openDetail(${idx})"><span class="hno"><span class="no tnum">${h.holeNo}${mism?' <span class="hwarn">！</span>':''}</span><span class="go">›</span></span><span class="meta">Par ${h.par}・${h.yard}y</span>${mic}${mapBtn}</div>${clubCell}${cells}</div>`; }
+    rows+=`<div class="scrow"><div class="hcell ${hasDetailInput(h)?'':'todo'} ${mism?'warn':''}" onclick="openDetail(${idx})"><span class="hno"><span class="no tnum">${h.holeNo}${mism?' <span class="hwarn">！</span>':''}</span><span class="go">›</span></span><span class="meta">Par ${h.par}・${h.yard}y</span>${mic}${wbd}${mapBtn}</div>${clubCell}${cells}</div>`; }
   const oid=ownerPid(r);
   const halfTot=(hh,pid)=>{ let s=0,ps2=0,any=false; for(let i=0;i<9;i++){const h=r.holes[hh*9+i], v=h.scores[pid]; if(v!=null){s+=v;ps2+=h.par;any=true;}} return any?{s,d:s-ps2}:null; };
   const halfDet=(hh)=>{ let s=0,a=0,p=0,pu=0; for(let i=0;i<9;i++){const h=r.holes[hh*9+i]; if(h.owner){s+=throughCount(h);a+=approachCount(h);p+=puttCount(h);} if(h.puttScore!=null)pu+=h.puttScore;} return {s,a,p,pu}; };
@@ -2378,7 +2711,8 @@ function renderCard(){
     <!-- ★v3.19 点検#M1：「🛰 2/4」と「4-1-2」が何の数字か、押さずに分かるようにする -->
     <div class="sm muted" style="margin:8px 6px 0; line-height:1.5">
       ホール欄の <b style="color:var(--text)">🛰</b> はそのホールの地図（数字＝地図に位置を入れた打／打数）。
-      詳細欄の <b style="color:var(--text)">4-1-2</b> は 道中-アプローチ-パット の打数です。</div>
+      詳細欄の <b style="color:var(--text)">4-1-2</b> は 道中-アプローチ-パット の打数です。
+      <b style="color:var(--amber)">⌚</b> は時計から取り込んだ、まだ確認していない候補の数です（ホールを開いて「編集」で承認します）。</div>
     <button class="ghostbtn" style="margin:12px 4px 0; width:calc(100% - 8px)" onclick="openGmap()">🛰 地図・グリーンまでの距離</button>
     <div class="addrow" style="margin:8px 4px 24px"><button class="ghostbtn" style="margin-top:0" onclick="openMemos()">📝 メモを見返す</button><button class="ghostbtn" style="margin-top:0" onclick="openShareCard()">🖼 画像で共有</button></div>`;
   $('topsub').textContent=esc(r.course.name||'ラウンド')+' ・ '+r.date;
@@ -3151,6 +3485,17 @@ function renderDetail(){
   const tagN=holeTagCount(h);
   const tagSec=holeSecHtml(holeTagsOpen, 'toggleHoleTags()', '🏷 詳細タグ',
       (tagN?(tagN+'件'):''), holeTagsOpen?(ro?holeTagsView(h):stageContent('tags')):'');
+  /* ★v3.22 時計から取り込んだ打点の候補。承認する場所は編集側（検討メモ §13-0e）。
+     閲覧側は「あること」だけ伝える＝入力はさせない */
+  const autoL=autoOfHole(S.detailHole), autoN=autoNewCount(S.detailHole);
+  const autoSec=!autoL.length ? ''
+    : (ro
+      /* ★v3.22 点検M6：すべて確認済みのホールではボタンが出ず、「使わない」にした候補を見直す道が閲覧側から断たれていた */
+      ? ('<div class="hsec"><div class="vrow" style="margin-top:0"><span>⌚ 時計の候補が'+autoL.length+'件'+(autoN?('（未確認'+autoN+'件）'):'（すべて確認済み）')+'あります</span>'
+         +'<button type="button" class="pr1" style="min-height:44px; padding:8px 12px; font-size:13px; margin-left:auto" onclick="setHoleMode(&#39;edit&#39;)">'+(autoN?'編集にして確認':'編集で見る')+'</button></div></div>')
+      /* ★v3.22 点検L1：「1件 未確認」だと全体が何件あるか分からなかった */
+      : holeSecHtml(holeAutoOpen, 'toggleHoleAuto()', '⌚ 時計の候補',
+          (autoL.length+'件'+(autoN?('（未確認'+autoN+'）'):'（確認済み）')), holeAutoOpen?holeAutoBody(h, S.detailHole):''));
   $('app').innerHTML=`
     <div class="holehead">
       <div class="holenav">
@@ -3166,6 +3511,7 @@ function renderDetail(){
     ${fixSec}
     <div id="shotsec">${ro?holeShotsView(h):stageContent('main')}</div>
     <div style="height:12px"></div>
+    ${autoSec}
     ${memoSec}
     ${tagSec}
     <div class="addrow" style="margin:14px 2px 18px">
@@ -3194,7 +3540,10 @@ function backToCard(){ if(!clipsGuard())return; S.view='card'; render(); refresh
        round.greenPick / hole.greenPick … 今日どちらのグリーンか（A/B・R/L）
        hole.greenOv   … そのラウンドだけのグリーン位置の上書き
        round.track[]  … 軌跡 [{lat,lng,t}]
-       shot.pos / shot.carry … ショット位置と実飛距離
+       shot.pos / shot.carry … ショット位置と実飛距離（carry＝その打から「次の」打点まで＝その打の飛距離）
+   ★v3.22 で足したぶん（同じく追加のみ）
+       round.autoShots[]    … 時計から取り込んだ打点の「候補」。承認するまで shot には入らない
+       round.watchImports[] … どの時計ラウンドを取り込んだかの履歴（二重取り込みを止めるため）
 */
 const M2Y=1.0936133;
 function geoM(a,b){ if(!a||!b||a.lat==null||b.lat==null)return null;
@@ -3500,6 +3849,7 @@ var holeMapOpen=true;    /* 地図（既定＝開く。見ながら打つため�
 var holeFixOpen=false;   /* 地図の修正（松本さん指示で既定＝閉じる） */
 var holeMemoOpen=true;   /* メモ（ラウンド中に毎ホール使うので既定＝開く） */
 var holeTagsOpen=false;  /* 詳細タグ（かさばるので既定＝閉じる） */
+var holeAutoOpen=true;   /* ★v3.22 時計の候補（取り込んだ直後に見てほしいので既定＝開く。候補が無いホールでは節ごと出ない） */
 /* ★v3.20b 松本さん指示 2026-12-05：いちどトグルを押したら、そのモードをホールを移っても保つ。
    holeModeLock … 松本さんが自分で選んだモード。null の間だけ「入力済みかどうか」で自動に決める。
    アプリを開き直すと null に戻る（保存はしない＝保存キーは増やさない）。 */
@@ -3511,8 +3861,19 @@ function toggleHoleMap(){ holeMapOpen=!holeMapOpen;
   if(holeMapOpen){ gmapS.ready=false; }
   render(); }
 function toggleHoleFix(){ holeFixOpen=!holeFixOpen; render(); }
+/* ★v3.22 点検M5：時計の候補の「グリーン座標が未登録」から、登録できる場所へ直接行けるようにする */
+function openHoleFix(){ holeFixOpen=true; holeMapOpen=true; gmapS.ready=false; render();
+  try{ requestAnimationFrame(function(){
+    var w=document.querySelector('.wrap'), el=document.querySelector('.hsecbtn.open');
+    var bs=[].slice.call(document.querySelectorAll('.hsecbtn'));
+    for(var i=0;i<bs.length;i++){ if(bs[i].innerText.indexOf('地図の修正')>=0){ el=bs[i]; break; } }
+    if(!w||!el)return;
+    var t=document.querySelector('.top'), hd=document.querySelector('.holehead');
+    var off=(t?t.getBoundingClientRect().height:0)+(hd?hd.getBoundingClientRect().height:0)+8;
+    w.scrollTop = w.scrollTop + el.getBoundingClientRect().top - off; }); }catch(e){} }
 function toggleHoleMemo(){ holeMemoOpen=!holeMemoOpen; render(); }
 function toggleHoleTags(){ holeTagsOpen=!holeTagsOpen; render(); }
+function toggleHoleAuto(){ holeAutoOpen=!holeAutoOpen; render(); }
 /* v3.18 の埋め込み地図（gcvmini）は v3.20 で廃止。toggleMini は古い呼び出しが残っていても落ちないように残す */
 var miniOpen=false;
 function toggleMini(){ toggleHoleMap(); }
@@ -4296,6 +4657,7 @@ function render(){
   else if(S.view==='courses') renderCourses();
   else if(S.view==='courseEdit') renderCourseEdit();
   else if(S.view==='cmphoto') renderCmPhoto();
+  else if(S.view==='watchimp') renderWatchImport();
   else if(S.view==='auditlist') renderAuditList();
   else if(S.view==='audit') renderAudit();
   else if(S.view==='exportsel') renderExportSel();
