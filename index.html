@@ -152,8 +152,9 @@
   /* ★v3.24 打点の出どころ（⌚時計／📡このアプリのGPS／✋手）。ショット欄だけに出す（松本さんの判断8） */
   .ssrc{ display:inline-block; margin-left:7px; font-size:12px; line-height:1; padding:3px 6px; border-radius:6px;
          border:1px solid var(--line); background:var(--surface3); white-space:nowrap; vertical-align:1px; }
-  .ssrc.watch{ border-color:var(--accent); color:var(--accent); }
-  .ssrc.gps{ border-color:#5b9bd5; color:#8fc1ea; }
+  /* ★v3.25 点検#5：3つの色をはっきり分ける（青／橙／灰）。文字なので CSS の色がそのまま効く */
+  .ssrc.watch{ border-color:var(--accent); color:var(--accent); font-weight:800; }
+  .ssrc.gps{ border-color:var(--amber); color:var(--amber); font-weight:800; }
   .ssrc.hand{ color:var(--muted); }
   /* v3.18 ショット1打＝1行。[番号][距離][クラブ][結果] を横に並べる（幅375pxで収まる大きさにする） */
   /* 高さをそろえる。点検#12 で 40px→44px（手袋での誤タップ対策の最低線） */
@@ -185,6 +186,10 @@
   /* 点検#1：✕ は誤爆するとデータが消える。判定バッジとの間を広げ、下の入力欄とも離す */
   .sfrom .frt{ flex:0 0 auto; display:flex; align-items:center; gap:14px; }
   .sfrom .frt .delx{ margin-left:0; }
+  /* ★v3.25 点検#8：▲▼ が ✕（削除）と同じ赤で横に並び、一番危険なボタンと見分けが付かなかった。
+     並べ替えは壊す操作ではないので、赤は ✕ だけに残す */
+  .delx.movx{ border-color:var(--border); background:var(--surface3); color:var(--text); }
+  .delx.movx:disabled{ color:var(--muted); opacity:.45; }
   .sfrom b{ color:var(--text); font-weight:800; }
   .sfrom.warn{ color:var(--bad); }
   .cmwarn{ color:var(--bad); }
@@ -436,7 +441,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.24';
+const APP_VERSION='3.25';
 const APP_BUILD='2026-12-06';/*v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -771,7 +776,11 @@ function watchImportedIn(wRound){ var out=[]; if(!wRound)return out;
   try{ DB.index().forEach(function(x){ var r=DB.round(x.id); if(!r)return;
     if((r.watchImports||[]).some(function(y){ return y.wRound===wRound; })) out.push(r); }); }catch(e){}
   return out; }
-function closeWatchImport(){ wimp=null; S.view='appset'; render(); flushPendUpdate(); }
+/* ★v3.25 点検#11：安全な「取り込む」側には確認があるのに、危険な「やめる」側に無かった（逆転）。
+   共有で受け取った分は、読んだ時点で端末のどこにも残っていない */
+function closeWatchImport(){
+  if(wimp && wimp.shared && !confirm('受け取った記録を取り込まずに捨てます。\n\nこの記録は端末のどこにも残っていないので、もう一度入れるには相棒アプリから「渡す」を押し直すことになります。\n\nやめますか？')) return;
+  wimp=null; S.view='appset'; render(); flushPendUpdate(); }
 /* ★v3.24 点検#15：取り込みの最中は更新バーを出さずに預かっておき、画面を離れたら出す */
 function flushPendUpdate(){ try{ var reg=window.__updatePend; if(!reg)return;
   window.__updatePend=null; showUpdate(reg); }catch(e){} }
@@ -840,7 +849,10 @@ function renderWatchImport(){
     +'<h2>どこに入れますか</h2>'
     +'<div style="margin:0 2px 12px">'
       +destBtn('new','新しいラウンドとして追加',already.length?'この記録は取り込み済み':'推奨・既存の記録に触らない')
-      +(idx.length?('<div class="sm muted" style="margin:10px 2px 6px">または、すでにあるラウンドに足す（足すのは<b>軌跡と候補だけ</b>です。スコアとショットは変えません）</div>'
+      /* ★v3.25 点検#1（Critical）：v3.24 で承認をやめたのに、ここだけ「軌跡と候補だけ・ショットは変えません」
+         という v3.23 までの文が残っていた。同じ画面の別のカードには「そのままショットに入ります」とあり、
+         1画面の中で説明が食い違っていた。押す直前に読む文の方が嘘だった */
+      +(idx.length?('<div class="sm muted" style="margin:10px 2px 6px">または、すでにあるラウンドに足す（<b>空いているショットに</b>位置と番手が入ります。<b>すでに入れてある値は上書きしません。</b>スコアは変えません）</div>'
         +idx.map(function(x){ var r=DB.round(x.id);
             /* ★v3.22 点検M4：本体が無い（index だけ残った）ラウンドが黙って消え、「足したいラウンドが無い」理由が分からなかった */
             if(!r) return '<div class="vrow" style="opacity:.6; margin-top:0 0 6px"><span class="muted">'+esc(x.date||'')+'　データを読み込めません</span></div>';
@@ -903,7 +915,13 @@ function doWatchImport(){
     if(!r){ alert('そのラウンドが見つかりませんでした。'); return; }
     if((r.watchImports||[]).some(function(x){ return x.wRound===w.j.roundId; })){
       alert('この時計の記録は、このラウンドに取り込み済みです。'); return; }
-    if(!confirm('「'+r.date+'　'+((r.course&&r.course.name)||'コース未設定')+'」に足します。\n\n足すのは軌跡と「候補」だけです。スコア・ショット・メモは変えません。\nよろしいですか？')) return;
+    /* ★v3.25 点検#1（Critical）：同上。押す直前のこの confirm が、いちばん読まれる文だった */
+    if(!confirm('「'+r.date+'　'+((r.course&&r.course.name)||'コース未設定')+'」に足します。\n\n'
+      +'・軌跡を足します\n'
+      +'・打点は、空いているショットに位置と番手を入れます（足りなければショットの行を増やします）\n'
+      +'・すでに入れてある位置・番手・残り距離・結果・タグ・メモは、1つも上書きしません\n'
+      +'・スコアは変えません\n\n'
+      +'入れた打点は、あとから「戻す」で外せます。\nよろしいですか？')) return;
   }
   if(!Array.isArray(r.autoShots)) r.autoShots=[];
   if(!Array.isArray(r.track)) r.track=[];
@@ -922,6 +940,9 @@ function doWatchImport(){
         club:(s.club?String(s.club):''),
         /* 時計が見ていたカード上のホール（コースが時計に入っているときだけ）。参考用に残す */
         holeNo:((s.holeNo|0)>0?(s.holeNo|0):null), nine:(s.nine?String(s.nine):''),
+        /* ★v3.25 時計で「採用」したスイング検知の点（2026-12-06 時計側が shot.auto を足した）。
+           手で押した点にはキー自体が出ない。peak は観測した加速度の大きさ（しきい値の見直し用） */
+        auto:(s.auto===true), peak:(s.peak!=null?+s.peak:null),
         st:'new' };
       r.autoShots.push(c); added.push(c); add++; }); });
   /* ★v3.24（2026-12-05 松本さんの判断4）：承認を待たず、取り込んだ時点でショットに入れる。
@@ -1002,7 +1023,10 @@ function applyAuto(c, rr){
   /* ★出どころは「その打点＝位置がどこから来たか」。すでに手や GPS で入れてあった位置は
      時計で上書きしていないので、印も変えない（上書きすると、手で置いた点が時計の点に見える） */
   var hadPos=!!s.pos;
-  if(!hadPos && !s.src){ s.src='watch'; ap.src=1; }
+  if(!hadPos && !s.src){ s.src='watch'; ap.src=1;
+    /* ★v3.25 時計で「採用」した自動検知の点。手で押した点と見分けられるようにする
+       （松本さんの判断5「ショットとして入れるのは、ボタンを押したもののみ」） */
+    if(c.auto===true){ s.auto=true; ap.auto=1; } }
   /* 戻すときに「どのショットか」を取り違えないための印。
      打の並べ替え・差し込み・削除で添字がずれても、こちらで追える */
   if(!s.wid){ s.wid=c.id; ap.wid=1; }
@@ -1042,6 +1066,7 @@ function unApproveAuto(id){ var r=S.round; if(!r)return;
   if(delYard) s.yard=null;
   if(delClub) s.club=null;
   if(s && ap.src) delete s.src;
+  if(s && ap.auto) delete s.auto;
   /* ★wid（どのショットに入れたか）は消さない。画面には出ない印で、
      これを消すと「戻す → 並べ替え → もう一度入れる」で別の打に入ってしまう */
   if(s && h) recalcCarry(h);
@@ -1084,6 +1109,8 @@ function holeAutoBody(h, hi){
     /* 入れる前は「前の打点から」で、どの打かを見分けてもらう。入れたあとは、そのショットに入った値だけ出す
        （「前の打点から」はひとつ前の打の飛距離なので、並べると取り違える） */
     var p=[];
+    /* ★v3.25 時計で「採用」した自動検知の点。ボタンは押されていないので、どの状態でも先に出す */
+    if(c.auto===true) p.push('<span style="color:var(--amber)">⟳ スイング検知から採用</span>');
     if(c.st==='ok'){
       /* ★v3.22 点検M3：「✓ 入れました」だけでは、位置しか入らなかったのか全部入ったのか読めなかった */
       if(sNow&&sNow.club) p.push('番手 <b>'+esc(sNow.club)+'</b>');
@@ -1110,16 +1137,28 @@ function holeAutoBody(h, hi){
     if(c.st==='ok') return '<div class="vrow" style="display:block"><div style="display:flex; align-items:center; gap:8px">'+head
       +'<span style="color:var(--accent); font-weight:800; flex:1; min-width:0">✓ '+(sIdx>=0?(sIdx+1):(c.no|0))+'打目に入っています</span>'+backBtn('unApproveAuto','戻す')+'</div>'+info+'</div>';
     if(c.st==='no') return '<div class="vrow" style="display:block; opacity:.65"><div style="display:flex; align-items:center; gap:8px">'+head
-      +'<span class="muted" style="font-weight:800; flex:1; min-width:0">使いません</span>'+backBtn('unDismissAuto','戻す')+'</div>'+info+'</div>';
+      /* ★v3.25 点検#9：同じ節に意味が反対の「戻す」が並んでいた（ショットから外す／使わないを取り消す） */
+      +'<span class="muted" style="font-weight:800; flex:1; min-width:0">使いません</span>'+backBtn('unDismissAuto','使う')+'</div>'+info+'</div>';
     return '<div class="vrow" style="display:block"><div>'+head+'</div>'+info
       +'<div class="fix2" style="margin-top:7px">'
         +'<button type="button" class="ghostbtn" style="border-color:var(--accent); color:var(--accent)" onclick="approveAuto(&#39;'+esc(c.id)+'&#39;)">'+(c.no|0)+'打目に入れる</button>'
         +'<button type="button" class="ghostbtn" onclick="dismissAuto(&#39;'+esc(c.id)+'&#39;)">使わない</button></div></div>'; }).join('');
   var newN=l.filter(function(c){ return c.st==='new'; }).length;
   /* ★v3.22 点検M5：「グリーン座標が未登録」を候補1件ごとに繰り返していた。節の先頭に1回だけ出し、登録する道も付ける */
-  var gWarn=g?'':'<div class="sm" style="color:var(--amber); line-height:1.5; margin:0 0 7px">このホールは<b>グリーン座標が未登録</b>です。このまま入れると残り距離は入りません。'
+  /* ★v3.25 点検#3：案内どおりグリーンを登録すると、その案内文がまるごと消えていた（g が真になると出さないため）。
+     残り距離は自動では入らないので、「戻す→もう一度入れる」の道だけ分からなくなる。
+     残り距離が空のまま入っている打があるうちは、グリーンの有無に関わらず直し方を出す */
+  var needFix=l.some(function(c){ if(c.st!=='ok')return false;
+    var s=autoShotOf(h,c); return !!(s && s.pos && s.yard==null); });
+  var gWarn=!g
+    ? ('<div class="sm" style="color:var(--amber); line-height:1.5; margin:0 0 7px">このホールは<b>グリーン座標が未登録</b>です。このまま入れると残り距離は入りません。'
       +'<button type="button" class="ghostbtn" style="margin-top:6px; border-color:var(--amber); color:var(--amber)" onclick="openHoleFix()">📐 地図の修正を開いてグリーンを登録する</button>'
-      +'<div class="sm muted" style="margin-top:4px">先に入れてしまっても、あとで「戻す」→もう一度入れれば残り距離が入ります。</div></div>';
+      +'<div class="sm muted" style="margin-top:4px">先に入れてしまっても、あとで「戻す」→もう一度入れれば残り距離が入ります。</div></div>')
+    : (needFix
+      ? ('<div class="sm" style="color:var(--amber); line-height:1.5; margin:0 0 7px"><b>残り距離が入っていない打があります。</b>'
+        +'グリーン座標は登録済みなので、その打の「<b>戻す</b>」を押してから、もう一度「<b>入れる</b>」を押すと残り距離が入ります。'
+        +'<div class="sm muted" style="margin-top:4px">残り距離は、プルダウンから手で選んでも構いません。</div></div>')
+      : '');
   return '<div class="sm muted" style="margin:0 0 6px; line-height:1.5">時計のボタンで押した打点です。取り込んだときに<b>そのままショットへ入れて</b>あります（位置・番手'+(g?'・グリーンまでの残り':'')+'）。<b>飛距離</b>は前後の打点から計算し直しています。すでに入れてあった値は上書きしていません。<br>打がずれているときは、ショット欄の <b>▲▼</b> で順序を入れ替えてください。</div>'
     +gWarn
     +(newN>1?('<button type="button" class="ghostbtn" style="margin:0 0 9px; border-color:var(--accent); color:var(--accent)" onclick="approveAutoHole('+hi+')">入っていない'+newN+'件をまとめて入れる</button>'):'')
@@ -1141,11 +1180,18 @@ function holeSwingBody(h, hi){
     if(c.acc!=null) p.push('±'+Math.round(c.acc)+'m');
     if(c.peak!=null) p.push('強さ '+Math.round(c.peak));
     var info='<div class="sm muted" style="margin-top:3px; line-height:1.5">'+p.join('　／　')+'</div>';
-    var backBtn='<button type="button" class="pr1" style="min-height:44px; padding:8px 14px; font-size:13px; margin-left:auto; flex:0 0 auto; white-space:nowrap" onclick="unDismissSwing(&#39;'+esc(c.id)+'&#39;)">戻す</button>';
-    if(c.st==='ok') return '<div class="vrow" style="display:block"><div style="display:flex; align-items:center; gap:8px"><b style="white-space:nowrap">候補</b>'
-      +'<span style="color:var(--accent); font-weight:800; flex:1; min-width:0">✓ 1打として足しました</span></div>'+info+'</div>';
+    var backBtn='<button type="button" class="pr1" style="min-height:44px; padding:8px 14px; font-size:13px; margin-left:auto; flex:0 0 auto; white-space:nowrap" onclick="unDismissSwing(&#39;'+esc(c.id)+'&#39;)">使う</button>';
+    /* ★v3.25 点検#2（Critical）：足したあとの行にボタンが1つも無く、戻す道が断たれていた。
+       しかも、足した打をショット欄の ✕ で消しても「✓ 1打として足しました」のまま＝画面が嘘をついた。
+       時計の打点側には同じ場面に「戻す」がある（v3.22 点検C2）のに、新しい方で同じ穴を開け直していた */
+    if(c.st==='ok'){
+      var sw=swingShotOf(c);
+      return '<div class="vrow" style="display:block"><div style="display:flex; align-items:center; gap:8px"><b style="white-space:nowrap">候補</b>'
+        +'<span style="color:var(--accent); font-weight:800; flex:1; min-width:0">'
+        +(sw?('✓ '+(swingShotNo(c)||'')+'打目として足しました'):'<span style="color:var(--amber)">足した打は消されています</span>')+'</span>'
+        +'<button type="button" class="pr1" style="min-height:44px; padding:8px 14px; font-size:13px; margin-left:auto; flex:0 0 auto; white-space:nowrap" onclick="unApplySwing(&#39;'+esc(c.id)+'&#39;)">戻す</button></div>'+info+'</div>'; }
     if(c.st==='no') return '<div class="vrow" style="display:block; opacity:.65"><div style="display:flex; align-items:center; gap:8px"><b style="white-space:nowrap">候補</b>'
-      +'<span class="muted" style="font-weight:800; flex:1; min-width:0">使いません</span>'+backBtn+'</div>'+info+'</div>';
+      +'<span class="muted" style="font-weight:800; flex:1; min-width:0">使いません</span>'+backBtn+'</div>'+info+'</div>';  /* ラベルは下の backBtn で「使う」 */
     return '<div class="vrow" style="display:block"><div><b>候補</b></div>'+info
       +'<div class="fix2" style="margin-top:7px">'
         +'<button type="button" class="ghostbtn" style="border-color:var(--accent); color:var(--accent)" onclick="applySwing(&#39;'+esc(c.id)+'&#39;)">1打として足す</button>'
@@ -1164,9 +1210,42 @@ function applySwing(id){ var c=swingById(id); if(!c||c.st!=='new')return;
   s.pos={ lat:+(+c.pos.lat).toFixed(6), lng:+(+c.pos.lng).toFixed(6) };
   if(c.acc!=null) s.pos.acc=Math.round(c.acc);
   if(c.t!=null) s.pos.t=c.t;
-  s.src='watch'; s.wid=c.id;
+  /* ★v3.25 点検#10：ここで src='watch' だけ付けると、凡例の「時計で押した」になってしまう。
+     ボタンは押されていないので、auto の印も付けて ⟳ で見分けられるようにする */
+  s.src='watch'; s.auto=true; s.wid=c.id;
   h.owner.through.shots.push(s);
   recalcCarry(h); c.st='ok'; save(); render(); }
+/* 足した打を探す。ショット欄の ✕ で消されていれば null */
+function swingShotOf(c){ var r=S.round, h=r&&r.holes[c.hi];
+  var a=(h&&h.owner&&h.owner.through&&h.owner.through.shots)||[];
+  for(var i=0;i<a.length;i++){ if(a[i]&&a[i].wid===c.id) return a[i]; }
+  return null; }
+function swingShotNo(c){ var r=S.round, h=r&&r.holes[c.hi];
+  var a=(h&&h.owner&&h.owner.through&&h.owner.through.shots)||[];
+  for(var i=0;i<a.length;i++){ if(a[i]&&a[i].wid===c.id) return i+1; }
+  return 0; }
+/* ★v3.25 点検#2（Critical）：足したのを取り消す。
+   足した打に何も入れていなければ行ごと消し、番手・結果・メモが入っていれば位置だけ消して行は残す
+   （手で入れたものを巻き添えにしない。unApproveAuto と同じ作法） */
+function unApplySwing(id){ var c=swingById(id); if(!c||c.st!=='ok')return;
+  var r=S.round, h=r&&r.holes[c.hi];
+  var a=(h&&h.owner&&h.owner.through&&h.owner.through.shots)||[];
+  var i=-1; for(var k=0;k<a.length;k++){ if(a[k]&&a[k].wid===id){ i=k; break; } }
+  if(i<0){ /* 足した打はもう消されている。候補だけ戻す */
+    if(!confirm('この候補を「まだ選んでいない」状態に戻します。\n（足した打は、すでに消されています）\n\nよろしいですか？')) return;
+    c.st='new'; save(); render(); return; }
+  var s=a[i];
+  var kara = !(s.club || s.lie || s.pen>0 || s.note || s.yard!=null
+    || (s.pre&&s.pre.length) || (s.post&&s.post.length) || (s.misc&&s.misc.length));
+  var canDel = kara && a.length>shotMin();
+  if(!confirm('この候補を「まだ選んでいない」状態に戻します。\n\n'
+    +(canDel ? ('足した '+(i+1)+'打目を消します。')
+      : (kara ? ('この打は消せないので（打が1つしか残りません）、位置だけ消します。')
+              : ('この打には番手・結果などが入っているので、<位置だけ>消して行は残します。')))
+    +'\n\nよろしいですか？')) return;
+  if(canDel) a.splice(i,1);
+  else { delete s.pos; delete s.src; delete s.auto; delete s.wid; }
+  recalcCarry(h); c.st='new'; save(); render(); }
 function dismissSwing(id){ var c=swingById(id); if(!c||c.st==='ok')return; c.st='no'; save(); render(); }
 function unDismissSwing(id){ var c=swingById(id); if(!c||c.st!=='no')return; c.st='new'; save(); render(); }
 function exportCSV(){ try{
@@ -2829,6 +2908,8 @@ function renderCourseEdit(){ const list=coursesEdit||[], ci=cmSel;
           <div class="sm muted" style="margin:2px; line-height:1.5">グリーンを1つも登録していなくても、各 9h の地図で衛星写真が出ます。</div>`
         :`<div class="sm muted" style="margin:2px; line-height:1.5">住所を入れて上のボタンを押すと、グリーン未登録でも衛星写真が出せます。「緯度,経度」（Googleマップで右クリック）でも構いません。<br>★ゴルフ場の<b style="color:var(--text)">名前では引けません</b>（住所の検索のため）。</div>`}</div>
     ${c.nines.length?c.nines.map((_,ni)=>nineBlock(ni)).join(''):'<div class="card"><div class="sm muted">この施設には 9h がありません。下の「＋ 9h を追加」から作ってください。</div></div>'}
+    <button class="ghostbtn" style="margin-top:12px; border-color:var(--accent); color:var(--accent); font-weight:800" onclick="hiOpen(${ci})">⌚ コース写真を作って時計へ送る</button>
+    <div class="sm muted" style="margin:4px 2px 0; line-height:1.5">このアプリで衛星写真をホールごとに1枚につなぎ、コースの座標と一緒に時計へ渡します（相棒アプリの画面を開く操作はありません）。Wi-Fi のあるところでどうぞ。</div>
     <button class="ghostbtn" style="margin-top:8px" onclick="cmAddNine(${ci})">＋ 9h（nine）を追加</button>
     <div style="height:24px"></div>`;
   $('topsub').textContent='コース編集';
@@ -3172,7 +3253,8 @@ function remLast(){ const a=shots(); if(a.length<=shotMin())return;
 function delShot(i){ const a=shots(); if(a.length<=shotMin())return;
   const s=a[i]||{}, lab=[s.club, (s.yard!=null?s.yard+'y':''), (s.pen>0?'ペナ+'+s.pen:s.lie)].filter(Boolean).join('・');
   if(!confirm((i+1)+'打目'+(lab?'（'+lab+'）':'')+'の記録を消しますか？\nクラブ・残り距離・結果・タグ・キーポイント・地図の位置も消えます。元には戻せません。')) return;
-  a.splice(i,1); save(); render(); }
+  /* ★v3.25 点検#4：消したあとに飛距離を計算し直していなかったので、前の打の実測が古いまま残っていた */
+  a.splice(i,1); try{ recalcCarry(H()); }catch(e){} save(); render(); }
 /* v3.18 古い打には misc が無い。読むときも書くときも必ずここを通す（勝手に配列を作っても保存の形は変わらない） */
 /* ★名前に注意：アプリ設定の tagArr(tags,'through.pre') とは別物。こちらは「1打の」タグ配列。
    同じ名前にすると設定画面のタグ編集が壊れる（v3.18 の開発中に実際に踏んだ） */
@@ -3283,8 +3365,8 @@ function stageContent(part){
   const canDel=arr.length>shotMin();
   /* ★v3.24（2026-12-05 松本さんの判断6）：時計の押し忘れで打がずれたときに、ここで並べ替えて直す。
      スコアカードと地図には出さず、ショット欄だけで分かるようにする（判断8） */
-  const moveBtns=(i)=>isT?(`<button class="delx" onclick="moveShot(${i},-1)" aria-label="${i+1}打目を1つ上へ" title="1つ上へ"${i>0?'':' disabled'}>▲</button>`
-    +`<button class="delx" onclick="moveShot(${i},1)" aria-label="${i+1}打目を1つ下へ" title="1つ下へ"${i<arr.length-1?'':' disabled'}>▼</button>`):'';
+  const moveBtns=(i)=>isT?(`<button class="delx movx" onclick="moveShot(${i},-1)" aria-label="${i+1}打目を1つ上へ" title="1つ上へ"${i>0?'':' disabled'}>▲</button>`
+    +`<button class="delx movx" onclick="moveShot(${i},1)" aria-label="${i+1}打目を1つ下へ" title="1つ下へ"${i<arr.length-1?'':' disabled'}>▼</button>`):'';
   const rightBtns=(i,s)=>`<span class="frt">${isT?autoBadge(i,s):''}${moveBtns(i)}`
     +`<button class="delx" onclick="delShot(${i})" aria-label="${i+1}打目を削除" title="${i+1}打目を削除"${canDel?'':' disabled'}>✕</button></span>`;
   const fromRow=(i,s)=>{
@@ -3330,8 +3412,17 @@ function stageContent(part){
      チップイン＝結果欄のライ／OK（寄せワン）＝パットの距離 0.5／意図＝「その他」のタグ、で記録する。 */
   /* ★v3.24 出どころの印の読み方。スマホではツールチップが出ないので、1行だけ文字で出す（v3.17 点検#3と同じ理由）。
      印が1つも付いていないホールでは出さない */
-  const srcLeg=arr.some(s=>shotSrc(s))
-    ? `<div class="sm muted" style="margin:0 2px 6px; line-height:1.5"><span class="ssrc watch">⌚</span> 時計で押した　<span class="ssrc gps">📡</span> このアプリのGPS　<span class="ssrc hand">✋</span> 手で置いた　（<b>✎</b>＝地図で手直し）</div>` : '';
+  /* ★v3.25 点検#6：印と意味が行末・行頭に分かれて読めなくなっていたので、項目ごとに折り返さない。
+     ★点検#7：▲▼ の意味がどこにも書かれていなかった（説明は ⌚ の節の中だけで、
+       そこは折りたたみの中かつ時計の記録があるホール限定。title はスマホで出ない） */
+  const nw=(s)=>`<span style="white-space:nowrap">${s}</span>`;
+  const srcLeg=isT ? `<div class="sm muted" style="margin:0 2px 6px; line-height:1.7">`
+    +(arr.some(s=>shotSrc(s))
+      ? [nw(`<span class="ssrc watch">時計</span> 時計で押した`), nw(`<span class="ssrc gps">GPS</span> このアプリのGPS`),
+         nw(`<span class="ssrc hand">手</span> 手で置いた`), nw(`<b>⟳</b>＝スイング検知から採用`), nw(`<b>✎</b>＝地図で手直し`)].join('　')+'<br>'
+      : '')
+    +(arr.length>1 ? nw(`<b>▲▼</b>＝打の順番を入れ替え`) : '')
+    +`</div>` : '';
   return `<h2>ショット</h2>${autoNote}${srcLeg}${apNote}${arr.map(row).join('')}
     <div class="addrow"><button class="add" onclick="addShot()">＋ 1打追加</button><button class="rem" onclick="remLast()" ${canDel?'':'disabled'}>△ 最後を消す</button></div>
     ${oldOutHtml(H())}`;
@@ -3530,7 +3621,7 @@ function holeMapBody(h, ro){
         +'<span class="cntbadge" style="flex:0 0 auto'+(on?'; color:var(--amber); border-color:var(--amber)':'')+'">'+s.n+'打目'+(on?'（選択中）':'')+'</span>'
         +'<span class="sm" style="flex:1">'+(s.s.club?esc(s.s.club):'<span class="muted">番手なし</span>')
         +(s.s.carry!=null?(' ・実測 '+s.s.carry+'y'):'')+'</span>'
-        +(ro?'':'<button class="ghostbtn" style="margin-top:0; flex:0 0 auto; width:auto; padding:8px 12px" onclick="clearShotPos('+s.i+')">位置を消す</button>')+'</div>'; }).join('')
+        +(ro?'':'<button class="ghostbtn" style="margin-top:0; flex:0 0 auto; width:auto; padding:8px 12px; min-height:44px" onclick="clearShotPos('+s.i+')">位置を消す</button>')+'</div>'; }).join('')
     : ('<div class="sm muted" style="margin-top:6px">'+(ro?'このホールにはショット位置がありません。'
         :'まだショット位置がありません。「📍 いまの場所で打った」を押すと、このホールの未記録のショットに今の位置が入ります。')+'</div>');
   return '<div class="mapwrap"><canvas id="gcv" role="img" aria-label="'+esc(hn+' '+h.holeNo+'番の航空写真。'
@@ -3998,13 +4089,19 @@ function shotSrc(s){
   if(s.src==='watch'||s.src==='gps'||s.src==='hand')return s.src;
   return s.pos?'hand':'';
 }
-var SRC_LABEL={ watch:['⌚','時計'], gps:['📡','このアプリのGPS'], hand:['✋','手'] };
+/* ★v3.25 点検#5：絵文字（⌚📡✋）をやめて文字にした。
+   絵文字は OS のカラー絵文字で描かれるので CSS の色が効かず、暗い背景に暗い時計・暗いアンテナが乗って潰れる。
+   ⌚ と 📡 は枠線もどちらも青で、屋外・直射日光では見分けられない */
+var SRC_LABEL={ watch:['時計','時計で押した'], gps:['GPS','このアプリのGPS'], hand:['手','手で置いた'] };
 function srcBadge(s){
   var k=shotSrc(s); if(!k)return '';
   var m=SRC_LABEL[k];
   /* 時計・GPS で入れたあと、地図で動かしたもの。もとの出どころは残したまま、手直しの印を足す（判断2） */
   var fix=(k!=='hand' && s.pos && s.pos.fix===true);
-  return '<span class="ssrc '+k+'" title="'+esc(m[1]+(fix?'（地図で手直し済み）':''))+'">'+m[0]+(fix?'✎':'')+'</span>';
+  /* ★v3.25 時計で「採用」したスイング検知の点。ボタンを押していないので、押した点と見分けられるようにする */
+  var au=(k==='watch' && s.auto===true);
+  return '<span class="ssrc '+k+'" title="'+esc(m[1]+(au?'（スイング検知から採用）':'')+(fix?'（地図で手直し済み）':''))+'">'
+    +m[0]+(au?'⟳':'')+(fix?'✎':'')+'</span>';
 }
 /* ★v3.24（判断6）：打の順序を入れ替える。時計の押し忘れで1打ずれたときに、ここで直す。
    時計の打点との対応は shot.wid で持っているので、並べ替えても取り違えない。 */
@@ -4017,7 +4114,12 @@ function moveShot(i,d){
 /* 実飛距離＝次のショット地点までの距離。最終打はグリーンまでの残りと区別がつかないので入れない */
 function recalcCarry(h){ try{ var all=nonPuttShots(h);
   all.forEach(function(a,i){ var b=all[i+1];
-    if(a&&a.pos&&b&&b.pos) a.carry=Math.round(geoY(a.pos,b.pos)); }); }catch(e){} }
+    if(!a||!a.pos)return;  /* 位置の無い打は触らない（古い記録の値を消さないため） */
+    if(b&&b.pos) a.carry=Math.round(geoY(a.pos,b.pos));
+    /* ★v3.25 点検#4：次の打点が無くなったのに、古い飛距離が残っていた。
+       ▲▼ で最後へ動かした打・途中の打を ✕ で消したあとの前の打が、実際と合わない数字を出す。
+       このアプリの carry は「その打から次の打点まで」なので、次が無ければ出せない＝消す */
+    else if(a.carry!=null) delete a.carry; }); }catch(e){} }
 function markShotHere(){
   if(!gps.pos){ alert('まだ位置が取れていません。空の見える場所で少しお待ちください。'); return; }
   var h=H(); OWN(); var all=nonPuttShots(h);
@@ -4783,7 +4885,7 @@ function renderGmap(){
         +'<span class="cntbadge" style="flex:0 0 auto'+(on?'; color:var(--amber); border-color:var(--amber)':'')+'">'+s.n+'打目'+(on?'（選択中）':'')+'</span>'
         +'<span class="sm" style="flex:1">'+(s.s.club?esc(s.s.club):'<span class="muted">番手なし</span>')
         +(s.s.carry!=null?(' ・実測 '+s.s.carry+'y'):'')+'</span>'
-        +'<button class="ghostbtn" style="margin-top:0; flex:0 0 auto; width:auto; padding:8px 12px" onclick="clearShotPos('+s.i+')">位置を消す</button></div>'; }).join('')
+        +'<button class="ghostbtn" style="margin-top:0; flex:0 0 auto; width:auto; padding:8px 12px; min-height:44px" onclick="clearShotPos('+s.i+')">位置を消す</button></div>'; }).join('')
     : '<div class="sm muted" style="margin-top:6px">まだショット位置がありません。「📍 いまの場所で打った」を押すと、このホールの未記録のショットに今の位置が入ります。</div>';
   var atFirst=prev?(gprev.i===0):(S.detailHole===0), atLast=prev?(gprev.i===8):(S.detailHole===17);
   var teePt=holeTeePt(h);
@@ -4893,6 +4995,233 @@ function renderGmap(){
 }
 /* ============ v3.10 ここまで ============ */
 
+/* ============ ★v3.25 コース写真を作って時計へ渡す（操作は PWA だけで完結する） ============
+   松本さんのご要望（2026-12-05／確認シート QVAVxzKTa1uu7qWkXh4yqw で確定）：
+     「操作するのは PWA のみ。裏で相棒アプリが動くのはよいが、相棒アプリを操作するのはゼロにしたい」
+   そこで PWA 側で ①コース座標 ②ホールごとの衛星写真 の両方を作り、**1本のファイルにまとめて**渡す。
+   相棒アプリは受け取ったら、そのまま時計へ送る（画面を開いてボタンを押す操作は無い）。
+
+   ★なぜ PWA が作れるのか：地理院タイルは CORS が通っているので、crossOrigin='anonymous' で読めば
+     canvas が汚れず toBlob('image/jpeg') が通る（2026-12-06 実測。18ホールで 1.6〜4.8秒）。
+   ★なぜ時計へ直接送らないのか：Bluetooth 越しの Wear Data Layer はネイティブ専用でブラウザからは入れない。
+   ★渡す形：中身は JSON だが **拡張子 .txt ／ MIME text/plain**。相棒アプリの受け取り口（ACTION_SEND）が
+     application/json と text/plain だけを受け、Web Share の「通常共有できる形式」にも text/plain はあるため。
+   ★既存の保存キー・スキーマは1つも変えていない（CLAUDE.md §12）。この画面は作って渡すだけで、記録に触れない。
+   ★写真の出どころは地理院タイル。出典の表示をこの画面と時計の地図に残す。
+
+   緯度経度 → 画素の変換（時計側と同じ式）:
+     px = (wx(経度) - x0) × scale ／ py = (wy(緯度) - y0) × scale                              */
+var hiS=null;        /* {ci, n1, n2, course, imgs, busy, msg, sec, bytes} */
+var hiTiles={};      /* 取得中・取得済みのタイル（作り終えたら捨てる） */
+var HI_MAX=640;      /* 時計の画面は426pxなので長辺はこれで足りる */
+var HI_Q=0.72;       /* JPEG の品質。相棒アプリ（HoleImages.kt）と同じ */
+
+function hiOpen(ci){
+  var c=(coursesEdit||[])[ci]; if(!c){ alert('施設が見つかりません'); return; }
+  var ns=[]; (c.nines||[]).forEach(function(n,i){ if(greensInfo(n)) ns.push(i); });
+  if(!ns.length) ns=[0];
+  hiS={ci:ci, n1:ns[0], n2:(ns[1]!=null?ns[1]:ns[0]), course:null, imgs:null, busy:false, msg:'', sec:0, bytes:0};
+  S.view='holeimg'; render();
+}
+function hiBack(){ hiFree(); hiS=null; S.view='courseEdit'; render(); }
+function hiFree(){ try{ (hiS&&hiS.imgs||[]).forEach(function(x){ URL.revokeObjectURL(x.url); }); }catch(e){} }
+function hiFac(){ return (coursesEdit||[])[hiS&&hiS.ci]; }
+function hiSetNine(which,v){ if(!hiS||hiS.busy)return; hiFree(); hiS[which]=+v; hiS.imgs=null; hiS.msg=''; render(); }
+
+/* 選んだ 9h×2 から、時計へ送るコースの形を作る（相棒アプリの Courses.buildAll と同じ形） */
+function hiCourse(){
+  var c=hiFac(); if(!c)return null;
+  var nis=[hiS.n1]; if(hiS.n2!==hiS.n1) nis.push(hiS.n2);
+  var holes=[], nines=[], h=1;
+  nis.forEach(function(ni){ var n=(c.nines||[])[ni]; if(!n)return; var from=h;
+    for(var i=0;i<9;i++){
+      var o={h:h};
+      if(n.pars&&n.pars[i]!=null) o.par=n.pars[i];
+      if(n.yards&&n.yards[i]!=null) o.yard=n.yards[i];
+      var g=n.greens&&n.greens[i], ga=null, gb=null;
+      if(g){ if(g.lat!=null){ ga={lat:+g.lat, lng:+g.lng}; }
+             else { var a=g.A||g.R, b=g.B||g.L;
+                    if(a&&a.lat!=null) ga={lat:+a.lat, lng:+a.lng};
+                    if(b&&b.lat!=null) gb={lat:+b.lat, lng:+b.lng}; } }
+      if(ga) o.green=ga;
+      if(gb) o.greenB=gb;
+      var t=n.tees&&n.tees[i];
+      if(t&&t.lat!=null) o.tee={lat:+t.lat, lng:+t.lng};
+      holes.push(o); h++; }
+    nines.push({name:n.name||'', startHole:nineStart(n.startHole)||from, from:from, count:9}); });
+  return {app:'100yd-sync-course', schema:2, name:c.name||'', nines:nines, holes:holes};
+}
+
+function hiTile(i,j){
+  var k=i+'_'+j; if(hiTiles[k]) return hiTiles[k];
+  var p=new Promise(function(res){
+    var im=new Image(); im.crossOrigin='anonymous';
+    im.onload=function(){ res(im); };
+    im.onerror=function(){ res(null); };   /* 取れないタイルは黒のまま（海・範囲外では普通に起きる） */
+    im.src='https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/'+TZ+'/'+i+'/'+j+'.jpg'; });
+  hiTiles[k]=p; return p;
+}
+function hiB64(blob){ return new Promise(function(res,rej){
+  var r=new FileReader();
+  r.onload=function(){ var s=String(r.result); res(s.slice(s.indexOf(',')+1)); };
+  r.onerror=function(){ rej(r.error); };
+  r.readAsDataURL(blob); }); }
+
+/* 1ホール分。ティーがあれば「ティー〜グリーン＋2割の余白」、無ければグリーンの周り300m四方 */
+function hiBuildOne(o){
+  var g=o.green; if(!g) return Promise.resolve(null);
+  var gx=wx(g.lng), gy=wy(g.lat), tee=o.tee||null;
+  var tx=tee?wx(tee.lng):gx, ty=tee?wy(tee.lat):gy;
+  var xs=[tx,gx], ys=[ty,gy];
+  if(o.greenB){ xs.push(wx(o.greenB.lng)); ys.push(wy(o.greenB.lat)); }
+  var mpp=mPerPx(g.lat), lenPx=Math.sqrt((gx-tx)*(gx-tx)+(gy-ty)*(gy-ty));
+  var mg=tee?Math.max(60/mpp, lenPx*0.2):(300/mpp);
+  var x0=Math.min.apply(null,xs)-mg, x1=Math.max.apply(null,xs)+mg;
+  var y0=Math.min.apply(null,ys)-mg, y1=Math.max.apply(null,ys)+mg;
+  var wPx=x1-x0, hPx=y1-y0;
+  if(!(wPx>1)||!(hPx>1)) return Promise.resolve(null);
+  var sc=Math.min(1, HI_MAX/Math.max(wPx,hPx));
+  var W=Math.max(1,Math.round(wPx*sc)), H=Math.max(1,Math.round(hPx*sc));
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  var cx=cv.getContext('2d'); cx.fillStyle='#0b0d10'; cx.fillRect(0,0,W,H);
+  var i0=Math.floor(x0/TS), i1=Math.floor(x1/TS), j0=Math.floor(y0/TS), j1=Math.floor(y1/TS);
+  var mx=Math.pow(2,TZ), jobs=[];
+  for(var i=i0;i<=i1;i++){ for(var j=j0;j<=j1;j++){
+    if(j<0||j>=mx) continue;
+    var ti=((i%mx)+mx)%mx;
+    (function(ii,jj,tt){ jobs.push(hiTile(tt,jj).then(function(im){ return {i:ii, j:jj, im:im}; })); })(i,j,ti);
+  } }
+  return Promise.all(jobs).then(function(got){
+    got.forEach(function(t){ if(!t.im)return;
+      /* 継ぎ目に線が残らないよう1px重ねる */
+      cx.drawImage(t.im, (t.i*TS-x0)*sc, (t.j*TS-y0)*sc, TS*sc+1, TS*sc+1); });
+    return new Promise(function(res){ cv.toBlob(function(b){ res(b); }, 'image/jpeg', HI_Q); });
+  }).then(function(blob){
+    if(!blob) return null;
+    return hiB64(blob).then(function(b64){
+      return {h:o.h, w:W, hpx:H, tee:!!tee, bytes:blob.size, url:URL.createObjectURL(blob), b64:b64,
+              meta:{h:o.h, z:TZ, x0:x0, y0:y0, scale:sc, w:W, hpx:H}}; }); });
+}
+
+function hiStart(){
+  if(!hiS||hiS.busy) return;
+  var co=hiCourse();
+  if(!co||!co.holes.length){ alert('ホールがありません。'); return; }
+  if(!co.holes.filter(function(o){return !!o.green;}).length){
+    alert('グリーン座標が1つも登録されていません。\n先にコースマスターの「🛰 グリーン座標を読み込む」か、地図での登録をお願いします。'); return; }
+  hiFree(); hiS.imgs=null; hiS.msg=''; hiS.course=co; hiS.busy=true; hiTiles={}; render();
+  var t0=Date.now(), out=[], idx=0;
+  function prog(s){ var el=document.getElementById('hiprog'); if(el) el.textContent=s; }
+  function done(){
+    hiS.imgs=out; hiS.busy=false;
+    hiS.sec=Math.round((Date.now()-t0)/100)/10;
+    hiS.bytes=out.reduce(function(a,b){ return a+b.bytes; },0);
+    hiTiles={};   /* タイルは持ち続けない（端末のメモリを空ける） */
+    render();
+  }
+  function next(){
+    if(idx>=co.holes.length){ done(); return; }
+    var o=co.holes[idx++];
+    prog(o.h+'番ホールの写真を作っています…（'+out.length+'／'+co.holes.length+'）');
+    hiBuildOne(o).then(function(r){ if(r) out.push(r); next(); })
+                 .catch(function(){ next(); });
+  }
+  next();
+}
+
+function hiFileName(){ return 'watchpack-'+todayStr()+'.txt'; }
+function hiPackText(){
+  return JSON.stringify({ app:'100yd-sync-watch-pack', schema:1, at:new Date().toISOString(),
+    name:(hiS.course&&hiS.course.name)||'', course:hiS.course,
+    images:hiS.imgs.map(function(x){ return {h:x.h, meta:x.meta, jpg:x.b64}; }) });
+}
+function hiShare(){
+  if(!hiS||!hiS.imgs||!hiS.imgs.length) return;
+  var f=null;
+  try{ f=new File([hiPackText()], hiFileName(), {type:'text/plain'}); }catch(e){ f=null; }
+  if(f && navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
+    navigator.share({files:[f], title:'コース写真（時計へ）'})
+      .then(function(){ hiS.msg='渡しました。相棒アプリが受け取ると、そのまま時計へ送ります。'; render(); })
+      .catch(function(e){ if(e&&e.name==='AbortError') return;
+        hiS.msg='共有できませんでした（'+((e&&e.name)||'不明')+'）。下の「ファイルに保存」からお渡しください。'; render(); });
+  }else{
+    hiS.msg='この端末のブラウザでは共有が使えませんでした。下の「ファイルに保存」からお渡しください。'; render();
+  }
+}
+function hiSave(){
+  if(!hiS||!hiS.imgs||!hiS.imgs.length) return;
+  try{
+    var b=new Blob([hiPackText()],{type:'text/plain'}), u=URL.createObjectURL(b);
+    var a=document.createElement('a'); a.href=u; a.download=hiFileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try{ URL.revokeObjectURL(u); }catch(e){} }, 8000);
+    hiS.msg='ファイルに保存しました。相棒アプリの「コースを取り込む」から選んでください。'; render();
+  }catch(e){ hiS.msg='保存できませんでした。'; render(); }
+}
+
+function renderHoleImg(){
+  var c=hiFac();
+  if(!c||!hiS){ S.view='courses'; render(); return; }
+  var nines=c.nines||[];
+  var opt=function(sel){ return nines.map(function(n,i){
+      var gi=greensInfo(n), ti=teesInfo(n);
+      return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(n.name||('9h'+(i+1)))
+        +'（⛳'+(gi?gi.cnt:0)+'/9・🍵'+(ti?ti.cnt:0)+'/9）</option>'; }).join(''); };
+  var co=hiS.course||hiCourse();
+  var withG=co?co.holes.filter(function(o){return !!o.green;}).length:0;
+  var withT=co?co.holes.filter(function(o){return !!o.tee;}).length:0;
+  var tot=co?co.holes.length:0;
+  var imgs=hiS.imgs;
+
+  var head=`<div class="backbar"><button class="backbtn" onclick="hiBack()">‹ コース編集</button><div class="sp"></div><div class="sm muted">コース写真</div></div>
+    <div class="card" style="border-color:var(--accent); background:rgba(79,140,255,.06)"><div class="sm">
+      時計はラウンド中に写真を取りに行けないので、<b>先に作って渡しておきます</b>。
+      作るのはこのアプリ（PWA）です。<b>相棒アプリの画面を開く必要はありません</b>——渡すと、そのまま時計へ送られます。
+      <br>Wi-Fi のあるところでどうぞ（地理院の衛星写真を取りに行きます）。</div></div>`;
+
+  var pick=`<div class="card">
+      <div style="font-weight:800; margin-bottom:6px">${esc(c.name||'（施設名未設定）')}</div>
+      <div class="setline"><span class="slab">前半9h</span><select ${hiS.busy?'disabled':''} onchange="hiSetNine('n1',this.value)">${opt(hiS.n1)}</select></div>
+      <div class="setline"><span class="slab">後半9h</span><select ${hiS.busy?'disabled':''} onchange="hiSetNine('n2',this.value)">${opt(hiS.n2)}</select></div>
+      <div class="sm ${withG?'':'cmwarn'}" style="margin:4px 2px; font-weight:700; ${withG?'color:var(--good)':''}">
+        ⛳ グリーン座標 ${withG}/${tot}　🍵 ティー座標 ${withT}/${tot}</div>
+      <div class="sm muted" style="margin:0 2px 8px; line-height:1.5">
+        ${withG?'':'グリーン座標が無いホールの写真は作れません。<br>'}
+        ティーがあるホールは「ティーが下・グリーンが上」に向きます。無いホールはグリーンの周り300m四方を切り出します（北が上）。</div>
+      <button class="ghostbtn" style="border-color:var(--accent); color:var(--accent); font-weight:800" ${hiS.busy?'disabled':''} onclick="hiStart()">
+        ${imgs?'↺ 作り直す':'🛰 '+tot+'ホール分の写真を作る'}</button>
+      <div class="sm" id="hiprog" style="margin:8px 2px 0; font-weight:700; min-height:1.2em">${hiS.busy?'準備しています…':''}</div>
+    </div>`;
+
+  var grid='';
+  if(imgs && imgs.length){
+    var cells=imgs.map(function(x){
+      return `<div style="flex:0 0 auto; width:104px">
+        <img src="${x.url}" alt="${x.h}番ホール" style="width:104px; height:104px; object-fit:cover; border-radius:8px; border:1px solid var(--line); background:#0b0d10">
+        <div class="sm" style="text-align:center; font-weight:700; margin-top:2px">${x.h}${x.tee?'':' <span class="muted" style="font-weight:400">北↑</span>'}</div>
+        <div class="sm muted" style="text-align:center">${Math.round(x.bytes/1024)}KB</div></div>`; }).join('');
+    var miss=tot-imgs.length;
+    grid=`<div class="card">
+      <div style="font-weight:800; margin-bottom:2px">できた写真（${imgs.length}枚）</div>
+      <div class="sm muted" style="margin-bottom:8px">${hiS.sec}秒・合計 ${Math.round(hiS.bytes/1024)}KB${miss>0?'／座標が無い '+miss+'ホールは作れませんでした':''}<br>ホールが写真からはみ出していないか、ここで確かめてください。</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px">${cells}</div>
+      <div class="sm muted" style="margin-top:8px">出典：地理院タイル（seamlessphoto）</div></div>
+    <div class="card">
+      <button class="ghostbtn" style="border-color:var(--accent); color:var(--accent); font-weight:800" onclick="hiShare()">⌚ 時計へ送る（相棒アプリへ渡す）</button>
+      <button class="ghostbtn" style="margin-top:8px" onclick="hiSave()">💾 ファイルに保存（共有が使えないとき）</button>
+      <div class="sm muted" style="margin-top:8px; line-height:1.5">共有シートで「<b>100yd 相棒</b>」を選んでください。コースの座標と写真を1本にまとめて渡すので、相棒アプリ側の操作はありません。</div>
+      ${hiS.msg?'<div class="sm" style="margin-top:8px; font-weight:700; color:var(--good)">'+esc(hiS.msg)+'</div>':''}
+    </div>`;
+  }else if(hiS.msg){
+    grid='<div class="card"><div class="sm" style="font-weight:700">'+esc(hiS.msg)+'</div></div>';
+  }
+
+  $('app').innerHTML=head+pick+grid+'<div style="height:24px"></div>';
+  $('topsub').textContent='コース写真';
+  $('topbtns').innerHTML='';
+}
+/* ============ v3.25 ここまで ============ */
+
 /* ============ ルート ============ */
 let _lastView=null, _lastHole=null;
 function render(){
@@ -4910,6 +5239,7 @@ function render(){
   else if(S.view==='appset') renderAppSettings();
   else if(S.view==='courses') renderCourses();
   else if(S.view==='courseEdit') renderCourseEdit();
+  else if(S.view==='holeimg') renderHoleImg();
   else if(S.view==='cmphoto') renderCmPhoto();
   else if(S.view==='watchimp') renderWatchImport();
   else if(S.view==='auditlist') renderAuditList();
