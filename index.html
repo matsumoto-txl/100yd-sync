@@ -49,7 +49,7 @@
   .btn3 .ghostbtn:disabled{ opacity:.4; }
 
   select{ appearance:none; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:9px;
-    padding:9px 24px 9px 10px; font-size:15px; font-weight:800; cursor:pointer;
+    padding:9px 24px 9px 10px; font-size:15px; font-weight:800; cursor:pointer; min-height:44px;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%239aa0aa' stroke-width='1.6'/></svg>");
     background-repeat:no-repeat; background-position:right 8px center; }
   textarea{ width:100%; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:10px; font-size:15px; font-family:inherit; line-height:1.5; resize:vertical; min-height:48px; }
@@ -451,8 +451,8 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.27';
-const APP_BUILD='2026-12-06';/*v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
+const APP_VERSION='3.29';
+const APP_BUILD='2026-12-06';/*v3.29 更新の確認の UI 点検（ui-checker）から直した：①「更新する」を押しても waiting が消えていると画面が1ドットも変わらなかった（Critical）→押した合図・当たらなかったときの言葉・読み込み直しが来ないときの保険を付けた ②更新バーが「新しい版があります」なのにアプリ設定が「最新です」のまま残る食い違い→バーを出すときに結果欄も揃える＋確認した時刻を出す ③「本体だけ古い」の判定を、画面の APP_VERSION との比較から、端末の中だけで完結する比較（キャッシュの名前 と キャッシュ内 index.html の版）に変えた＋取り直しても消えないときは版番号の付け違いとして別の言葉を出す ④「最新です」と「確認できませんでした」を同じ文に並べない・原因を決めつけない・「Service Worker」の語を利用者向けの文から外した ⑤押している間ボタンを「確認中…」にして無効化・取り直しの残り秒数を出す ⑥取り直したあと読み込み直しても結果が残るようにした ⑦「本体を入れ直す」→「アプリのファイルを取り直す」、手順の見出し→「ホーム画面のアイコンを置き直す」に改名 ⑧「記録は消えません」を手順の最後から見出しの直下へ ⑨手順①にその場で書き出せるボタン ⑩バックアップを押したら書き出した時刻を出す ⑪読み込み直しで消えるアプリ設定の未保存を確認する ⑫例外の英文を小さい添え字へ ⑬ホームのフッタの版表示から1タップで来られるようにした ⑭取り込み中の待ち時間を4秒→8秒／v3.28 更新が降りてこない件を直した。原因は Service Worker の install が ASSETS を HTTP キャッシュから取っていたこと（GitHub Pages は index.html に max-age=600 を付ける）。前の版を取ってから10分以内に次の版を出すと、新しいキャッシュに古い index.html が入り、SW は最新・中身は古い状態で固まる＝更新バーが二度と出ない（2026-12-05 に発生。transferSize=0 を実測）。install を cache:'reload' にして根を断ち、アプリ設定に「🔄 更新を確認する」ボタンを足した（押せば必ず結果が出る：最新です／新しい版があります／本体だけ古い→入れ直す／確認できませんでした）。前面に戻ったときと1時間ごとに自動でも確認する（ラウンド中と取り込み中はしない）。当たるのは従来どおり「更新する」を押したときだけ＝同意制は変えていない。固まった端末を再インストールせずに直す「本体を入れ直す」（SW の REFRESH_ASSETS。触るのは本体のキャッシュだけで、地図タイル・共有の一時置き場・記録には触らない）と、それでも駄目なときのホーム画面の入れ直し手順を足した。保存キーとスキーマは変えていない／v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
 const NS='golf.v2.';
@@ -2330,7 +2330,8 @@ function renderHome(){
     <h2>設定</h2>
     <button class="ghostbtn" onclick="openAppSettings()">⚙ アプリ設定（名前・単位・番手・タグ）</button>
     ${legacyRounds().length?`<h2>旧データ点検</h2><button class="ghostbtn" onclick="openAuditList()">🔍 以前の記録（元データ）を確認</button>`:''}
-    <p class="sm muted center" style="margin-top:22px; padding-bottom:6px">100yd Sync <b>v${APP_VERSION}</b> ・ ${APP_BUILD}</p>`;
+    <!-- ★v3.29 点検#13：更新の確認まで5タップかかっていた。ここから1タップで行けるようにする -->
+    <p class="sm muted center" style="margin-top:22px; padding-bottom:6px; cursor:pointer" onclick="openVerSection()">100yd Sync <b>v${APP_VERSION}</b> ・ ${APP_BUILD} <span style="opacity:.75">・ 更新を確認 ›</span></p>`;
   $('topsub').textContent='ホーム'; $('topbtns').innerHTML='';
 }
 function resume(id){ const r=DB.round(id); if(!r)return; S.round=r; S.half=0; S.view='card'; render(); refreshClipCounts(); }
@@ -2613,7 +2614,20 @@ function renderAppSettings(){
   const secVer=`<div class="card">
       <div style="font-weight:800; font-size:17px">100yd Sync v${APP_VERSION}</div>
       <div class="sm muted" style="margin-top:2px">ビルド日：${APP_BUILD}</div>
-      <div class="sm muted" style="margin-top:8px">この番号が変わっていれば、更新が反映されています。更新は「新しいバージョンがあります」→「更新する」で適用されます。</div></div>`;
+      <div style="display:flex; gap:8px; margin-top:10px"><button class="ghostbtn" id="upbtn" style="flex:0 0 auto; width:auto; padding:11px 18px" onclick="checkUpdate()">🔄 更新を確認する</button></div>
+      <div id="upresult">${upResultHtml()}</div>
+      <div class="sm muted" style="margin-top:8px; line-height:1.6">この番号が変わっていれば、更新が反映されています。新しい版が見つかっても、<b>切り替わるのは「更新する」を押したときだけ</b>です（ラウンド中に勝手に切り替わることはありません）。</div>
+      <div class="sm" style="margin-top:10px; border-top:1px solid var(--line); padding-top:10px; line-height:1.7">
+        <!-- ★v3.29 点検#7：上のボタン（ファイルの取り直し）と名前が同じ「入れ直す」で紛らわしかったので改名 -->
+        <b>それでも直らないとき（ホーム画面のアイコンを置き直す）</b><br>
+        <!-- ★v3.29 点検#8：「記録は消えません」が手順のいちばん最後にあり、②の「削除」で手が止まる並びだった -->
+        <span style="color:var(--good)">※ <b>この手順で記録は消えません。</b>（2026-12-06 に実際に置き直して確認済み。ホーム画面のアプリは Chrome と同じ保存場所を使うためです）</span><br>
+        <span class="muted">ホーム画面のアイコンは、中身を更新しても作り直されません。共有の受け口のような「増えた口」は、置き直さないと出てこないことがあります。</span><br>
+        <b>① 先にバックアップ</b>…念のため、ここで書き出しておきます。<br>
+        <div style="margin:6px 0 8px"><button class="ghostbtn" style="width:auto; padding:9px 14px; font-size:14px" onclick="upBak()">📤 いますぐ書き出す</button></div>
+        <b>②</b> ホーム画面のアイコンを長押し →「削除」（アンインストール）。<span class="muted">（記録は残ります）</span><br>
+        <b>③</b> Chrome で <b>${location.origin+location.pathname}</b> を開く。<br>
+        <b>④</b> Chrome の ⋮ メニュー →「ホーム画面に追加」。</div></div>`;
   $('app').innerHTML=
     '<div class="sm muted" style="margin:0 2px 8px">各項目の見出しをタップで開閉できます（状態は端末に保存）。</div>'
     +asSec('nick','ニックネーム',secNick)
@@ -2879,7 +2893,8 @@ function renderCourses(){ const list=coursesEdit||[];
     return `<div class="card" style="margin-top:8px"><div class="frow" style="margin:0; align-items:center; gap:8px">
       <div style="flex:1; cursor:pointer" onclick="cmOpenFac(${ci})"><div style="font-weight:800">${esc(c.name||'（施設名未設定）')}</div><div class="sm muted">${sub}</div>${cov}</div>
       <button class="ghostbtn" style="flex:0 0 auto; width:auto; padding:8px 12px" onclick="cmOpenFac(${ci})">編集 ›</button>
-      <button class="trash" style="min-width:40px" onclick="cmDelFac(${ci})">✕</button></div></div>`; };
+      <button class="trash" style="min-width:40px" onclick="cmDelFac(${ci})">✕</button></div>
+      ${st.g>0?`<button class="ghostbtn" style="margin-top:8px; border-color:var(--accent); color:var(--accent); font-weight:800" onclick="hiOpen(${ci})">⌚ コース写真を作って時計へ送る</button>`:''}</div>`; };
   $('app').innerHTML=`
     <div class="card" style="border-color:var(--accent); background:rgba(79,140,255,.06)"><div class="sm">施設（コース）ごとに 9h を束ねて保存します（<b>18h=2・27h=3・36h=4</b>）。施設をタップすると 9h の編集に入ります。<b>過去のラウンド記録には影響しません</b>。</div></div>
     <div class="frow" style="gap:8px; margin:0 0 4px"><button class="ghostbtn" style="flex:1" onclick="cmImportFile()">📥 JSONから取り込み</button><button class="ghostbtn" style="flex:1" onclick="cmExportFile()">📤 JSONで書き出し</button></div>
@@ -5057,16 +5072,25 @@ var hiTiles={};      /* 取得中・取得済みのタイル（作り終えた�
 var HI_MAX=640;      /* 時計の画面は426pxなので長辺はこれで足りる */
 var HI_Q=0.72;       /* JPEG の品質。相棒アプリ（HoleImages.kt）と同じ */
 
+/* ★点検10・11：入口はコースマスター一覧と施設編集の2か所。
+   どちらから来たかと、そのときのスクロール位置を覚えて、戻ったら同じ場所に戻す */
+function hiScrollTop(){ try{ var w=document.querySelector('.wrap'); return w?w.scrollTop:(window.scrollY||0); }catch(e){ return 0; } }
 function hiOpen(ci){
   var c=(coursesEdit||[])[ci]; if(!c){ alert('施設が見つかりません'); return; }
-  hiS={ci:ci, course:null, imgs:null, busy:false, msg:'', sec:0, bytes:0};
+  var from=(S.view==='courseEdit')?'courseEdit':'courses';
+  if(from==='courseEdit' && cmSel==null) from='courses';
+  hiS={ci:ci, from:from, backTop:hiScrollTop(), course:null, imgs:null, busy:false, msg:'', sec:0, bytes:0};
   S.view='holeimg'; render();
 }
 function hiBack(){
   /* ★点検9：作っている途中で戻ると、作りかけが黙って消える。先に確かめる */
   if(hiS&&hiS.busy&&!confirm('写真を作っている途中です。やめて戻りますか？\n（作りかけは破棄されます）')) return;
+  var to=(hiS&&hiS.from)||'courseEdit', top=(hiS&&hiS.backTop)||0;
   if(hiS) hiS.run=null;
-  hiFree(); hiS=null; S.view='courseEdit'; render(); }
+  hiFree(); hiS=null; S.view=to; render();
+  /* 開いた場所へ戻す（施設編集は縦に長く、入口まで数千px スクロールし直しになるため） */
+  try{ requestAnimationFrame(function(){ var w=document.querySelector('.wrap');
+    if(w) w.scrollTop=top; else window.scrollTo(0,top); }); }catch(e){} }
 function hiBig(h){ if(!hiS)return; hiS.big=(hiS.big===h?null:h); render(); }
 function hiFree(){ try{ (hiS&&hiS.imgs||[]).forEach(function(x){ URL.revokeObjectURL(x.url); }); }catch(e){} }
 function hiFac(){ return (coursesEdit||[])[hiS&&hiS.ci]; }
@@ -5453,20 +5477,200 @@ if(location.search.indexOf('shared=1')>=0){
    共有で受け取った記録（SHARE キャッシュからは既に消してある）が失われていた。その間は出さない */
 function showUpdate(reg){ window.__updateReg=reg;
   if(S && S.view==='watchimp'){ window.__updatePend=reg; return; }
+  /* ★v3.29 点検#2：バーが「新しいバージョンがあります」と言っているのに、
+     アプリ設定の結果欄が「最新です」のまま残ることがあった。画面が食い違わないよう揃える */
+  setUp('new','<b>新しいバージョンがあります。</b><br>「更新する」を押すと切り替わります。<b>記録は消えません。</b>');
   const b=document.getElementById('updatebar'); if(b)b.style.display='block'; }
-function doUpdate(){ const reg=window.__updateReg; if(reg&&reg.waiting){ reg.waiting.postMessage({type:'SKIP_WAITING'}); } }
+/* ★v3.29 点検#1（Critical）：waiting が消えていると、押しても画面が1ドットも変わらなかった。
+   押した合図・当たらなかったときの言葉・読み込み直しが来ないときの逃げ道を付ける */
+function doUpdate(){
+  const reg=window.__updateReg;
+  if(!(reg&&reg.waiting)){
+    setUp('err','切り替えられませんでした。<br>もう一度「🔄 更新を確認する」を押してください。');
+    alertIfNoBox('切り替えられませんでした。アプリ設定の「バージョン情報」から、もう一度「更新を確認する」を押してください。');
+    return; }
+  if(!upUnsavedOK()) return;
+  setUp('wait','切り替えています…');
+  try{ const bt=document.querySelector('#updatebar button:last-child');
+    if(bt){ bt.textContent='切り替えています…'; bt.disabled=true; bt.style.opacity='.6'; } }catch(e){}
+  reg.waiting.postMessage({type:'SKIP_WAITING'});
+  /* 通常は controllerchange で読み込み直す。来ないときのための保険 */
+  setTimeout(function(){ if(!window.__swReloaded){ window.__swReloaded=true; location.reload(); } }, 6000);
+}
+/* 結果欄が画面に無いとき（更新バーから押したとき等）だけ、言葉を出す */
+function alertIfNoBox(msg){ if(!document.getElementById('upresult')) alert(msg); }
+/* ★v3.29 点検#11：読み込み直しで、アプリ設定の直しかけが黙って消えていた */
+function upUnsavedOK(){ try{
+    if(!(S&&S.view==='appset')) return true;
+    if(typeof appset==='undefined'||!appset) return true;
+    if(JSON.stringify(appset)===JSON.stringify(DB.settings())) return true;
+    return confirm('アプリ設定に、まだ「保存」していない変更があります。\nこのまま進むと、その変更は失われます。\n（★ラウンドの記録には影響しません）\n\n進みますか？');
+  }catch(e){ return true; } }
+
+/* ===== ★v3.28 更新の確認（アプリ設定の「🔄 更新を確認する」）=====
+   これまでは reg.update() をこちらから呼ぶところが一つも無く、ブラウザが sw.js を
+   取りに行くのを待つだけだった。さらに install が HTTP キャッシュから古い index.html を
+   拾うと「SW は最新・中身は古い」で固まり、更新バーが二度と出なくなる（sw.js の ★v3.28 参照）。
+   ★押しても何も起きない、を作らない。どの道を通っても必ず結果を1つ出す。
+   ★当てるのは従来どおり「更新する」を押したときだけ（同意制は変えない）。 */
+/* ★var で宣言する。この下の register() より前に render() が走るため、let だと
+   アプリ設定の画面を開いた状態で読み込み直したときに未初期化で落ちる */
+var upKind='', upMsg='', upBusy=false, lastUpCheck=0, upAt='', upBakAt='';
+function upHM(){ const d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function upResultHtml(){
+  /* 書き出しただけのとき（まだ確認を押していないとき）も、その1行は出す */
+  if(!upMsg && !upBakAt) return '';
+  const col = !upMsg ? 'var(--muted)' : (upKind==='new' ? '#4f8cff' : (upKind==='ok' ? '#3aa76d' : (upKind==='wait' ? 'var(--muted)' : '#e0a33c')));
+  let btn='';
+  /* ★v3.29 点検#16：主の操作は塗りつぶしにして、バックアップと見分ける */
+  const bs='flex:1; font-size:14px; padding:12px 6px';
+  const main=bs+'; background:var(--accent); border-color:var(--accent); color:#fff';
+  const warn=bs+'; background:#e0a33c; border-color:#e0a33c; color:#1b1d22';
+  const bak='<button class="ghostbtn" style="'+bs+'" onclick="upBak()">先にバックアップ</button>';
+  if(upKind==='new') btn='<div style="display:flex; gap:8px; margin-top:10px">'+bak+'<button class="ghostbtn" style="'+main+'" onclick="doUpdate()">更新する</button></div>';
+  if(upKind==='stale') btn='<div style="display:flex; gap:8px; margin-top:10px">'+bak+'<button class="ghostbtn" style="'+warn+'" onclick="repairApp()">アプリのファイルを取り直す</button></div>';
+  /* ★v3.29 点検#2：いつの判定かが分かるように時刻を出す（古い結果を信じ込まないため） */
+  const at = (upAt && upKind!=='wait') ? '<div class="sm muted" style="margin-top:6px">'+upAt+' に確認</div>' : '';
+  /* ★v3.29 点検#10：バックアップは押しても無言だった */
+  const bk = upBakAt ? '<div class="sm muted" style="margin-top:6px">📤 '+upBakAt+' にバックアップを書き出しました（ダウンロードに保存されます）</div>' : '';
+  const body = upMsg ? '<div class="sm" style="line-height:1.65">'+upMsg+'</div>' : '';
+  return '<div style="margin-top:10px; padding:11px 12px; border-radius:10px; border:1px solid '+col+'; background:var(--surface2)">'
+       + body+btn+at+bk+'</div>';
+}
+function paintUp(){ const el=document.getElementById('upresult'); if(el) el.innerHTML=upResultHtml(); }
+function setUp(kind,msg){ upKind=kind; upMsg=msg; upAt=(kind==='wait'?upAt:upHM()); paintUp(); }
+function upBak(){ try{ exportData(); upBakAt=upHM(); }catch(e){} paintUp(); }
+/* ★v3.29 点検#5：押している間、ボタンの見た目が変わらなかった */
+function upBtn(on,label){ try{ const b=document.getElementById('upbtn'); if(!b)return;
+  b.disabled=!!on; b.style.opacity=on?'.5':''; b.textContent=label||(on?'確認中…':'🔄 更新を確認する'); }catch(e){} }
+/* いま動いている Service Worker に版を聞く（古いSWは答えられない＝null が返る） */
+/* ★v3.29 点検#3：画面の APP_VERSION と比べていたが、画面そのものが古い版なので
+   食い違いを見逃していた。端末の中だけで完結する比べ方にする。
+   cache … 入っている本体の版（キャッシュの名前）／ html … 実際に入っている index.html の版
+   この2つが食い違っていたら、それが「本体だけ古い」状態そのもの。 */
+function swVersions(ms){ return new Promise(function(res){
+  const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+  if(!sw){ res(null); return; }
+  let done=false; const ch=new MessageChannel();
+  ch.port1.onmessage=function(ev){ if(done)return; done=true; const d=ev.data||{};
+    res({ cache:String(d.cache||'').replace('100yd-sync-','')||null, html:d.html||null }); };
+  setTimeout(function(){ if(!done){ done=true; res(null); } }, ms||4000);
+  try{ sw.postMessage({type:'VERSION'},[ch.port2]); }catch(e){ if(!done){ done=true; res(null); } }
+}); }
+/* 取り直しを何度やっても食い違いが消えないとき用（版番号の付け間違いなら、取り直しでは直らない） */
+function upTried(n){ try{ if(n==null) return +(sessionStorage.getItem('100yd.ui.repairTried')||0);
+  sessionStorage.setItem('100yd.ui.repairTried', String(n)); }catch(e){ return 0; } return n; }
+function checkUpdate(){
+  if(upBusy) return;
+  upBusy=true; upBtn(true,'確認中…'); setUp('wait','確認しています…');
+  (async function(){
+    try{
+      if(!('serviceWorker' in navigator)){
+        setUp('err','このブラウザでは更新の確認ができません。Chrome で開き直してください。'); return; }
+      const reg = window.__swReg || await navigator.serviceWorker.getRegistration();
+      if(!reg){
+        /* ★v3.29 点検#15：ホーム画面から開いたアプリには「引き下げて更新」が無いことがある */
+        setUp('err','更新のしくみが、この端末にまだ入っていません。<br>アプリを閉じて開き直すか、ブラウザなら画面を引き下げて読み込み直してください。'); return; }
+      let netErr=false;
+      try{ await reg.update(); }catch(e){ netErr=true; }
+      /* installing → waiting に変わるのを待つ（押した直後に「最新です」と出さないため）。
+         ★v3.29 点検#14：4秒で人に押し直させていたので、こちらで待つ時間を8秒に延ばした */
+      for(let i=0;i<20 && reg.installing && !reg.waiting;i++){ await new Promise(r=>setTimeout(r,400)); }
+      lastUpCheck=Date.now();
+      if(reg.waiting){ window.__updateReg=reg;
+        setUp('new','<b>新しいバージョンがあります。</b><br>「更新する」を押すと切り替わります。<b>記録は消えません。</b>');
+        return; }
+      if(reg.installing){
+        setUp('wait','新しいバージョンを取り込んでいます。<br>少し待ってから、もう一度押してください。'); return; }
+      const v=await swVersions();
+      if(v && v.cache && v.html && v.cache!==v.html){
+        if(upTried()>=1){
+          /* 取り直しても消えない＝端末の問題ではなく、公開した版の番号の付け違いの可能性が高い */
+          setUp('err','取り直しても、版の食い違いが残っています（端末 <b>v'+v.cache+'</b> ／本体 <b>v'+v.html+'</b>）。<br>公開した版の番号の付け違いかもしれません。<b>使っていて困っていなければ、このままで差し支えありません。</b><br>気になるときは、下の「ホーム画面のアイコンを置き直す」をお試しください。');
+          return; }
+        setUp('stale','<b>本体だけ古いまま残っています。</b><br>端末に入れた版は <b>v'+v.cache+'</b> ですが、中身は <b>v'+v.html+'</b> のままです。<br>「アプリのファイルを取り直す」を押すと、<b>記録はそのまま</b>で本体のファイルだけ取り直します。');
+        return; }
+      if(netErr){
+        setUp('err','更新を確認できませんでした。<br>電波の届くところで、もう一度お試しください。<br><span class="muted">いま入っているのは v'+APP_VERSION+' です。</span>'); return; }
+      /* ★v3.29 点検#4：「最新です」と「確認できませんでした」を同じ文に並べない。原因も決めつけない */
+      if(!v || !v.cache){
+        setUp('ok','<b>新しいバージョンは見つかりませんでした（この画面は v'+APP_VERSION+'）。</b><br><span class="muted">端末に入っている版そのものは確かめられませんでした（古い版が入っているときや、開いた直後は答えが返りません）。気になるときは、下の「ホーム画面のアイコンを置き直す」をお試しください。</span>');
+        return; }
+      upTried(0);
+      setUp('ok','<b>最新です（v'+APP_VERSION+'）。</b>');
+    }catch(e){
+      setUp('err','更新を確認できませんでした。<br>電波の届くところで、もう一度お試しください。<br><span class="muted">'+((e&&e.message)||e)+'</span>');
+    }finally{ upBusy=false; upBtn(false); }
+  })();
+}
+/* 「端末に入れた版」と「中身」が食い違って固まった端末を、入れ直さずに直す。
+   取り直すのは本体のファイルだけ。記録（localStorage）には触らない。 */
+function repairApp(){
+  if(upBusy) return;
+  if(!upUnsavedOK()) return;
+  if(!confirm('本体のファイルだけ取り直します。\n\n★ラウンドの記録は消えません（記録は本体とは別の場所に入っています）。\n終わると画面を読み込み直します。\n\nよろしいですか？')) return;
+  const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+  if(!sw){ setUp('err','取り直せませんでした。下の「ホーム画面のアイコンを置き直す」の手順をお使いください。'); return; }
+  upBusy=true; upBtn(true,'取り直し中…');
+  let left=20, done=false;
+  const tick=setInterval(function(){ left--; if(!done&&left>0) setUp('wait','取り直しています…（あと'+left+'秒ほど）'); },1000);
+  setUp('wait','取り直しています…（電波の届くところでお待ちください）');
+  const ch=new MessageChannel();
+  const fin=function(kind,msg){ if(done)return; done=true; clearInterval(tick); upBusy=false; upBtn(false); setUp(kind,msg); };
+  ch.port1.onmessage=function(ev){
+    if(ev.data&&ev.data.ok){
+      upTried(upTried()+1);
+      /* ★v3.29 点検#6：読み込み直すと結果が消えて、直ったのか分からなかった */
+      try{ sessionStorage.setItem('100yd.ui.repaired', upHM()); }catch(e){}
+      fin('ok','取り直しました。読み込み直します…'); setTimeout(function(){ location.reload(); },900); }
+    else fin('err','取り直せませんでした（'+((ev.data&&ev.data.err)||'原因不明')+'）。<br>電波の届くところでもう一度お試しいただくか、下の「ホーム画面のアイコンを置き直す」の手順をお使いください。'); };
+  setTimeout(function(){ fin('err','取り直しの返事がありませんでした。<br>端末に入っている本体が古いためと思われます。下の「ホーム画面のアイコンを置き直す」の手順をお使いください。'); },20000);
+  try{ sw.postMessage({type:'REFRESH_ASSETS'},[ch.port2]); }
+  catch(e){ fin('err','取り直せませんでした。下の「ホーム画面のアイコンを置き直す」の手順をお使いください。'); }
+}
+/* 取り直したあとの読み込み直しで、結果を1回だけ出す（点検#6） */
+function upAfterRepair(){ try{ const t=sessionStorage.getItem('100yd.ui.repaired'); if(!t) return;
+  sessionStorage.removeItem('100yd.ui.repaired');
+  setUp('ok','<b>本体のファイルを取り直しました（'+t+'）。</b><br>いまは <b>v'+APP_VERSION+'</b> です。');
+  upAt=''; paintUp(); /* これは「確認」の結果ではないので、確認時刻は出さない */ }catch(e){} }
+/* ★v3.29 点検#13：ホームのフッタの版表示から1タップで来られるようにする */
+function openVerSection(){ try{ openAppSettings(); if(!appsetAcc['ver']) toggleAsSec('ver');
+  setTimeout(function(){ const el=document.getElementById('upbtn'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'center'}); },80); }catch(e){} }
+/* 自動の確認。見つけても当てない（更新バーを出すだけ）。
+   ★ラウンド中と取り込みの確認中はしない＝プレー中に画面を邪魔しない。 */
+function autoCheckUpdate(){
+  try{
+    const reg=window.__swReg; if(!reg) return;
+    if(S && (S.round || S.view==='watchimp')) return;
+    if(Date.now()-lastUpCheck < 5*60*1000) return;
+    lastUpCheck=Date.now();
+    const p=reg.update(); if(p&&p.catch) p.catch(function(){});
+  }catch(e){}
+}
+
 if('serviceWorker' in navigator &&
    (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   const isDev = location.hostname==='localhost'||location.hostname==='127.0.0.1';
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').then(function(reg){
+      window.__swReg=reg;
       function handle(w){ if(!w)return; if(isDev){ w.postMessage({type:'SKIP_WAITING'}); return; } showUpdate(reg); }
+      function watch(w){ if(!w)return;
+        w.addEventListener('statechange',function(){ if(w.state==='installed' && navigator.serviceWorker.controller) handle(w); }); }
       if(reg.waiting && navigator.serviceWorker.controller) handle(reg.waiting);
-      reg.addEventListener('updatefound',function(){ const nw=reg.installing; if(!nw)return;
-        nw.addEventListener('statechange',function(){ if(nw.state==='installed' && navigator.serviceWorker.controller) handle(nw); }); });
+      /* ★v3.28 register() が返る前に updatefound が済んでいることがある（下の購読では取りこぼす）。
+         その取りこぼしでバーが出ない回があったので、いま installing 中のものも拾う。 */
+      watch(reg.installing);
+      reg.addEventListener('updatefound',function(){ watch(reg.installing); });
+      /* ★v3.28 こちらから取りに行く口。ホーム画面のアプリは、前の画面が生きたまま戻ると
+         読み込みが起きず＝ブラウザが sw.js を見に行かないため、戻ったときに自分で確かめる。 */
+      document.addEventListener('visibilitychange',function(){
+        if(document.visibilityState==='visible') autoCheckUpdate(); });
+      setInterval(function(){ if(document.visibilityState==='visible') autoCheckUpdate(); }, 60*60*1000);
     }).catch(function(){});
-    let reloaded=false;
-    navigator.serviceWorker.addEventListener('controllerchange',function(){ if(reloaded)return; reloaded=true; location.reload(); });
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(window.__swReloaded)return; window.__swReloaded=true; location.reload(); });
+    upAfterRepair(); /* 取り直したあとの読み込み直しで、結果を1回だけ出す（点検#6） */
   });
 }
 </script>

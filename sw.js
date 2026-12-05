@@ -3,15 +3,26 @@
         新バージョンは waiting のまま待機し、ページ側の「更新する」操作（SKIP_WAITING メッセージ）で初めて適用する。
         localhost/127.0.0.1（開発）は「ネットワーク優先」＝編集が即反映。
    ★リリースごとに CACHE の版数を上げること（新SWのinstallを発火させるため）。 */
-const CACHE = '100yd-sync-3.27';
+const CACHE = '100yd-sync-3.29';
 const TILES = '100yd-tiles'; /* v3.10 地理院の写真タイル専用。版に紐づけない＝リリースのたびに消さない */
 const SHARE = '100yd-share'; /* ★v3.23 共有シートで届いたファイルの一時置き場。版に紐づけない＝リリースのたびに消さない */
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './courses-bundled.json'];
 const DEV = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 
+/* ★v3.28 ブラウザのHTTPキャッシュを使わずに取り直す。
+   GitHub Pages は index.html に Cache-Control: max-age=600 を付けて返す。
+   そのまま addAll すると「10分以内に前の版を取っていた端末」は HTTP キャッシュの
+   古い index.html を新しい CACHE に入れてしまい、SW だけ新しく中身は古い、という
+   直しようのない状態で固まる（2026-12-05 に実際に起きた。transferSize=0 を実測）。 */
+const fresh = u => new Request(u, { cache: 'reload' });
+function fillCache(c) {
+  /* まず必ずネットワークから。取れないときだけ従来どおり（＝圏外でも空のまま進まない） */
+  return c.addAll(ASSETS.map(fresh)).catch(() => c.addAll(ASSETS));
+}
+
 self.addEventListener('install', e => {
   // 自動 skipWaiting はしない（＝同意制）。新版のアセットだけ先にキャッシュしておく。
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(fillCache).catch(() => {}));
 });
 
 self.addEventListener('activate', e => {
@@ -22,7 +33,38 @@ self.addEventListener('activate', e => {
 });
 
 // ページからの「更新する」指示で初めて有効化
-self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
+self.addEventListener('message', e => {
+  const d = e.data || {}, port = (e.ports && e.ports[0]) || null;
+  if (d.type === 'SKIP_WAITING') { self.skipWaiting(); return; }
+  /* ★v3.28 アプリ設定の「更新を確認する」から。いま動いている SW の版を答える。
+     ページの APP_VERSION と食い違っていれば「中身だけ古い」状態＝上の罠を踏んだ端末。 */
+  if (d.type === 'VERSION') {
+    /* ★v3.29 点検#3：キャッシュの名前（＝入れた版）だけでなく、
+       実際にキャッシュに入っている index.html の版も返す。この2つが食い違っていたら
+       「本体だけ古い」状態そのもの。ページ側の APP_VERSION と比べる形だと、
+       ページ自体が古い版なので食い違いを見逃していた。 */
+    e.waitUntil((async () => {
+      let html = null;
+      try {
+        const c = await caches.open(CACHE);
+        const r = await c.match('./index.html');
+        if (r) { const m = (await r.text()).match(/APP_VERSION='([0-9.]+)'/); if (m) html = m[1]; }
+      } catch (x) { /* 読めなければ null のまま返す＝ページ側は「確かめられなかった」と出す */ }
+      if (port) port.postMessage({ ok: true, cache: CACHE, html: html });
+    })());
+    return;
+  }
+  /* ★v3.28 その「中身だけ古い」状態の直し。本体のファイルだけ取り直す。
+     触るのは CACHE だけ。TILES（地図）と SHARE（共有の一時置き場）には手を出さない。
+     localStorage（記録）はそもそも SW から見えない＝絶対に触らない。 */
+  if (d.type === 'REFRESH_ASSETS') {
+    e.waitUntil(caches.open(CACHE)
+      .then(c => c.addAll(ASSETS.map(fresh)))
+      .then(() => { if (port) port.postMessage({ ok: true, cache: CACHE }); })
+      .catch(err => { if (port) port.postMessage({ ok: false, err: String(err && err.message || err) }); }));
+    return;
+  }
+});
 
 self.addEventListener('fetch', e => {
   const req = e.request;
