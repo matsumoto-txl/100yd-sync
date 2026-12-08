@@ -3,10 +3,13 @@
         新バージョンは waiting のまま待機し、ページ側の「更新する」操作（SKIP_WAITING メッセージ）で初めて適用する。
         localhost/127.0.0.1（開発）は「ネットワーク優先」＝編集が即反映。
    ★リリースごとに CACHE の版数を上げること（新SWのinstallを発火させるため）。 */
-const CACHE = '100yd-sync-3.31';
+const CACHE = '100yd-sync-3.32';
 const TILES = '100yd-tiles'; /* v3.10 地理院の写真タイル専用。版に紐づけない＝リリースのたびに消さない */
 const SHARE = '100yd-share'; /* ★v3.23 共有シートで届いたファイルの一時置き場。版に紐づけない＝リリースのたびに消さない */
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './courses-bundled.json'];
+/* ★v3.32 点検 D-2：help.html が入っていなかった。入っていないと、圏外で /help.html を開いたとき
+   下の fetch の最後の .catch が index.html（アプリ本体）を返す＝URL はヘルプ・中身はアプリになる。
+   ヘルプは「ラウンド中（＝電波の弱いコース）で読む」ために作ったものなので、ここに入れる。 */
+const ASSETS = ['./', './index.html', './help.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './courses-bundled.json'];
 const DEV = self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 
 /* ★v3.28 ブラウザのHTTPキャッシュを使わずに取り直す。
@@ -15,14 +18,27 @@ const DEV = self.location.hostname === 'localhost' || self.location.hostname ===
    古い index.html を新しい CACHE に入れてしまい、SW だけ新しく中身は古い、という
    直しようのない状態で固まる（2026-12-05 に実際に起きた。transferSize=0 を実測）。 */
 const fresh = u => new Request(u, { cache: 'reload' });
+/* ★v3.32 点検 D-3：ここには v3.28 で塞いだ穴を開け直すフォールバックが入っていた。
+     return c.addAll(ASSETS.map(fresh)).catch(() => c.addAll(ASSETS));   ← 2行目に cache:'reload' が無い
+   addAll は「全部そろって成功」か「全部失敗」なので、アイコン1枚が一時的に取れなかっただけでも
+   2行目に落ち、HTTP キャッシュから取り直す＝「新しい SW に古い index.html が入る」状態をまた作る。
+   ★フォールバックを丸ごとやめ、取れなければ install を失敗させる形にした。理由は3つ。
+   ① 新しい版を入れるのは、そもそもネットワークから取れたときだけで足りる。
+      圏外で「新しい版」を入れる意味は無い（取れていないのだから中身が無い）。
+   ② 失敗しても害が無い。前の SW と前のキャッシュがそのまま残り、アプリは前の版で動き続ける。
+      ブラウザは次にページを開いたときに install をやり直す。
+   ③ 旧コードは install 側でも .catch(() => {}) で握りつぶしており、両方失敗すると
+      「中身が空のキャッシュで install 成功」になり得た。activate は古いキャッシュを消すので、
+      そのまま同意すると圏外でアプリごと開けなくなる。握りつぶしもやめる。
+   ※ 記録（localStorage / IndexedDB）には一切触らない。触るのは本体のキャッシュだけ。 */
 function fillCache(c) {
-  /* まず必ずネットワークから。取れないときだけ従来どおり（＝圏外でも空のまま進まない） */
-  return c.addAll(ASSETS.map(fresh)).catch(() => c.addAll(ASSETS));
+  return c.addAll(ASSETS.map(fresh));
 }
 
 self.addEventListener('install', e => {
   // 自動 skipWaiting はしない（＝同意制）。新版のアセットだけ先にキャッシュしておく。
-  e.waitUntil(caches.open(CACHE).then(fillCache).catch(() => {}));
+  // 取れなければ install を失敗させる（＝前の版のまま。次に開いたときにやり直される）。
+  e.waitUntil(caches.open(CACHE).then(fillCache));
 });
 
 self.addEventListener('activate', e => {

@@ -695,8 +695,8 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
 </table></div></details>
 
 <footer>
-  <p>100yd Sync 使い方 ／ 2026-12-06 時点</p>
-  <p>★ このページは、いまは<b>電波のあるところでしか開けません</b>。アプリと一緒に端末へ入れて圏外でも開ける形には、まだしていません（`sw.js` に入れるのはこれからです）。</p>
+  <p>100yd Sync 使い方 ／ 2026-12-09 時点</p>
+  <p>★ このページは<b>圏外でも開けます</b>（v3.32 から、アプリ本体と一緒に端末へ入るようにしました）。コースの電波の弱いところでも読めます。</p>
   <p><a class="backbtn" href="./index.html" style="margin-top:6px">‹ アプリへ戻る</a></p>
 </footer>
 
@@ -714,6 +714,23 @@ Android は、入れた直後や一度も開いていないアプリを<b>「停
   }
   /* 「アプリへ」は、アプリから来たときは履歴を戻る。
      index.html を開き直すと、ラウンド中でもホーム画面から入り直しになるため。 */
+  /* ★v3.32 点検（ui-checker 指摘1）：目次や本文のアンカー（#…）を押すたびに履歴が1つ積まれ、
+     「‹ アプリへ」を押してもヘルプの中を戻るだけでアプリに戻らなかった（押しても見た目がほぼ変わらず、
+     ボタンが壊れているように見える）。飛び先へは自分でスクロールし、履歴は積まずに URL だけ置き換える。
+     h2/h3 には scroll-margin-top:72px があるので、固定ヘッダの下に隠れない。 */
+  document.addEventListener('click', function(e){
+    try{
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1);
+      if (!id) return;
+      var t = document.getElementById(id);
+      if (!t) return;
+      e.preventDefault();
+      t.scrollIntoView({ block: 'start' });
+      history.replaceState(null, '', '#' + id);
+    }catch(x){ /* 失敗したら、ふつうのアンカーとして動く */ }
+  });
   var back = document.getElementById('backlink');
   if (back) back.addEventListener('click', function(e){
     try{
