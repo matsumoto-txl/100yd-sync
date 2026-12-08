@@ -451,8 +451,8 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.33';
-const APP_BUILD='2026-12-09';/*v3.33 点検（ui-checker 指摘4）：ラウンド中の画面（スコアカードの最下部・ホール画面の最下部）にも「📖 使い方」を足した。ヘルプの冒頭は「いまラウンド中なら」で始まり、ラウンド中に読む前提で作ってあるのに、入口がホームとアプリ設定にしか無かった。ヘルプはページごと移るので、開いていたラウンドと画面（スコアカード／ホール／地図）を sessionStorage に控えておき、戻ってきたら同じところへ戻す（控えは このタブだけ・6時間で無効・1回だけ有効。ラウンドの記録 golf.v2.* には読み書きとも触らない）／v3.32 点検 D-1〜D-4（Service Worker とキャッシュ）：①ヘルプ（help.html）がアプリのどこからも開けなかったので、ホームのフッタ（版表示の左）とアプリ設定の先頭に「📖 使い方」を足した。アプリ設定から出るときは、保存していない変更があれば確かめる ②help.html を SW のキャッシュ対象（ASSETS）に入れた。入っていないと圏外で /help.html を開いたときアプリ本体が返り、URL はヘルプ・中身はアプリになっていた ③SW の install のフォールバック（cache:'reload' 無しの addAll）をやめた。アイコン1枚が取れなかっただけで v3.28 の「新しい SW に古い index.html が入る」状態を作り直すため。取れなければ install を失敗させる＝前の版のまま残る ④deploy.sh のコメントが「ネットワーク優先で自動最新化」と逆のことを書いていたので直し、index.html の APP_VERSION と sw.js の CACHE が食い違ったら push を止めるチェックを足した。保存キーとスキーマは変えていない／v3.31 ホールの付け替え：ホール画面の「⌚ 時計の打点」の各打に「↔ 別のホールへ移す」を足した。時計のホール送りを忘れて別のホールの打点が混ざったときに、1件ずつ移せる。移動元が空になれば行ごと消し、手で入れた値が残っていれば行を残す。飛距離は両方のホールで計算し直す ／ v3.30点検 A-6②：共有で受け取った記録を「読んだ瞬間」に消すのをやめた。取り込むか、確認画面の「捨てる」を押すまでアプリが預かる。取り込まずに閉じても、アプリ設定の「📨 共有で届いた記録を開く」から開き直せる ／ v3.29更新の確認の UI 点検（ui-checker）から直した：①「更新する」を押しても waiting が消えていると画面が1ドットも変わらなかった（Critical）→押した合図・当たらなかったときの言葉・読み込み直しが来ないときの保険を付けた ②更新バーが「新しい版があります」なのにアプリ設定が「最新です」のまま残る食い違い→バーを出すときに結果欄も揃える＋確認した時刻を出す ③「本体だけ古い」の判定を、画面の APP_VERSION との比較から、端末の中だけで完結する比較（キャッシュの名前 と キャッシュ内 index.html の版）に変えた＋取り直しても消えないときは版番号の付け違いとして別の言葉を出す ④「最新です」と「確認できませんでした」を同じ文に並べない・原因を決めつけない・「Service Worker」の語を利用者向けの文から外した ⑤押している間ボタンを「確認中…」にして無効化・取り直しの残り秒数を出す ⑥取り直したあと読み込み直しても結果が残るようにした ⑦「本体を入れ直す」→「アプリのファイルを取り直す」、手順の見出し→「ホーム画面のアイコンを置き直す」に改名 ⑧「記録は消えません」を手順の最後から見出しの直下へ ⑨手順①にその場で書き出せるボタン ⑩バックアップを押したら書き出した時刻を出す ⑪読み込み直しで消えるアプリ設定の未保存を確認する ⑫例外の英文を小さい添え字へ ⑬ホームのフッタの版表示から1タップで来られるようにした ⑭取り込み中の待ち時間を4秒→8秒／v3.28 更新が降りてこない件を直した。原因は Service Worker の install が ASSETS を HTTP キャッシュから取っていたこと（GitHub Pages は index.html に max-age=600 を付ける）。前の版を取ってから10分以内に次の版を出すと、新しいキャッシュに古い index.html が入り、SW は最新・中身は古い状態で固まる＝更新バーが二度と出ない（2026-12-05 に発生。transferSize=0 を実測）。install を cache:'reload' にして根を断ち、アプリ設定に「🔄 更新を確認する」ボタンを足した（押せば必ず結果が出る：最新です／新しい版があります／本体だけ古い→入れ直す／確認できませんでした）。前面に戻ったときと1時間ごとに自動でも確認する（ラウンド中と取り込み中はしない）。当たるのは従来どおり「更新する」を押したときだけ＝同意制は変えていない。固まった端末を再インストールせずに直す「本体を入れ直す」（SW の REFRESH_ASSETS。触るのは本体のキャッシュだけで、地図タイル・共有の一時置き場・記録には触らない）と、それでも駄目なときのホーム画面の入れ直し手順を足した。保存キーとスキーマは変えていない／v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
+const APP_VERSION='3.34';
+const APP_BUILD='2026-12-09';/*v3.34 点検④⑤⑧：①残り距離（shot.yard）を**常にヤード**で保存するようにした。これまでは設定の単位（y/m）のまま保存していたので、単位を m にしていると 110y の打が「100m」として入り、SG とスタッツが勝手にアプローチへ分類していた（B-3/B-5）。保存用の ydNum と表示用の ydShow を分け、画面に出すところを全部 ydShow に通した。★過去に保存された値は1件も書き換えていない（どれが m で入ったか見分ける手がかりが無いため）。設定が y（既定）のままなら、そもそもこのずれは起きていない ②「この打の飛距離」「地図の実測」「打を消す確認文」の単位が 'y' 固定で、設定が m のとき同じ行に y と m が混ざっていたのを直した ③時計のスイング候補に、カード上のホール番号（holeNo）とナイン名が入るようになった。これまで候補だけ「回った順」に落ちていたので、10番スタートのラウンドでは打点が10番・同じ時刻の候補が1番に入っていた（B-4）。入っていない古い JSON は従来どおり回った順で読む ④時計の記録を取り込むとき、すでに入っているものを足さないようにした（打点・候補は 時計のラウンドID＋時刻、軌跡は時刻で照合）。飛ばした件数は完了の知らせに出る。候補の id を時刻ベースに変え、取り込み直しても「戻す」が効き続けるようにした（C-3①②。差分だけ入れる③は未着手） ⑤時計が「拾った瞬間に測位が何秒前のものだったか」を書くようになったので、古ければ候補の行に「位置は不確か（測位が○前）」と出し、1打として足すときの確認文にも断りを入れる。候補は捨てない（B-1） ⑥点検（ui-checker）から直した：残り距離だけ手で直した打を「別のホールへ移す」と、その値ごと行が消えていた（同名の関数が2つあり、後ろの定義が勝っていた。v3.31 からの不具合）／取り込みの重複判定が、同じ時刻の2打を1件と見て黙って捨てていた（時計の shot.t は押した時刻ではなく測位の時刻のため）／「測位が○分前」が21秒前でも「1分前」と出ていた。保存キーとスキーマは変えていない／v3.33 点検（ui-checker 指摘4）：ラウンド中の画面（スコアカードの最下部・ホール画面の最下部）にも「📖 使い方」を足した。ヘルプの冒頭は「いまラウンド中なら」で始まり、ラウンド中に読む前提で作ってあるのに、入口がホームとアプリ設定にしか無かった。ヘルプはページごと移るので、開いていたラウンドと画面（スコアカード／ホール／地図）を sessionStorage に控えておき、戻ってきたら同じところへ戻す（控えは このタブだけ・6時間で無効・1回だけ有効。ラウンドの記録 golf.v2.* には読み書きとも触らない）／v3.32 点検 D-1〜D-4（Service Worker とキャッシュ）：①ヘルプ（help.html）がアプリのどこからも開けなかったので、ホームのフッタ（版表示の左）とアプリ設定の先頭に「📖 使い方」を足した。アプリ設定から出るときは、保存していない変更があれば確かめる ②help.html を SW のキャッシュ対象（ASSETS）に入れた。入っていないと圏外で /help.html を開いたときアプリ本体が返り、URL はヘルプ・中身はアプリになっていた ③SW の install のフォールバック（cache:'reload' 無しの addAll）をやめた。アイコン1枚が取れなかっただけで v3.28 の「新しい SW に古い index.html が入る」状態を作り直すため。取れなければ install を失敗させる＝前の版のまま残る ④deploy.sh のコメントが「ネットワーク優先で自動最新化」と逆のことを書いていたので直し、index.html の APP_VERSION と sw.js の CACHE が食い違ったら push を止めるチェックを足した。保存キーとスキーマは変えていない／v3.31 ホールの付け替え：ホール画面の「⌚ 時計の打点」の各打に「↔ 別のホールへ移す」を足した。時計のホール送りを忘れて別のホールの打点が混ざったときに、1件ずつ移せる。移動元が空になれば行ごと消し、手で入れた値が残っていれば行を残す。飛距離は両方のホールで計算し直す ／ v3.30点検 A-6②：共有で受け取った記録を「読んだ瞬間」に消すのをやめた。取り込むか、確認画面の「捨てる」を押すまでアプリが預かる。取り込まずに閉じても、アプリ設定の「📨 共有で届いた記録を開く」から開き直せる ／ v3.29更新の確認の UI 点検（ui-checker）から直した：①「更新する」を押しても waiting が消えていると画面が1ドットも変わらなかった（Critical）→押した合図・当たらなかったときの言葉・読み込み直しが来ないときの保険を付けた ②更新バーが「新しい版があります」なのにアプリ設定が「最新です」のまま残る食い違い→バーを出すときに結果欄も揃える＋確認した時刻を出す ③「本体だけ古い」の判定を、画面の APP_VERSION との比較から、端末の中だけで完結する比較（キャッシュの名前 と キャッシュ内 index.html の版）に変えた＋取り直しても消えないときは版番号の付け違いとして別の言葉を出す ④「最新です」と「確認できませんでした」を同じ文に並べない・原因を決めつけない・「Service Worker」の語を利用者向けの文から外した ⑤押している間ボタンを「確認中…」にして無効化・取り直しの残り秒数を出す ⑥取り直したあと読み込み直しても結果が残るようにした ⑦「本体を入れ直す」→「アプリのファイルを取り直す」、手順の見出し→「ホーム画面のアイコンを置き直す」に改名 ⑧「記録は消えません」を手順の最後から見出しの直下へ ⑨手順①にその場で書き出せるボタン ⑩バックアップを押したら書き出した時刻を出す ⑪読み込み直しで消えるアプリ設定の未保存を確認する ⑫例外の英文を小さい添え字へ ⑬ホームのフッタの版表示から1タップで来られるようにした ⑭取り込み中の待ち時間を4秒→8秒／v3.28 更新が降りてこない件を直した。原因は Service Worker の install が ASSETS を HTTP キャッシュから取っていたこと（GitHub Pages は index.html に max-age=600 を付ける）。前の版を取ってから10分以内に次の版を出すと、新しいキャッシュに古い index.html が入り、SW は最新・中身は古い状態で固まる＝更新バーが二度と出ない（2026-12-05 に発生。transferSize=0 を実測）。install を cache:'reload' にして根を断ち、アプリ設定に「🔄 更新を確認する」ボタンを足した（押せば必ず結果が出る：最新です／新しい版があります／本体だけ古い→入れ直す／確認できませんでした）。前面に戻ったときと1時間ごとに自動でも確認する（ラウンド中と取り込み中はしない）。当たるのは従来どおり「更新する」を押したときだけ＝同意制は変えていない。固まった端末を再インストールせずに直す「本体を入れ直す」（SW の REFRESH_ASSETS。触るのは本体のキャッシュだけで、地図タイル・共有の一時置き場・記録には触らない）と、それでも駄目なときのホーム画面の入れ直し手順を足した。保存キーとスキーマは変えていない／v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
 const NS='golf.v2.';
@@ -951,12 +951,41 @@ function doWatchImport(){
       +'入れた打点は、あとから「戻す」で外せます。\nよろしいですか？')) return;
   }
   if(!Array.isArray(r.autoShots)) r.autoShots=[];
+  if(!Array.isArray(r.swingShots)) r.swingShots=[];
   if(!Array.isArray(r.track)) r.track=[];
-  var add=0, added=[];
+  /* ★2026-12-09 点検 C-3①：同じものを二度入れない（松本さんのご要望「一致するものはスルーして、追加分だけ」）。
+     同一判定は「時計のラウンドID（wRound）＋ 打った時刻（t）」。これが唯一の安定キーで、
+     no（打数）は時計側の renumber で振り直され、hole は時計の見立て、pos は測位待ちのあとで埋まるため使えない。
+     ★既に入っている記録は1件も書き換えません。足さないだけです（CLAUDE.md §12）。 */
+  var wid0=String(w.j.roundId||'w');
+  /* ★2026-12-09 点検2回目（ui-checker R2-2）：キーは「あるか／ないか」ではなく**何件あるか**で持ちます。
+     時計の shot.t は「押した時刻」ではなく**GPS 測位の時刻**です（RecorderState.kt の markShot が fix.t を入れる）。
+     測位が 6〜20秒前のときは averagedFix() が前の測位をそのまま返すので、
+     **その間に打った2打は、まったく同じ t を持ちます**（打ち直し・チップ→もう1打など）。
+     「あるか／ないか」で見ると、この2打目が黙って捨てられ、しかも
+     「取り込み済みと同じもの」という事実と違う説明が出てしまいます。
+     件数で持てば、既に2件入っているものは2件とも飛ばし、1件しか入っていないのに2件来たら1件は足せます。 */
+  var have={}, haveSw={}, haveTr={};
+  function bump(m,k){ m[k]=(m[k]||0)+1; }
+  /* 既に入っている分を1件ずつ消していく。残り0になったら、それ以上は新しい分として足す */
+  function takeOne(m,k){ if(!(m[k]>0)) return false; m[k]--; return true; }
+  r.autoShots.forEach(function(c){ if(c&&c.t!=null) bump(have,(c.wRound||'')+'@'+c.t); });
+  r.swingShots.forEach(function(c){ if(c&&c.t!=null) bump(haveSw,(c.wRound||'')+'@'+c.t); });
+  r.track.forEach(function(p){ if(p&&p.t!=null) bump(haveTr,+p.t); });
+  /* ★2026-12-09 点検 C-3②：候補の id を「wRound + '-t' + 時刻」に変えた。
+     以前は hole・打数・取り込み順から組み立てていたので、取り込み直すと別の id になり、
+     shot.wid（どのショットに入れたかの印）の対応が切れて「戻す」が効かなくなっていた。
+     同じ時刻の候補が2件来たとき（時計側の連打よけが無かった版）に備えて、重なれば末尾を足す。 */
+  var idUsed={};
+  r.autoShots.forEach(function(c){ if(c&&c.id) idUsed[c.id]=1; });
+  r.swingShots.forEach(function(c){ if(c&&c.id) idUsed[c.id]=1; });
+  function mkId(base){ var v=base, i=2; while(idUsed[v]){ v=base+'_'+i; i++; } idUsed[v]=1; return v; }
+  var add=0, added=[], skip=0, skipSw=0, skipTr=0;
   w.holes.forEach(function(n){
     w.byHole[n].slice().sort(function(a,b){ return (a.no||0)-(b.no||0); }).forEach(function(s,k){
       var p=watchPos(s);
-      var c={ id:String(w.j.roundId||'w')+'-'+n+'-'+(s.no!=null?s.no:(k+1))+'-'+add,
+      if(s.t!=null && takeOne(have,(w.j.roundId||'')+'@'+(+s.t))){ skip++; return; }
+      var c={ id:mkId(s.t!=null?(wid0+'-t'+(+s.t)):(wid0+'-'+n+'-'+(s.no!=null?s.no:(k+1))+'-'+add)),
         src:'watch', wRound:w.j.roundId||null,
         hole:n, hi:watchHi(r, n, s), no:(s.no!=null?(s.no|0):(k+1)),
         /* ★v3.24 位置が無い打点も入れる。pos は「あれば」持つ */
@@ -982,19 +1011,31 @@ function doWatchImport(){
   added.forEach(function(c){ if(applyAuto(c, r)) applied++; });
   /* スイング検知の候補（ボタンを押していない＝素振りかもしれない点）は、ショットには入れない。
      別の入れ物に残し、ホール画面から1件ずつ選んで入れられるようにする（2026-12-05 松本さん） */
-  if(!Array.isArray(r.swingShots)) r.swingShots=[];
   var sw=0;
   (w.swing||[]).forEach(function(s){
     var p=watchPos(s); if(!p)return;
     var n=(s&&s.hole!=null)?(s.hole|0):0; if(n<1||n>18)return;
-    r.swingShots.push({ id:String(w.j.roundId||'w')+'-sw-'+sw, src:'swing', wRound:w.j.roundId||null,
+    /* ★2026-12-09 点検 C-3①：打点と同じく wRound+t で重複排除する（件数で持つ。上の takeOne） */
+    if(s.t!=null && takeOne(haveSw,(w.j.roundId||'')+'@'+(+s.t))){ skipSw++; return; }
+    /* ★2026-12-09 点検 B-4：時計がスイング候補にも holeNo / nine を書くようになった（AutoShot）。
+       watchHi は s.holeNo が入っていればカード上の番号で当て、入っていない古い JSON は
+       従来どおり「回った順」（n-1）で読む。打点と同じ当て方になる（10番スタートのずれが消える）。
+       参考用に holeNo / nine も残す（打点＝autoShots と同じ持ち方） */
+    r.swingShots.push({ id:mkId(s.t!=null?(wid0+'-sw-t'+(+s.t)):(wid0+'-sw-'+sw)), src:'swing', wRound:w.j.roundId||null,
       hole:n, hi:watchHi(r, n, s), pos:{lat:p.lat, lng:p.lng},
+      holeNo:((s.holeNo|0)>0?(s.holeNo|0):null), nine:(s.nine?String(s.nine):''),
       t:(s.t!=null?+s.t:null), acc:(s.acc!=null?+s.acc:null),
+      /* ★2026-12-09 点検 B-1：拾った瞬間に測位が何ミリ秒前のものだったか。
+         時計の GPS は常時は回っていないので、何分も前の位置がそのまま候補になることがある。
+         入っていない古い JSON は null＝分からない（従来どおり扱う） */
+      fixAgeMs:(s.fixAgeMs!=null?+s.fixAgeMs:null),
       peak:(s.peak!=null?+s.peak:null), st:'new' });
     sw++; });
   var tr=0;
   (Array.isArray(w.j.track)?w.j.track:[]).forEach(function(p){
     if(!p||p.lat==null||p.lng==null)return;
+    /* ★2026-12-09 点検 C-3①：軌跡は時刻（ms）が同じなら同じ測位なので、t で重複排除する */
+    if(p.t!=null && takeOne(haveTr,+p.t)){ skipTr++; return; }
     r.track.push({ lat:+(+p.lat).toFixed(6), lng:+(+p.lng).toFixed(6), t:(p.t!=null?+p.t:null) }); tr++; });
   /* 既存の gpsTrack と同じ上限。古い点から落とす */
   if(r.track.length>6000) r.track.splice(0, r.track.length-6000);
@@ -1010,6 +1051,9 @@ function doWatchImport(){
   alert('取り込みました。\n\n・打点 '+add+'件を、そのままショットに入れました'
     +(applied<add?('（'+(add-applied)+'件は、すでに入っている打と重なるので入れていません）'):'')
     +(w.bad?'（'+w.bad+'件は取り込めませんでした）':'')+'\n'+brk
+    /* ★2026-12-09 点検 C-3①：同じものを二度入れなかった件数を出す（黙って飛ばさない） */
+    +((skip||skipSw||skipTr)?('\n　※ 取り込み済みと同じものは飛ばしました（打点 '+skip+'件'
+      +(skipSw?('・候補 '+skipSw+'件'):'')+(skipTr?('・軌跡 '+skipTr+'点'):'')+'）。'):'')
     +(w.noPos?('\n　※ うち '+w.noPos+'件は位置が入っていません（押した時点で測位が出ていなかった打点です）。地図から置けます。'):'')
     +(w.nClub?('\n　※ 番手 '+w.nClub+'件が入りました（空のショットにだけ）。'):'')
     +'\n・軌跡 '+tr+'点を足しました\n'
@@ -1084,7 +1128,12 @@ function autoBackList(c){
   /* ★v3.24 番手も、入れたまま変わっていないものだけ消す */
   var delClub = !!(s && ap.club && s.club===ap.club);
   if(delPos) back.push('位置');
-  if(delYard) back.push('残り '+ap.yard+distUnit());
+  /* ★2026-12-09 点検 B-3：ここでは数字を出しません。
+     ap.yard は「入れたときに保存した値」で、2026-12-09 より前に単位 m で取り込んだ分は
+     メートルのまま残っています。どちらなのか記録から見分けられないので、
+     換算しても換算しなくても、どちらかの場合に嘘の数字になります。
+     消すかどうかの判定（s.yard===ap.yard）は保存値どうしの比較なので、従来どおり正しく効きます。 */
+  if(delYard) back.push('残り距離');
   if(delClub) back.push('番手 '+ap.club);
   return { h:h, s:s, ap:ap, delPos:delPos, delYard:delYard, delClub:delClub, back:back };
 }
@@ -1131,10 +1180,26 @@ function holeShotCount(r,i){ var h=r&&r.holes[i];
    行数そのままだと空行の後ろに置かれる。中身のある最後の打の次を既定にする */
 function holeNextShotNo(r,i){ var h=r&&r.holes[i];
   var a=((h&&h.owner&&h.owner.through&&h.owner.through.shots)||[]), last=0;
+  /* ★2026-12-09 点検2回目（ui-checker R2-1）：ここは下の shotIsEmpty（閲覧用・yard と res を見ない）を使う。
+     すぐ下の shotIsBlankForMove は yard も「中身あり」と見るが、ホールを開いた時点で
+     openDetail / navDetail が shots[0].yard にホールの距離を自動で入れる。
+     そちらを使うと「開いただけのホール」の1打目が中身ありになり、
+     「別のホールへ移す」の既定が2打目になって、空の1打目が残る＝打数が1多くなる */
   for(var k=0;k<a.length;k++){ if(!shotIsEmpty(a[k])) last=k+1; }
   return last+1; }
-/* そのショットに、時計から入れた分以外が何も残っていないか（＝行ごと消してよいか） */
-function shotIsEmpty(s){ if(!s)return false;
+/* そのショットに、時計から入れた分以外が何も残っていないか（＝行ごと消してよいか）
+   ★2026-12-09 点検（ui-checker 指摘2）：この関数はもともと shotIsEmpty という名前で、
+     下の方（閲覧用）に同じ名前の別の関数がもう1つあった。同じ <script> の中なので
+     後ろの定義が勝ち、ここの判定は一度も使われていなかった。
+     閲覧用の方は yard と res を見ないので、
+     「時計の打点が入った打の、残り距離だけを手で直す」→「↔ 別のホールへ移す」で
+     **手で入れた残り距離ごと行が消えていた**（下の moveAutoTo の「行ごと消します」）。
+     CLAUDE.md §12 に当たるので、名前を分けてこちらを使うようにした。
+   ★使うのは moveAutoTo の「行ごと消してよいか」だけ。
+     上の holeNextShotNo は閲覧用の shotIsEmpty のまま（2回目の点検 R2-1。理由はそちらのコメント）。
+     2つの呼び出し側は本当に別のルールが要るので、関数を分けたうえで向け先を変えない。
+   ★null は「空」とみなす（名前のとおり。以前は false を返していた） */
+function shotIsBlankForMove(s){ if(!s)return true;
   if(s.pos||s.club||s.note)return false;
   if(s.yard!=null||s.lie!=null||s.res)return false;
   if((s.pen|0)>0)return false;
@@ -1159,7 +1224,7 @@ function moveAutoTo(id){
     if(src && srcIdx>=0 && sa.length>1){
       var rest={ pos:(d.delPos?null:src.pos), club:(d.delClub?null:src.club), yard:(d.delYard?null:src.yard),
         note:src.note, lie:src.lie, res:src.res, pen:src.pen, pre:src.pre, post:src.post, misc:src.misc };
-      dropRow=shotIsEmpty(rest); }
+      dropRow=shotIsBlankForMove(rest); }
   }else{ msg.push('この候補の入れ先を、'); }
   msg.push(holeMoveLabel(r,to)+' の '+no+'打目へ移します。');
   if(wasOk) msg.push(dropRow?'\n・移動元の打は空になるので、行ごと消します（打数が1減ります）。'
@@ -1188,8 +1253,10 @@ function autoShotOf(h, c){
   for(var i=0;i<a.length;i++){ if(a[i]&&a[i].wid===c.id) return a[i]; }
   var k=c.shotIdx; return (k!=null&&a[k])?a[k]:null;
 }
-/* 承認したときに入る「残り距離」。グリーン座標が無ければ null＝入れない（松本さん 2026-12-05：空のときだけ埋める） */
-function autoRemain(h,c){ try{ var g=holeGreen(h); return (g&&c&&c.pos)?distNum(c.pos,g):null; }catch(e){ return null; } }
+/* 承認したときに入る「残り距離」。グリーン座標が無ければ null＝入れない（松本さん 2026-12-05：空のときだけ埋める）
+   ★2026-12-09（点検 B-3）：distNum（設定の単位）から ydNum（常にヤード）へ変えた。
+     shot.yard はヤードで持ち、画面に出すときだけ ydShow で換算する。 */
+function autoRemain(h,c){ try{ var g=holeGreen(h); return (g&&c&&c.pos)?ydNum(c.pos,g):null; }catch(e){ return null; } }
 function approveAuto(id){ var r=S.round; if(!r)return;
   var c=(r.autoShots||[]).filter(function(x){ return x.id===id; })[0];
   if(!c)return; if(applyAuto(c)){ save(); render(); } }
@@ -1224,8 +1291,11 @@ function holeAutoBody(h, hi){
     if(c.st==='ok'){
       /* ★v3.22 点検M3：「✓ 入れました」だけでは、位置しか入らなかったのか全部入ったのか読めなかった */
       if(sNow&&sNow.club) p.push('番手 <b>'+esc(sNow.club)+'</b>');
-      if(sNow&&sNow.yard!=null) p.push('残り <b>'+sNow.yard+u+'</b>');
-      if(sNow&&sNow.carry!=null) p.push('この打の飛距離 <b>'+sNow.carry+'y</b>');
+      /* ★2026-12-09 点検 B-3：shot.yard は常にヤードで持つ。出すときだけ設定の単位へ */
+      if(sNow&&sNow.yard!=null) p.push('残り <b>'+ydShow(sNow.yard)+u+'</b>');
+      /* ★2026-12-09 点検 B-5：ここだけ 'y' 固定で、同じ行に y と m が混ざっていた。
+         shot.carry は recalcCarry が geoY で入れる＝常にヤードなので、出すときに換算する */
+      if(sNow&&sNow.carry!=null) p.push('この打の飛距離 <b>'+ydShow(sNow.carry)+u+'</b>');
       /* ★v3.24 位置なしの打点（時計で押したとき測位が出ていなかった）。打と番手だけ入っている */
       if(sNow&&!sNow.pos) p.push('<span style="color:var(--amber)">位置は入っていません（押したとき測位が出ていませんでした）。地図から置けます</span>');
       else if(sNow&&sNow.yard==null) p.push('<span style="color:var(--amber)">残り距離は入っていません'+(g?'':'（入れたときグリーン座標が未登録でした）')+'</span>');
@@ -1235,7 +1305,7 @@ function holeAutoBody(h, hi){
     }else{
       if(c.club) p.push('番手 <b>'+esc(c.club)+'</b>');
       p.push('前の打点から <b>'+carry+'</b>');
-      if(rem!=null) p.push('入れると残り <b>'+rem+u+'</b> が入ります');
+      if(rem!=null) p.push('入れると残り <b>'+ydShow(rem)+u+'</b> が入ります');
       if(!c.pos) p.push('<span style="color:var(--amber)">位置なし</span>');
     }
     if(tm) p.push(tm);
@@ -1320,7 +1390,15 @@ function holeSwingBody(h, hi){
   var rows=l.map(function(c){
     var tm=autoTimeStr(c.t), p=[];
     var pd=swingPrevDist(h,c);
-    if(pd!=null) p.push('直前の打点から <b>'+Math.round(u==='m'?(pd/M2Y):pd)+u+'</b>');
+    /* ★2026-12-09 点検 B-1：時計の GPS は常時は回っていないので、スイングを拾った瞬間に
+       新しい測位が無いことが多い。そのとき候補の位置は何分も前（前のホール）の座標で、
+       「直前の打点から ○y」がもっともらしい数字になって読み手をだます。
+       時計が fixAgeMs を書くようになったので、古ければ先に断る。
+       fixAgeMs が無い古い記録は、これまでどおり黙って出す（分からないため） */
+    var stale=(c.fixAgeMs!=null && +c.fixAgeMs>FIX_STALE_MS);
+    if(stale) p.push('<span style="color:var(--amber)">位置は不確か（測位が'
+      +fixAgeStr(c.fixAgeMs)+'）</span>');
+    if(pd!=null) p.push((stale?'（参考）':'')+'直前の打点から <b>'+ydShow(pd)+u+'</b>');
     if(tm) p.push(tm);
     if(c.acc!=null) p.push('±'+Math.round(c.acc)+'m');
     if(c.peak!=null) p.push('強さ '+Math.round(c.peak));
@@ -1349,7 +1427,14 @@ function swingById(id){ var r=S.round; if(!r)return null;
   return (r.swingShots||[]).filter(function(x){ return x.id===id; })[0]||null; }
 function applySwing(id){ var c=swingById(id); if(!c||c.st!=='new')return;
   var r=S.round, h=r&&r.holes[c.hi]; if(!h)return;
-  if(!confirm('このホールの最後に1打を足して、この点の位置を入れます。\n（番手・結果は空のままです。順序はショット欄の ▲▼ で動かせます）\n\nよろしいですか？')) return;
+  /* ★2026-12-09 点検 B-1：測位が古いまま拾った候補は、位置が何分も前（前のホール）のもの。
+     入れる前に、その場で断る（候補自体は消さない。時刻は押し忘れを拾うのに使えるため） */
+  var stale=(c.fixAgeMs!=null && +c.fixAgeMs>FIX_STALE_MS);
+  if(!confirm('このホールの最後に1打を足して、この点の位置を入れます。\n（番手・結果は空のままです。順序はショット欄の ▲▼ で動かせます）\n'
+    +(stale?('\n★この候補の位置は不確かです。拾ったとき、いちばん新しい測位が '
+      +fixAgeStr(c.fixAgeMs)+'のものでした。\n'
+      +'　前のホールの座標が入っている可能性があります。入れたあと、地図から置き直せます。\n'):'')
+    +'\nよろしいですか？')) return;
   if(!h.owner) h.owner=mkOwner(h.par);
   var s=mkShot();
   s.pos={ lat:+(+c.pos.lat).toFixed(6), lng:+(+c.pos.lng).toFixed(6) };
@@ -3419,14 +3504,14 @@ function addShot(){ const a=shots(); const s=mkShot();
 function shotMin(){ return S.stage==='through'?1:0; }
 /* ★点検2回目 #2（Critical）：✕ に確認を付けたのに、同じものを消すこちらに無かった。同じ文で確認する */
 function remLast(){ const a=shots(); if(a.length<=shotMin())return;
-  const i=a.length-1, s=a[i]||{}, lab=[s.club,(s.yard!=null?s.yard+'y':''),(s.pen>0?'ペナ+'+s.pen:s.lie)].filter(Boolean).join('・');
+  const i=a.length-1, s=a[i]||{}, lab=[s.club,(s.yard!=null?ydShow(s.yard)+distUnit():''),(s.pen>0?'ペナ+'+s.pen:s.lie)].filter(Boolean).join('・');
   if(!confirm('最後の'+(i+1)+'打目'+(lab?'（'+lab+'）':'')+'の記録を消しますか？\nクラブ・残り距離・結果・タグ・キーポイント・地図の位置も消えます。元には戻せません。')) return;
   a.pop(); save(); render(); }
 /* ★v3.18 点検#1（Critical）：確認も取り消しも無く1タップで打が消えていた。すぐ下の「結果」プルダウンと
    重なる位置にあるため、誤爆すると クラブ・残り・結果・タグ・メモ・地図の位置がまとめて消える。
    地図の「位置を消す」（clearShotPos）と同じ作法で確認を取る。 */
 function delShot(i){ const a=shots(); if(a.length<=shotMin())return;
-  const s=a[i]||{}, lab=[s.club, (s.yard!=null?s.yard+'y':''), (s.pen>0?'ペナ+'+s.pen:s.lie)].filter(Boolean).join('・');
+  const s=a[i]||{}, lab=[s.club, (s.yard!=null?ydShow(s.yard)+distUnit():''), (s.pen>0?'ペナ+'+s.pen:s.lie)].filter(Boolean).join('・');
   if(!confirm((i+1)+'打目'+(lab?'（'+lab+'）':'')+'の記録を消しますか？\nクラブ・残り距離・結果・タグ・キーポイント・地図の位置も消えます。元には戻せません。')) return;
   /* ★v3.25 点検#4：消したあとに飛距離を計算し直していなかったので、前の打の実測が古いまま残っていた */
   a.splice(i,1); try{ recalcCarry(H()); }catch(e){} save(); render(); }
@@ -3500,7 +3585,9 @@ function stageContent(part){
   const _tags=(part==='tags');
   if(S.stage==='putt') return _tags?'':puttContent();
   const stg=stgObj(), arr=stg.shots, isT=S.stage==='through', rOpts=isT?CRESULT:ARESULT;
-  const clubs=DB.settings().clubs, uy=DB.settings().units.toGreen;
+  /* ★2026-12-09 点検 B-3：単位記号は distUnit() に寄せた（設定に想定外の値が入っていても 'y' に落ちる）。
+     shot.yard は常にヤードで持つので、出すときは必ず ydShow() を通す */
+  const clubs=DB.settings().clubs, uy=distUnit();
   /* v3.18 クラブはプルダウン（確認4でボタン列は廃止）。未選択は「(クラブ)」。
      設定から消したクラブが入っている打は、その値も選択肢に残す（過去の記録を落とさない） */
   const clubSel=(i,s)=>{ const names=clubs.map(c=>c.name);
@@ -3565,7 +3652,7 @@ function stageContent(part){
   /* v2.35.0 旧アプローチ欄に残っている打（まだ「まとめる」を押していないとき）は、ここで存在を知らせる */
   const apN=(OWN().approach&&OWN().approach.shots||[]).length;
   const apNote=apN?`<div class="card" style="border-color:var(--amber); background:rgba(240,180,41,.08); margin-bottom:8px"><div style="font-weight:800; color:var(--amber)">このホールには画面に出ていない記録が ${apN} 打あります</div><div class="sm muted" style="margin:4px 0 8px">以前の「アプローチ」欄の打です（合計打数には入っています）。ショット欄へまとめると、ここに並んで直せるようになります。</div><button class="bigbtn" style="border-color:var(--amber); background:var(--amber); color:#3a2a00" onclick="apprMergeAll()">ショット欄へまとめる</button></div>`:'';
-  const detail=(s,i)=>`<div class="sdetail"><div class="sdhead">${i+1}打目${s.club?' ・ '+esc(s.club):''}${s.yard!=null?' ・ '+s.yard+uy:''}</div>
+  const detail=(s,i)=>`<div class="sdetail"><div class="sdhead">${i+1}打目${s.club?' ・ '+esc(s.club):''}${s.yard!=null?' ・ '+ydShow(s.yard)+uy:''}</div>
       ${tagGroup(i,'pre',shotTagsRead(s,'pre'))}${tagGroup(i,'post',shotTagsRead(s,'post'))}${tagGroup(i,'misc',shotTagsRead(s,'misc'))}
       <div class="taglab">キーポイント（打った後・自由記述）</div><textarea placeholder="気づき・反省・球筋など" oninput="setNote(${i},this.value)">${esc(s.note)}</textarea></div>`;
   /* v3.17 自動○×の説明。記録がまだ少ないうちは全部「—」になるので、その理由を先に書いておく */
@@ -3797,7 +3884,7 @@ function holeMapBody(h, ro){
       return '<div class="frow" style="margin-top:6px; align-items:center; gap:8px'+(on?'; background:var(--surface3); border-radius:10px; padding:5px 7px':'')+'">'
         +'<span class="cntbadge" style="flex:0 0 auto'+(on?'; color:var(--amber); border-color:var(--amber)':'')+'">'+s.n+'打目'+(on?'（選択中）':'')+'</span>'
         +'<span class="sm" style="flex:1">'+(s.s.club?esc(s.s.club):'<span class="muted">番手なし</span>')
-        +(s.s.carry!=null?(' ・実測 '+s.s.carry+'y'):'')+'</span>'
+        +(s.s.carry!=null?(' ・実測 '+ydShow(s.s.carry)+distUnit()):'')+'</span>'
         +(ro?'':'<button class="ghostbtn" style="margin-top:0; flex:0 0 auto; width:auto; padding:8px 12px; min-height:44px" onclick="clearShotPos('+s.i+')">位置を消す</button>')+'</div>'; }).join('')
     : ('<div class="sm muted" style="margin-top:6px">'+(ro?'このホールにはショット位置がありません。'
         :'まだショット位置がありません。「📍 いまの場所で打った」を押すと、このホールの未記録のショットに今の位置が入ります。')+'</div>');
@@ -3861,7 +3948,8 @@ function shotIsEmpty(s){ if(!s)return true;
 function holeShotsView(h){
   var own=h.owner; if(!own) return '<div class="vnone">まだ記録がありません。</div>';
   if(S.stage==='putt') return holePuttView(h);
-  var arr=own.through.shots||[], uy=DB.settings().units.toGreen, autos=autoResList(h);
+  /* ★2026-12-09 点検 B-3：同上。shot.yard はヤードなので ydShow() を通して出す */
+  var arr=own.through.shots||[], uy=distUnit(), autos=autoResList(h);
   var rows=arr.map(function(s,i){
     if(shotIsEmpty(s)) return '';
     var from=(i===0)?'ティー':((arr[i-1]&&arr[i-1].lie)?arr[i-1].lie:(s.fromManual||'—'));
@@ -3869,7 +3957,7 @@ function holeShotsView(h){
     var a=autos[i]||'', cls=(a==='〇'?'ok':a==='×'?'ng':a==='-'?'mid':'non');
     return '<div class="vrow"><span class="seq">'+(i+1)+'</span>'
       +'<span class="vmain"><b>'+(s.club?esc(s.club):'<span class="muted">番手なし</span>')+'</b>'
-      +(s.yard!=null?('　残り '+s.yard+esc(uy)):'')+(res?('　'+esc(res)):'')
+      +(s.yard!=null?('　残り '+ydShow(s.yard)+esc(uy)):'')+(res?('　'+esc(res)):'')
       /* ★v3.27 点検#13：閲覧には出どころの印が出ず、取り込んだあとはどのホールも「入力済み」＝
          閲覧で開くので、印が必ず1タップ先にあった。読むだけの印なので閲覧にも出す
          （スコアカードと地図には出さない＝松本さんの判断8は守る） */
@@ -4057,6 +4145,19 @@ function geoM(a,b){ if(!a||!b||a.lat==null||b.lat==null)return null;
 function geoY(a,b){ var m=geoM(a,b); return m==null?null:m*M2Y; }
 function distUnit(){ try{ return DB.settings().units.toGreen==='m'?'m':'y'; }catch(e){ return 'y'; } }
 function distNum(a,b){ var m=geoM(a,b); return m==null?null:Math.round(distUnit()==='m'?m:m*M2Y); }
+/* ★2026-12-09（点検 B-3）：記録に入れる距離は**常にヤード**。画面に出すときだけ設定の単位へ換算する。
+   shot.yard は SG・スタッツ側が常にヤードとして読む（isApproachShot の s.yard<=100、gonBand の距離帯）ので、
+   設定の単位で保存すると静かにずれる。保存は ydNum、表示は ydShow を使う。
+   ※既に保存してある値は触らない（m で入った値を見分ける手がかりが無いため）。 */
+function ydNum(a,b){ var y=geoY(a,b); return y==null?null:Math.round(y); }
+function ydShow(y){ if(y==null)return null; return Math.round(distUnit()==='m'?(y/M2Y):y); }
+/* ★2026-12-09（点検 B-1）：測位が「古すぎて位置として使えない」とみなす境目。
+   時計側 RecorderState.kt の FIX_STALE_MS と同じ値にしてあります。時計を変えたらここも変えること。 */
+const FIX_STALE_MS=20000;
+/* その古さを人の言葉にする。★2026-12-09 点検2回目（R2-4）：
+   分で丸めると 21秒前でも「1分前」になり、3倍近く大げさになる。60秒未満は秒で出す */
+function fixAgeStr(ms){ var v=+ms; if(!(v>0))return '';
+  return v<60000 ? (Math.round(v/1000)+'秒前') : (Math.round(v/60000)+'分前'); }
 
 /* --- グリーンの形を吸収する。1グリーン {lat,lng} ／ 2グリーン {A:{..},B:{..}}・{R:{..},L:{..}} --- */
 function greenKeys(g){ if(!g||typeof g!=='object')return [];
@@ -5076,7 +5177,7 @@ function renderGmap(){
       return '<div class="frow" style="margin-top:6px; align-items:center; gap:8px'+(on?'; background:var(--surface3); border-radius:10px; padding:5px 7px':'')+'">'
         +'<span class="cntbadge" style="flex:0 0 auto'+(on?'; color:var(--amber); border-color:var(--amber)':'')+'">'+s.n+'打目'+(on?'（選択中）':'')+'</span>'
         +'<span class="sm" style="flex:1">'+(s.s.club?esc(s.s.club):'<span class="muted">番手なし</span>')
-        +(s.s.carry!=null?(' ・実測 '+s.s.carry+'y'):'')+'</span>'
+        +(s.s.carry!=null?(' ・実測 '+ydShow(s.s.carry)+distUnit()):'')+'</span>'
         +'<button class="ghostbtn" style="margin-top:0; flex:0 0 auto; width:auto; padding:8px 12px; min-height:44px" onclick="clearShotPos('+s.i+')">位置を消す</button></div>'; }).join('')
     : '<div class="sm muted" style="margin-top:6px">まだショット位置がありません。「📍 いまの場所で打った」を押すと、このホールの未記録のショットに今の位置が入ります。</div>';
   var atFirst=prev?(gprev.i===0):(S.detailHole===0), atLast=prev?(gprev.i===8):(S.detailHole===17);
