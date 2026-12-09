@@ -396,7 +396,7 @@
     <div style="font-weight:800; margin-bottom:4px;">新しいバージョンがあります</div>
     <div style="font-size:13px; opacity:.95; margin-bottom:8px;">「今すぐ更新」を押すか、アプリを閉じて開き直すと次回起動時に更新されます。念のため先にバックアップを。（記録は更新で消えません）</div>
     <div style="display:flex; gap:8px;">
-      <button onclick="exportData()" style="flex:1; appearance:none; border:1px solid rgba(255,255,255,.65); background:transparent; color:#fff; border-radius:10px; padding:12px; font-weight:800; cursor:pointer;">先にバックアップ</button>
+      <button onclick="upBak()" style="flex:1; appearance:none; border:1px solid rgba(255,255,255,.65); background:transparent; color:#fff; border-radius:10px; padding:12px; font-weight:800; cursor:pointer;">先にバックアップ</button>
       <button onclick="doUpdate()" style="flex:1; appearance:none; border:none; background:#fff; color:#2a5bd0; border-radius:10px; padding:12px; font-weight:800; cursor:pointer;">今すぐ更新</button>
     </div>
   </div>
@@ -451,8 +451,8 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.34';
-const APP_BUILD='2026-12-09';/*v3.34 点検④⑤⑧：①残り距離（shot.yard）を**常にヤード**で保存するようにした。これまでは設定の単位（y/m）のまま保存していたので、単位を m にしていると 110y の打が「100m」として入り、SG とスタッツが勝手にアプローチへ分類していた（B-3/B-5）。保存用の ydNum と表示用の ydShow を分け、画面に出すところを全部 ydShow に通した。★過去に保存された値は1件も書き換えていない（どれが m で入ったか見分ける手がかりが無いため）。設定が y（既定）のままなら、そもそもこのずれは起きていない ②「この打の飛距離」「地図の実測」「打を消す確認文」の単位が 'y' 固定で、設定が m のとき同じ行に y と m が混ざっていたのを直した ③時計のスイング候補に、カード上のホール番号（holeNo）とナイン名が入るようになった。これまで候補だけ「回った順」に落ちていたので、10番スタートのラウンドでは打点が10番・同じ時刻の候補が1番に入っていた（B-4）。入っていない古い JSON は従来どおり回った順で読む ④時計の記録を取り込むとき、すでに入っているものを足さないようにした（打点・候補は 時計のラウンドID＋時刻、軌跡は時刻で照合）。飛ばした件数は完了の知らせに出る。候補の id を時刻ベースに変え、取り込み直しても「戻す」が効き続けるようにした（C-3①②。差分だけ入れる③は未着手） ⑤時計が「拾った瞬間に測位が何秒前のものだったか」を書くようになったので、古ければ候補の行に「位置は不確か（測位が○前）」と出し、1打として足すときの確認文にも断りを入れる。候補は捨てない（B-1） ⑥点検（ui-checker）から直した：残り距離だけ手で直した打を「別のホールへ移す」と、その値ごと行が消えていた（同名の関数が2つあり、後ろの定義が勝っていた。v3.31 からの不具合）／取り込みの重複判定が、同じ時刻の2打を1件と見て黙って捨てていた（時計の shot.t は押した時刻ではなく測位の時刻のため）／「測位が○分前」が21秒前でも「1分前」と出ていた。保存キーとスキーマは変えていない／v3.33 点検（ui-checker 指摘4）：ラウンド中の画面（スコアカードの最下部・ホール画面の最下部）にも「📖 使い方」を足した。ヘルプの冒頭は「いまラウンド中なら」で始まり、ラウンド中に読む前提で作ってあるのに、入口がホームとアプリ設定にしか無かった。ヘルプはページごと移るので、開いていたラウンドと画面（スコアカード／ホール／地図）を sessionStorage に控えておき、戻ってきたら同じところへ戻す（控えは このタブだけ・6時間で無効・1回だけ有効。ラウンドの記録 golf.v2.* には読み書きとも触らない）／v3.32 点検 D-1〜D-4（Service Worker とキャッシュ）：①ヘルプ（help.html）がアプリのどこからも開けなかったので、ホームのフッタ（版表示の左）とアプリ設定の先頭に「📖 使い方」を足した。アプリ設定から出るときは、保存していない変更があれば確かめる ②help.html を SW のキャッシュ対象（ASSETS）に入れた。入っていないと圏外で /help.html を開いたときアプリ本体が返り、URL はヘルプ・中身はアプリになっていた ③SW の install のフォールバック（cache:'reload' 無しの addAll）をやめた。アイコン1枚が取れなかっただけで v3.28 の「新しい SW に古い index.html が入る」状態を作り直すため。取れなければ install を失敗させる＝前の版のまま残る ④deploy.sh のコメントが「ネットワーク優先で自動最新化」と逆のことを書いていたので直し、index.html の APP_VERSION と sw.js の CACHE が食い違ったら push を止めるチェックを足した。保存キーとスキーマは変えていない／v3.31 ホールの付け替え：ホール画面の「⌚ 時計の打点」の各打に「↔ 別のホールへ移す」を足した。時計のホール送りを忘れて別のホールの打点が混ざったときに、1件ずつ移せる。移動元が空になれば行ごと消し、手で入れた値が残っていれば行を残す。飛距離は両方のホールで計算し直す ／ v3.30点検 A-6②：共有で受け取った記録を「読んだ瞬間」に消すのをやめた。取り込むか、確認画面の「捨てる」を押すまでアプリが預かる。取り込まずに閉じても、アプリ設定の「📨 共有で届いた記録を開く」から開き直せる ／ v3.29更新の確認の UI 点検（ui-checker）から直した：①「更新する」を押しても waiting が消えていると画面が1ドットも変わらなかった（Critical）→押した合図・当たらなかったときの言葉・読み込み直しが来ないときの保険を付けた ②更新バーが「新しい版があります」なのにアプリ設定が「最新です」のまま残る食い違い→バーを出すときに結果欄も揃える＋確認した時刻を出す ③「本体だけ古い」の判定を、画面の APP_VERSION との比較から、端末の中だけで完結する比較（キャッシュの名前 と キャッシュ内 index.html の版）に変えた＋取り直しても消えないときは版番号の付け違いとして別の言葉を出す ④「最新です」と「確認できませんでした」を同じ文に並べない・原因を決めつけない・「Service Worker」の語を利用者向けの文から外した ⑤押している間ボタンを「確認中…」にして無効化・取り直しの残り秒数を出す ⑥取り直したあと読み込み直しても結果が残るようにした ⑦「本体を入れ直す」→「アプリのファイルを取り直す」、手順の見出し→「ホーム画面のアイコンを置き直す」に改名 ⑧「記録は消えません」を手順の最後から見出しの直下へ ⑨手順①にその場で書き出せるボタン ⑩バックアップを押したら書き出した時刻を出す ⑪読み込み直しで消えるアプリ設定の未保存を確認する ⑫例外の英文を小さい添え字へ ⑬ホームのフッタの版表示から1タップで来られるようにした ⑭取り込み中の待ち時間を4秒→8秒／v3.28 更新が降りてこない件を直した。原因は Service Worker の install が ASSETS を HTTP キャッシュから取っていたこと（GitHub Pages は index.html に max-age=600 を付ける）。前の版を取ってから10分以内に次の版を出すと、新しいキャッシュに古い index.html が入り、SW は最新・中身は古い状態で固まる＝更新バーが二度と出ない（2026-12-05 に発生。transferSize=0 を実測）。install を cache:'reload' にして根を断ち、アプリ設定に「🔄 更新を確認する」ボタンを足した（押せば必ず結果が出る：最新です／新しい版があります／本体だけ古い→入れ直す／確認できませんでした）。前面に戻ったときと1時間ごとに自動でも確認する（ラウンド中と取り込み中はしない）。当たるのは従来どおり「更新する」を押したときだけ＝同意制は変えていない。固まった端末を再インストールせずに直す「本体を入れ直す」（SW の REFRESH_ASSETS。触るのは本体のキャッシュだけで、地図タイル・共有の一時置き場・記録には触らない）と、それでも駄目なときのホーム画面の入れ直し手順を足した。保存キーとスキーマは変えていない／v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
+const APP_VERSION='3.35';
+const APP_BUILD='2026-12-09';/*v3.35 点検⑪（A-5）：ラウンド中に録った**録音（音声メモ）が、バックアップに1件も入っていなかった**のを直した。録音は IndexedDB に入っていて、「📥 バックアップ書き出し」にも「選択をJSONで書き出し」にも含まれていなかったため、端末を替える・サイトデータを消す・アプリを入れ直すと音声だけが戻せなかった。書き出しに含め、復元（別名で追加／上書きのどちらでも）で戻すようにした。★いま端末にある録音は1件も消さず、足すだけ。同じものを二度復元しても増えない（ラウンド:ホール と 録った時刻で照合）。「別名で追加」でラウンドIDが変わったときは、新しいIDに付け替えてから入れる。録音が大きすぎて1つのファイルにできないときは、黙って落とさず断ってから録音を外して書き出し直す。clips の無い古いバックアップは従来どおり読める（足しただけ・保存キーとスキーマは変えていない）／v3.34 点検④⑤⑧：①残り距離（shot.yard）を**常にヤード**で保存するようにした。これまでは設定の単位（y/m）のまま保存していたので、単位を m にしていると 110y の打が「100m」として入り、SG とスタッツが勝手にアプローチへ分類していた（B-3/B-5）。保存用の ydNum と表示用の ydShow を分け、画面に出すところを全部 ydShow に通した。★過去に保存された値は1件も書き換えていない（どれが m で入ったか見分ける手がかりが無いため）。設定が y（既定）のままなら、そもそもこのずれは起きていない ②「この打の飛距離」「地図の実測」「打を消す確認文」の単位が 'y' 固定で、設定が m のとき同じ行に y と m が混ざっていたのを直した ③時計のスイング候補に、カード上のホール番号（holeNo）とナイン名が入るようになった。これまで候補だけ「回った順」に落ちていたので、10番スタートのラウンドでは打点が10番・同じ時刻の候補が1番に入っていた（B-4）。入っていない古い JSON は従来どおり回った順で読む ④時計の記録を取り込むとき、すでに入っているものを足さないようにした（打点・候補は 時計のラウンドID＋時刻、軌跡は時刻で照合）。飛ばした件数は完了の知らせに出る。候補の id を時刻ベースに変え、取り込み直しても「戻す」が効き続けるようにした（C-3①②。差分だけ入れる③は未着手） ⑤時計が「拾った瞬間に測位が何秒前のものだったか」を書くようになったので、古ければ候補の行に「位置は不確か（測位が○前）」と出し、1打として足すときの確認文にも断りを入れる。候補は捨てない（B-1） ⑥点検（ui-checker）から直した：残り距離だけ手で直した打を「別のホールへ移す」と、その値ごと行が消えていた（同名の関数が2つあり、後ろの定義が勝っていた。v3.31 からの不具合）／取り込みの重複判定が、同じ時刻の2打を1件と見て黙って捨てていた（時計の shot.t は押した時刻ではなく測位の時刻のため）／「測位が○分前」が21秒前でも「1分前」と出ていた。保存キーとスキーマは変えていない／v3.33 点検（ui-checker 指摘4）：ラウンド中の画面（スコアカードの最下部・ホール画面の最下部）にも「📖 使い方」を足した。ヘルプの冒頭は「いまラウンド中なら」で始まり、ラウンド中に読む前提で作ってあるのに、入口がホームとアプリ設定にしか無かった。ヘルプはページごと移るので、開いていたラウンドと画面（スコアカード／ホール／地図）を sessionStorage に控えておき、戻ってきたら同じところへ戻す（控えは このタブだけ・6時間で無効・1回だけ有効。ラウンドの記録 golf.v2.* には読み書きとも触らない）／v3.32 点検 D-1〜D-4（Service Worker とキャッシュ）：①ヘルプ（help.html）がアプリのどこからも開けなかったので、ホームのフッタ（版表示の左）とアプリ設定の先頭に「📖 使い方」を足した。アプリ設定から出るときは、保存していない変更があれば確かめる ②help.html を SW のキャッシュ対象（ASSETS）に入れた。入っていないと圏外で /help.html を開いたときアプリ本体が返り、URL はヘルプ・中身はアプリになっていた ③SW の install のフォールバック（cache:'reload' 無しの addAll）をやめた。アイコン1枚が取れなかっただけで v3.28 の「新しい SW に古い index.html が入る」状態を作り直すため。取れなければ install を失敗させる＝前の版のまま残る ④deploy.sh のコメントが「ネットワーク優先で自動最新化」と逆のことを書いていたので直し、index.html の APP_VERSION と sw.js の CACHE が食い違ったら push を止めるチェックを足した。保存キーとスキーマは変えていない／v3.31 ホールの付け替え：ホール画面の「⌚ 時計の打点」の各打に「↔ 別のホールへ移す」を足した。時計のホール送りを忘れて別のホールの打点が混ざったときに、1件ずつ移せる。移動元が空になれば行ごと消し、手で入れた値が残っていれば行を残す。飛距離は両方のホールで計算し直す ／ v3.30点検 A-6②：共有で受け取った記録を「読んだ瞬間」に消すのをやめた。取り込むか、確認画面の「捨てる」を押すまでアプリが預かる。取り込まずに閉じても、アプリ設定の「📨 共有で届いた記録を開く」から開き直せる ／ v3.29更新の確認の UI 点検（ui-checker）から直した：①「更新する」を押しても waiting が消えていると画面が1ドットも変わらなかった（Critical）→押した合図・当たらなかったときの言葉・読み込み直しが来ないときの保険を付けた ②更新バーが「新しい版があります」なのにアプリ設定が「最新です」のまま残る食い違い→バーを出すときに結果欄も揃える＋確認した時刻を出す ③「本体だけ古い」の判定を、画面の APP_VERSION との比較から、端末の中だけで完結する比較（キャッシュの名前 と キャッシュ内 index.html の版）に変えた＋取り直しても消えないときは版番号の付け違いとして別の言葉を出す ④「最新です」と「確認できませんでした」を同じ文に並べない・原因を決めつけない・「Service Worker」の語を利用者向けの文から外した ⑤押している間ボタンを「確認中…」にして無効化・取り直しの残り秒数を出す ⑥取り直したあと読み込み直しても結果が残るようにした ⑦「本体を入れ直す」→「アプリのファイルを取り直す」、手順の見出し→「ホーム画面のアイコンを置き直す」に改名 ⑧「記録は消えません」を手順の最後から見出しの直下へ ⑨手順①にその場で書き出せるボタン ⑩バックアップを押したら書き出した時刻を出す ⑪読み込み直しで消えるアプリ設定の未保存を確認する ⑫例外の英文を小さい添え字へ ⑬ホームのフッタの版表示から1タップで来られるようにした ⑭取り込み中の待ち時間を4秒→8秒／v3.28 更新が降りてこない件を直した。原因は Service Worker の install が ASSETS を HTTP キャッシュから取っていたこと（GitHub Pages は index.html に max-age=600 を付ける）。前の版を取ってから10分以内に次の版を出すと、新しいキャッシュに古い index.html が入り、SW は最新・中身は古い状態で固まる＝更新バーが二度と出ない（2026-12-05 に発生。transferSize=0 を実測）。install を cache:'reload' にして根を断ち、アプリ設定に「🔄 更新を確認する」ボタンを足した（押せば必ず結果が出る：最新です／新しい版があります／本体だけ古い→入れ直す／確認できませんでした）。前面に戻ったときと1時間ごとに自動でも確認する（ラウンド中と取り込み中はしない）。当たるのは従来どおり「更新する」を押したときだけ＝同意制は変えていない。固まった端末を再インストールせずに直す「本体を入れ直す」（SW の REFRESH_ASSETS。触るのは本体のキャッシュだけで、地図タイル・共有の一時置き場・記録には触らない）と、それでも駄目なときのホーム画面の入れ直し手順を足した。保存キーとスキーマは変えていない／v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
 const NS='golf.v2.';
@@ -601,7 +601,8 @@ function cmImportBundled(){
 }
 function cmExportFile(){ try{ var arr=coursesEdit||DB.courses();
   var blob=new Blob([JSON.stringify({app:'100yd-sync-courses', exported:todayStr(), courses:arr},null,2)],{type:'application/json'});
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='100yd-sync-courses-'+todayStr()+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  /* ★点検 #4: ここも解放していなかった */
+  saveBlob([blob], '100yd-sync-courses-'+todayStr()+'.json');
 }catch(e){ alert('書き出しに失敗しました'); } }
 
 /* ============ 旧データ（golf.*）復元 ============ */
@@ -651,14 +652,56 @@ function reimportAsCopy(id){ const o=legacyRound(id); if(!o){ alert('元デー�
 function reimportOverwrite(id){ if(!confirm('この記録を旧データで上書きします。v2で編集した内容は消えます。よろしいですか？（元データは残ります）'))return;
   const o=legacyRound(id); if(!o){ alert('元データが見つかりません'); return; }
   DB.saveRound(convertLegacy(o)); markMigrated(id); alert('旧データから作り直しました（上書き）。'); goHome(); }
-function exportData(){ try{ const data={}; Object.keys(localStorage).filter(k=>k.startsWith('golf.')&&k!=='golf.v2.apikey').forEach(k=>data[k]=localStorage.getItem(k));
-  const blob=new Blob([JSON.stringify({app:'100yd-sync',exported:todayStr(),data},null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='100yd-sync-backup-'+todayStr()+'.json'; document.body.appendChild(a); a.click(); a.remove();
-}catch(e){ alert('書き出しに失敗しました'); } }
+/* ★点検 A-5（2026-12-09）: 録音（IndexedDB の clips）が、バックアップに1件も入っていませんでした。
+   端末を替える・サイトデータを消す・アプリを入れ直すと、音声だけが戻せません（CLAUDE.md §12）。
+   書き出しに含め、復元で戻すようにしました。
+   ・clips が無い古いバックアップは、従来どおりそのまま読めます（足しただけ）
+   ・端末に残っている録音は1件も書き換えません
+   ★点検役（ui-checker）の指摘で直したところ
+   ・#3 「大きすぎたら JSON.stringify が失敗するので、そこで断る」をやめました。失敗するのは約512MBのときだけで、
+     その手前でタブごと落ちます。**作る前に大きさを測って聞きます**。文字列も1本にせず、Blob に部品で渡します
+   ・#4 `createObjectURL` を revoke するようにしました（数十MBがページを閉じるまで残っていました）
+   ・#11 消したラウンドの録音（取り残し）は書き出しません
+   ・#12 録音を外したファイルは、名前を `-noaudio` にして中身にも印を付けます */
+const CLIP_WARN_MB = 50;
+function liveRoundIds(){ try{ return DB.index().map(function(x){ return String(x.id); }); }catch(e){ return null; } }
+function clipsOfRounds(list, ids){
+  return (list||[]).filter(function(x){ if(!ids)return true; return ids.indexOf(String(x.rk||'').split(':')[0])>=0; })
+    /* id は IndexedDB の自動採番なので落とす。それ以外は、今後 clip に項目が増えても
+       黙ってバックアップから落ちないよう、丸ごと写す（点検 #15） */
+    .map(function(x){ const o={}; Object.keys(x).forEach(function(k){ if(k!=='id') o[k]=x[k]; }); return o; }); }
+function clipsMB(clips){ var b=0; (clips||[]).forEach(function(c){ b+=(c.b64||'').length; });
+  var mb=b/1024/1024; return (mb>0&&mb<0.1) ? 0.1 : Math.round(mb*10)/10; }
+/* 巨大な1本の文字列を作らずに、Blob へ部品のまま渡す（点検 #3・#16） */
+function backupParts(data, clips, omitted){
+  const head={app:'100yd-sync',exported:todayStr()}; if(omitted) head.clipsOmitted=true; head.data=data;
+  const headTxt=JSON.stringify(head,null,2);
+  if(!clips||!clips.length) return [headTxt];
+  const parts=[headTxt.replace(/\}\s*$/,'')+',\n"clips": [\n'];
+  for(var i=0;i<clips.length;i++) parts.push(JSON.stringify(clips[i])+(i<clips.length-1?',\n':'\n'));
+  parts.push(']\n}\n');
+  return parts; }
+function saveBlob(parts, name, type){
+  const url=URL.createObjectURL(new Blob(parts,{type:type||'application/json'}));
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 60000); }
+/* ★成否を true / false で返します。呼ぶ側は**これを見てから**「書き出しました」と出すこと（点検 #1）。
+   以前は中で全部 catch していたので、失敗しても呼び出し側は成功したと思い込んでいました */
+async function exportData(opt){ try{ const data={}; Object.keys(localStorage).filter(k=>k.startsWith('golf.')&&k!=='golf.v2.apikey').forEach(k=>data[k]=localStorage.getItem(k));
+  let clips=[], omitted=!!(opt&&opt.noClips);
+  if(!omitted){ try{ clips=clipsOfRounds(await IDB.all(), liveRoundIds()); }catch(e){ clips=[]; }
+    const mb=clipsMB(clips);
+    if(mb>=CLIP_WARN_MB && !confirm('録音が '+clips.length+'件・約'+mb+'MB あります。\n\nこのまま入れると、書き出しの途中でアプリが落ちることがあります。\n\n［OK］録音も入れて続ける\n［キャンセル］録音を外して書き出す（録音は端末に残ります）')){ clips=[]; omitted=true; } }
+  saveBlob(backupParts(data, clips, omitted), '100yd-sync-backup-'+todayStr()+(omitted?'-noaudio':'')+'.json');
+  if(clips.length) alert('書き出しました。録音 '+clips.length+'件（約'+clipsMB(clips)+'MB）も入っています。');
+  else if(omitted) alert('書き出しました。★録音は入れていません（端末には残っています）。');
+  return true;
+}catch(e){ alert('書き出しに失敗しました'); return false; } }
 function restoreBackup(mode){ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
   inp.onchange=function(){ const f=inp.files&&inp.files[0]; if(!f)return; const rd=new FileReader();
     rd.onload=function(){ let j; try{ j=JSON.parse(rd.result); }catch(e){ alert('JSONを読み込めませんでした'); return; }
-      try{ doRestore(j.data||j, mode); }catch(e){ alert('復元に失敗しました'); } };
+      try{ const p=doRestore(j.data||j, mode, j.clips); if(p&&p.catch)p.catch(function(){ alert('復元に失敗しました'); }); }
+      catch(e){ alert('復元に失敗しました'); } };
     rd.readAsText(f); };
   inp.click(); }
 /* #5 未移行の旧データ（golf.rounds / golf.round.* / golf.v2.migrated）も復元。exportData は golf.* 全キーを書き出すのに doRestore は v2 しか戻さなかった非対称を解消（§12）。非破壊：overwrite=同IDを上書き／別名追加=無いものだけ。cnt=新規追加した旧ラウンド数。 */
@@ -671,20 +714,66 @@ function restoreLegacy(data, overwrite){ let cnt=0; try{
       if(overwrite||!ids.has(x.id)){ localStorage.setItem(rk,data[rk]); if(!ids.has(x.id)){ merged.push(x); ids.add(x.id); cnt++; } } });
     localStorage.setItem('golf.rounds', JSON.stringify(merged));
   }catch(e){} return cnt; }
-function doRestore(data, mode){
+/* ★点検 A-5（2026-12-09）: 録音も戻します。
+   ・いま端末にある録音は1件も消しません（足すだけ）
+   ・同じもの（ラウンド:ホール と 録った時刻が同じ）は足しません
+     → **上書き復元**なら、二度復元しても増えません。
+       **「別名で追加」はラウンドごと複製される**ので、録音もラウンドと一緒に複製されます（点検 #7）
+   ・「別名で追加」でラウンドIDが変わったときは、新しいIDに付け替えてから入れます
+   ★点検 #2: 1件ずつ結果を数え、入らなかった件数まで画面に出します。
+     以前はループごと try で囲んでいたので、端末の空きが足りずに途中で落ちても
+     「録音も12件戻しました」としか出ず、残り28件が入らなかったことが分かりませんでした（§12）。
+     1件の失敗で全体を止めず、入るものは入れます */
+async function restoreClips(clips, map){
+  const r={all:(clips&&clips.length)||0, add:0, skip:0, ng:0};
+  if(!r.all) return r;
+  let seen;
+  try{ const cur=await IDB.all(); seen=new Set(cur.map(function(x){ return String(x.rk)+'@'+String(x.at||''); })); }
+  catch(e){ r.ng=r.all; return r; }
+  for(let i=0;i<clips.length;i++){
+    const c=clips[i]; const p=String(c.rk||'').split(':');
+    if(p.length<2||!c.b64){ r.ng++; continue; }
+    const rid=(map&&map[p[0]])||p[0]; const rk=rid+':'+p[1]; const key=rk+'@'+String(c.at||'');
+    if(seen.has(key)){ r.skip++; continue; }
+    try{
+      const rec={}; Object.keys(c).forEach(function(k){ if(k!=='id') rec[k]=c[k]; });
+      rec.rk=rk; rec.mime=c.mime||'audio/webm'; rec.at=c.at||Date.now();
+      await IDB.add(rec); seen.add(key); r.add++;
+    }catch(e){ r.ng++; }
+  }
+  return r;
+}
+function clipNote(r){
+  if(!r||!r.all) return '';
+  let s='\n\n録音 '+r.all+'件のうち '+r.add+'件を戻しました';
+  if(r.skip) s+='（'+r.skip+'件は既に端末にありました）';
+  if(r.ng) s+='。\n★'+r.ng+'件は入りませんでした。端末の空きが足りない可能性があります。'
+    + '\n★元のバックアップファイルは消さないでください。';
+  return s; }
+async function doRestore(data, mode, clips){
   const idx = data[NS+'rounds'] ? JSON.parse(data[NS+'rounds']) : [];
   if(mode==='overwrite'){
-    if(!confirm('上書き復元します。同じIDの記録はバックアップの内容に置き換わります（バックアップに無い記録は残ります）。よろしいですか？'))return;
+    /* ★点検 #9: 録音だけは「置き換え」ではなく「足す」ので、そのことを先に言う。
+       ★点検 #8: 文字起こし後に自動で消えた録音・手で消した録音も、古いバックアップからは戻ります */
+    if(!confirm('上書き復元します。同じIDの記録はバックアップの内容に置き換わります（バックアップに無い記録は残ります）。\n\n録音だけは置き換えではなく、いま端末にあるものに足します（同じ録音は足しません）。文字起こし済みの録音や、手で消した録音も戻ることがあります。\n\nよろしいですか？'))return;
     if(data[NS+'settings']) localStorage.setItem(NS+'settings', data[NS+'settings']);
     try{ if(data[NS+'courses']) mergeCoursesFromRestore(JSON.parse(data[NS+'courses'])); }catch(e){}
     let n=0; idx.forEach(x=>{ const rk=NS+'round.'+x.id; if(data[rk]){ DB.saveRound(JSON.parse(data[rk])); n++; } });
-    const lg=restoreLegacy(data,true); alert(n+'件を上書き復元しました。'+(lg?'（旧形式の記録も'+lg+'件復元）':'')); goHome(); return;
+    const lg=restoreLegacy(data,true); const cn=await restoreClips(clips,null);
+    alert(n+'件を上書き復元しました。'+(lg?'（旧形式の記録も'+lg+'件復元）':'')+clipNote(cn)); refreshClipCounts(); goHome(); return;
   }
   try{ if(data[NS+'courses']) mergeCoursesFromRestore(JSON.parse(data[NS+'courses'])); }catch(e){}
-  let n=0; idx.forEach(x=>{ const rk=NS+'round.'+x.id; if(!data[rk])return; const r=JSON.parse(data[rk]);
-    if(DB.round(r.roundId)){ r.roundId=todayStr()+'-'+String(Date.now()+n).slice(-4); r.course={name:((r.course&&r.course.name)||'')+'（復元）',halves:r.course.halves}; }
+  const map={};
+  let n=0; idx.forEach(x=>{ const rk=NS+'round.'+x.id; if(!data[rk])return; const r=JSON.parse(data[rk]); const was=r.roundId;
+    if(DB.round(r.roundId)){
+      /* ★点検 #10: 新しいIDが既存と衝突すると、黙って別のラウンドを上書きしていた（約1/10000） */
+      let nid=todayStr()+'-'+String(Date.now()+n).slice(-4), g=0;
+      while(DB.round(nid)&&g<500){ g++; nid=todayStr()+'-'+String(Date.now()+n+g*7).slice(-4)+'-'+g; }
+      r.roundId=nid; r.course={name:((r.course&&r.course.name)||'')+'（復元）',halves:r.course.halves}; }
+    if(was&&was!==r.roundId) map[was]=r.roundId;
     DB.saveRound(r); n++; });
-  const lg=restoreLegacy(data,false); alert(n+'件を別名で追加しました。'+(lg?'（旧形式の記録も'+lg+'件追加）':'')); goHome();
+  const lg=restoreLegacy(data,false); const cn=await restoreClips(clips,map);
+  alert(n+'件を別名で追加しました。'+(lg?'（旧形式の記録も'+lg+'件追加）':'')+clipNote(cn)); refreshClipCounts(); goHome();
 }
 /* ============ ⌚ スマートウォッチの記録の取り込み（v3.22・2026-12-05） ============
    Wear OS アプリ（golf_app_watch）が書き出す JSON を読み込む口。検討メモ §8「データの流れと形」と
@@ -1486,7 +1575,8 @@ function exportCSV(){ try{
         p.owner?throughCount(h):'', p.owner?approachCount(h):'', p.owner?puttCount(h):((mp&&mp.puttScore!=null)?mp.puttScore:''), p.owner?(h.note||''):'', p.owner?(h.memo2||''):'']); }); }); });
   const csv=rows.map(r=>r.map(c=>{ c=String(c); return /[",\n\r]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(',')).join('\r\n');
   const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download='100yd-sync-'+todayStr()+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+  /* ★点検 #4: ここも解放していなかった（saveBlob に寄せた） */
+  saveBlob([blob], '100yd-sync-'+todayStr()+'.csv', 'text/csv;charset=utf-8');
 }catch(e){ alert('CSV書き出しに失敗しました'); } }
 /* 旧データ点検（元の記録を全項目表示・読取専用） */
 function openAuditList(){ S.view='auditlist'; render(); }
@@ -1578,12 +1668,18 @@ function copyText(txt,msg){ if(navigator.clipboard&&navigator.clipboard.writeTex
 function copyExport(){ copyText(buildExportText(curExportIds()),'コピーしました'); }
 function copyExportAI(){ copyText(aiPrompt()+'\n\n'+buildExportText(curExportIds()),'AI診断用にコピーしました'); }
 function shareExport(){ const t=buildExportText(curExportIds()); if(navigator.share){ navigator.share({title:'100yd Sync 記録',text:t}).catch(()=>{}); } else copyText(t,'共有に非対応のためコピーしました'); }
-function downloadExportTxt(){ const blob=new Blob([buildExportText(curExportIds())],{type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='100yd-sync-'+todayStr()+'.txt'; document.body.appendChild(a); a.click(); a.remove(); }
-function exportSelJSON(){ try{ const ids=curExportIds(); const data={}; const s=localStorage.getItem(NS+'settings'); if(s)data[NS+'settings']=s;
+/* ★点検 #4: createObjectURL を解放していなかった（saveBlob に寄せた） */
+function downloadExportTxt(){ saveBlob([buildExportText(curExportIds())], '100yd-sync-'+todayStr()+'.txt', 'text/plain;charset=utf-8'); }
+async function exportSelJSON(){ try{ const ids=curExportIds(); const data={}; const s=localStorage.getItem(NS+'settings'); if(s)data[NS+'settings']=s;
   const idx=[]; ids.forEach(id=>{ const rk=NS+'round.'+id, rv=localStorage.getItem(rk); if(rv){ data[rk]=rv; const r=JSON.parse(rv); idx.push({id:r.roundId,date:r.date,course:(r.course&&r.course.name)||''}); } });
   data[NS+'rounds']=JSON.stringify(idx);
-  const blob=new Blob([JSON.stringify({app:'100yd-sync',exported:todayStr(),data},null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='100yd-sync-selected-'+todayStr()+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  /* ★点検 A-5（2026-12-09）: 選んだラウンドの録音も入れる。作り方は exportData と同じ（点検 #16） */
+  let clips=[], omitted=false; try{ clips=clipsOfRounds(await IDB.all(), ids.map(String)); }catch(e){ clips=[]; }
+  const mb=clipsMB(clips);
+  if(mb>=CLIP_WARN_MB && !confirm('録音が '+clips.length+'件・約'+mb+'MB あります。\n\nこのまま入れると、書き出しの途中でアプリが落ちることがあります。\n\n［OK］録音も入れて続ける\n［キャンセル］録音を外して書き出す（録音は端末に残ります）')){ clips=[]; omitted=true; }
+  saveBlob(backupParts(data, clips, omitted), '100yd-sync-selected-'+todayStr()+(omitted?'-noaudio':'')+'.json');
+  if(clips.length) alert('書き出しました。録音 '+clips.length+'件（約'+clipsMB(clips)+'MB）も入っています。');
+  else if(omitted) alert('書き出しました。★録音は入れていません（端末には残っています）。');
 }catch(e){ alert('書き出しに失敗しました'); } }
 function renderExportView(){ const text=buildExportText(curExportIds());
   const aiCard = aiBusy ? `<div class="card" style="margin-bottom:10px; border-color:var(--accent)"><div class="sm muted">🤖 Geminiで診断中…</div></div>`
@@ -2512,7 +2608,7 @@ function renderHome(){
         <button class="trash" onclick="askDel('${r.id}')">🗑</button></div>
       ${(t!=null||d)?`<div class="rscore">${t!=null?`<div><span class="dl">スコア</span> <b>${t}</b></div>`:''}${d?`<div><span class="dl">詳細スコア</span> <b>${d.tot}</b> <span class="sm muted">（${d.s}-${d.a}-${d.p}）</span></div>`:''}</div>`:''}
       ${delConfirm===r.id?`<div class="confirm"><div style="font-weight:800; color:var(--bad);">このラウンドを削除しますか？</div>
-        <div class="sm muted" style="margin-top:4px;">スコア・ショット・パットの記録がすべて消え、元に戻せません。</div>
+        <div class="sm muted" style="margin-top:4px;">スコア・ショット・パットの記録がすべて消え、元に戻せません。<br><b>このラウンドで録った録音も、一緒に消えます。</b></div>
         <div class="btns"><button class="del" onclick="doDel('${r.id}')">削除する</button><button class="cancel" onclick="cancelDel()">やめる</button></div></div>`:''}
     </div>`; };
   const pend=pendingLegacy();
@@ -2798,7 +2894,7 @@ function renderAppSettings(){
       <button class="ghostbtn" onclick="restoreBackup('copy')">📤 復元：別名で追加（推奨・非破壊）</button>
       <button class="ghostbtn" onclick="restoreBackup('overwrite')">📤 復元：上書き（同IDを置換）</button>
       <button class="ghostbtn" onclick="exportCSV()">📄 スコアをCSVで書き出し（表計算用・復元不可）</button>
-      <div class="sm muted">JSONは完全な復元用、CSVは閲覧用（復元不可）。機種変更・万一の備えに、こまめに書き出しを。</div></div>`;
+      <div class="sm muted">JSONは完全な復元用で、<b>ラウンド中に録った録音も入ります</b>（v3.35 から）。CSVは閲覧用（復元不可）。機種変更・万一の備えに、こまめに書き出しを。</div></div>`;
   /* ★v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON の取り込み口 */
   const secWatch=`<div class="card">
       ${window.__sharedPending?'<button class="ghostbtn" style="border-color:var(--accent); color:var(--accent)" onclick="pickupShared()">📨 共有で届いた記録を開く</button><div class="sm muted" style="margin:6px 0 12px; line-height:1.6">★v3.30：相棒アプリから受け取ったまま、まだ取り込んでいない記録をアプリが預かっています。取り込むか、確認画面の「捨てる」を押すまで消えません。</div>':''}
@@ -5768,11 +5864,11 @@ function upUnsavedOK(){ try{
    ★当てるのは従来どおり「更新する」を押したときだけ（同意制は変えない）。 */
 /* ★var で宣言する。この下の register() より前に render() が走るため、let だと
    アプリ設定の画面を開いた状態で読み込み直したときに未初期化で落ちる */
-var upKind='', upMsg='', upBusy=false, lastUpCheck=0, upAt='', upBakAt='';
+var upKind='', upMsg='', upBusy=false, lastUpCheck=0, upAt='', upBakAt='', upBakNg=false;
 function upHM(){ const d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 function upResultHtml(){
   /* 書き出しただけのとき（まだ確認を押していないとき）も、その1行は出す */
-  if(!upMsg && !upBakAt) return '';
+  if(!upMsg && !upBakAt && !upBakNg) return '';
   const col = !upMsg ? 'var(--muted)' : (upKind==='new' ? '#4f8cff' : (upKind==='ok' ? '#3aa76d' : (upKind==='wait' ? 'var(--muted)' : '#e0a33c')));
   let btn='';
   /* ★v3.29 点検#16：主の操作は塗りつぶしにして、バックアップと見分ける */
@@ -5785,14 +5881,20 @@ function upResultHtml(){
   /* ★v3.29 点検#2：いつの判定かが分かるように時刻を出す（古い結果を信じ込まないため） */
   const at = (upAt && upKind!=='wait') ? '<div class="sm muted" style="margin-top:6px">'+upAt+' に確認</div>' : '';
   /* ★v3.29 点検#10：バックアップは押しても無言だった */
-  const bk = upBakAt ? '<div class="sm muted" style="margin-top:6px">📤 '+upBakAt+' にバックアップを書き出しました（ダウンロードに保存されます）</div>' : '';
+  /* ★点検 #1: 書き出しに失敗しても「書き出しました」と出ていた。この直後の手順は
+     「ホーム画面のアイコンを削除」なので、取れていない控えを信じて消す並びになっていた（§12） */
+  const bk = upBakNg
+    ? '<div class="sm" style="margin-top:6px; color:var(--bad); font-weight:800">📤 バックアップを書き出せませんでした。アプリを消さずに、もう一度お試しください。</div>'
+    : (upBakAt ? '<div class="sm muted" style="margin-top:6px">📤 '+upBakAt+' にバックアップを書き出しました（ダウンロードに保存されます）</div>' : '');
   const body = upMsg ? '<div class="sm" style="line-height:1.65">'+upMsg+'</div>' : '';
   return '<div style="margin-top:10px; padding:11px 12px; border-radius:10px; border:1px solid '+col+'; background:var(--surface2)">'
        + body+btn+at+bk+'</div>';
 }
 function paintUp(){ const el=document.getElementById('upresult'); if(el) el.innerHTML=upResultHtml(); }
 function setUp(kind,msg){ upKind=kind; upMsg=msg; upAt=(kind==='wait'?upAt:upHM()); paintUp(); }
-function upBak(){ try{ exportData(); upBakAt=upHM(); }catch(e){} paintUp(); }
+async function upBak(){ let ok=false; try{ ok=await exportData(); }catch(e){ ok=false; }
+  if(ok){ upBakAt=upHM(); upBakNg=false; } else { upBakNg=true; }
+  paintUp(); }
 /* ★v3.29 点検#5：押している間、ボタンの見た目が変わらなかった */
 function upBtn(on,label){ try{ const b=document.getElementById('upbtn'); if(!b)return;
   b.disabled=!!on; b.style.opacity=on?'.5':''; b.textContent=label||(on?'確認中…':'🔄 更新を確認する'); }catch(e){} }
