@@ -451,7 +451,7 @@ const PUTZONES=[
   {id:'左手前',x:45,y:190,cx:80,cy:225},{id:'手前',x:115,y:190,cx:150,cy:225},{id:'右手前',x:185,y:190,cx:220,cy:225}
 ];
 /* ★リリースごとに更新（sw.jsのCACHE版数も一緒に揃える）★ */
-const APP_VERSION='3.38';
+const APP_VERSION='3.39';
 const APP_BUILD='2026-12-10';/*v3.38 点検#4：時計の記録の取り込みを、1回ぶん丸ごと戻せるようにした（アプリ設定の「↩ 取り込んだ記録を戻す」）。入れ先のラウンドを選び間違えても、ホール画面を18回開いて1件ずつ「戻す」を押さずに済む。取り込みごとに通し番号（round.watchSeq → 足した打点・スイング候補・軌跡の wi）を付けて見分ける。★v3.38 より前に取り込んだ分には印が無いので、まとめては戻せない（画面にそう出して、1件ずつ戻す道を案内する）。戻すときは既存の detachAuto を通すので、あとから手で直した値・結果・タグ・メモ・スコアは残り、ショットの行そのものも消さない。履歴は全ラウンドを横断して新しい順に並べる（入れ先を間違えたときは、どのラウンドに入ったか自体が分からないため）。足したのは round.watchSeq・wi・watchImports の n/fill/sw/dest だけで、既存の保存キーとスキーマは変えていない／v3.37 時計の記録を「前半だけ先に渡して、終わってからもう一度渡す」ができるようにした（C-3③）。同じ時計ラウンドでも丸ごと拒否せず、新しい分だけ足す。押す前に「打点 14件（58件は取り込み済み）」と差分を出し、ボタンも「新しい 14件を取り込む」に変わる。前回は測位が出ていなくて位置なしで入った打に、あとから位置・番手を入れる（空いているところだけ・既存の値は1つも上書きしない）。押す前の表示と実際に入れる処理を同じ計算（wimpMatch）に寄せたので、画面に出した件数と実際に入る件数がずれない。点検（ui-checker）から13件を直した：★Critical「戻す→使わない」にした打点が取り込み直しで黙ってショットに入り直し、ホールの打数まで増えていた（戻してある打点は候補の位置だけ直す）／容量の見積りがファイル全体の件数のまま（2回目に「約180KB増えます」と嘘が出る）／「14件入れました」が1件も入っていなくても出る（値が入った件数を数える）／2回目の取り込みで地図の線が終点から始点へ飛ぶ（時刻順に並べ直す）／ホールの対応表と差分カードで数が食い違う／同じ時刻の打が2件あるとき隣の打に位置を入れうる／取り込めない打点に抜け方が書いていない／ほか。保存キーとスキーマは変えていない／v3.36 録音が0件のときに、バックアップの画面に何も出ていなかったのを直した／v3.35 点検⑪（A-5）：ラウンド中に録った**録音（音声メモ）が、バックアップに1件も入っていなかった**のを直した。録音は IndexedDB に入っていて、「📥 バックアップ書き出し」にも「選択をJSONで書き出し」にも含まれていなかったため、端末を替える・サイトデータを消す・アプリを入れ直すと音声だけが戻せなかった。書き出しに含め、復元（別名で追加／上書きのどちらでも）で戻すようにした。★いま端末にある録音は1件も消さず、足すだけ。同じものを二度復元しても増えない（ラウンド:ホール と 録った時刻で照合）。「別名で追加」でラウンドIDが変わったときは、新しいIDに付け替えてから入れる。録音が大きすぎて1つのファイルにできないときは、黙って落とさず断ってから録音を外して書き出し直す。clips の無い古いバックアップは従来どおり読める（足しただけ・保存キーとスキーマは変えていない）／v3.34 点検④⑤⑧：①残り距離（shot.yard）を**常にヤード**で保存するようにした。これまでは設定の単位（y/m）のまま保存していたので、単位を m にしていると 110y の打が「100m」として入り、SG とスタッツが勝手にアプローチへ分類していた（B-3/B-5）。保存用の ydNum と表示用の ydShow を分け、画面に出すところを全部 ydShow に通した。★過去に保存された値は1件も書き換えていない（どれが m で入ったか見分ける手がかりが無いため）。設定が y（既定）のままなら、そもそもこのずれは起きていない ②「この打の飛距離」「地図の実測」「打を消す確認文」の単位が 'y' 固定で、設定が m のとき同じ行に y と m が混ざっていたのを直した ③時計のスイング候補に、カード上のホール番号（holeNo）とナイン名が入るようになった。これまで候補だけ「回った順」に落ちていたので、10番スタートのラウンドでは打点が10番・同じ時刻の候補が1番に入っていた（B-4）。入っていない古い JSON は従来どおり回った順で読む ④時計の記録を取り込むとき、すでに入っているものを足さないようにした（打点・候補は 時計のラウンドID＋時刻、軌跡は時刻で照合）。飛ばした件数は完了の知らせに出る。候補の id を時刻ベースに変え、取り込み直しても「戻す」が効き続けるようにした（C-3①②。差分だけ入れる③は未着手） ⑤時計が「拾った瞬間に測位が何秒前のものだったか」を書くようになったので、古ければ候補の行に「位置は不確か（測位が○前）」と出し、1打として足すときの確認文にも断りを入れる。候補は捨てない（B-1） ⑥点検（ui-checker）から直した：残り距離だけ手で直した打を「別のホールへ移す」と、その値ごと行が消えていた（同名の関数が2つあり、後ろの定義が勝っていた。v3.31 からの不具合）／取り込みの重複判定が、同じ時刻の2打を1件と見て黙って捨てていた（時計の shot.t は押した時刻ではなく測位の時刻のため）／「測位が○分前」が21秒前でも「1分前」と出ていた。保存キーとスキーマは変えていない／v3.33 点検（ui-checker 指摘4）：ラウンド中の画面（スコアカードの最下部・ホール画面の最下部）にも「📖 使い方」を足した。ヘルプの冒頭は「いまラウンド中なら」で始まり、ラウンド中に読む前提で作ってあるのに、入口がホームとアプリ設定にしか無かった。ヘルプはページごと移るので、開いていたラウンドと画面（スコアカード／ホール／地図）を sessionStorage に控えておき、戻ってきたら同じところへ戻す（控えは このタブだけ・6時間で無効・1回だけ有効。ラウンドの記録 golf.v2.* には読み書きとも触らない）／v3.32 点検 D-1〜D-4（Service Worker とキャッシュ）：①ヘルプ（help.html）がアプリのどこからも開けなかったので、ホームのフッタ（版表示の左）とアプリ設定の先頭に「📖 使い方」を足した。アプリ設定から出るときは、保存していない変更があれば確かめる ②help.html を SW のキャッシュ対象（ASSETS）に入れた。入っていないと圏外で /help.html を開いたときアプリ本体が返り、URL はヘルプ・中身はアプリになっていた ③SW の install のフォールバック（cache:'reload' 無しの addAll）をやめた。アイコン1枚が取れなかっただけで v3.28 の「新しい SW に古い index.html が入る」状態を作り直すため。取れなければ install を失敗させる＝前の版のまま残る ④deploy.sh のコメントが「ネットワーク優先で自動最新化」と逆のことを書いていたので直し、index.html の APP_VERSION と sw.js の CACHE が食い違ったら push を止めるチェックを足した。保存キーとスキーマは変えていない／v3.31 ホールの付け替え：ホール画面の「⌚ 時計の打点」の各打に「↔ 別のホールへ移す」を足した。時計のホール送りを忘れて別のホールの打点が混ざったときに、1件ずつ移せる。移動元が空になれば行ごと消し、手で入れた値が残っていれば行を残す。飛距離は両方のホールで計算し直す ／ v3.30点検 A-6②：共有で受け取った記録を「読んだ瞬間」に消すのをやめた。取り込むか、確認画面の「捨てる」を押すまでアプリが預かる。取り込まずに閉じても、アプリ設定の「📨 共有で届いた記録を開く」から開き直せる ／ v3.29更新の確認の UI 点検（ui-checker）から直した：①「更新する」を押しても waiting が消えていると画面が1ドットも変わらなかった（Critical）→押した合図・当たらなかったときの言葉・読み込み直しが来ないときの保険を付けた ②更新バーが「新しい版があります」なのにアプリ設定が「最新です」のまま残る食い違い→バーを出すときに結果欄も揃える＋確認した時刻を出す ③「本体だけ古い」の判定を、画面の APP_VERSION との比較から、端末の中だけで完結する比較（キャッシュの名前 と キャッシュ内 index.html の版）に変えた＋取り直しても消えないときは版番号の付け違いとして別の言葉を出す ④「最新です」と「確認できませんでした」を同じ文に並べない・原因を決めつけない・「Service Worker」の語を利用者向けの文から外した ⑤押している間ボタンを「確認中…」にして無効化・取り直しの残り秒数を出す ⑥取り直したあと読み込み直しても結果が残るようにした ⑦「本体を入れ直す」→「アプリのファイルを取り直す」、手順の見出し→「ホーム画面のアイコンを置き直す」に改名 ⑧「記録は消えません」を手順の最後から見出しの直下へ ⑨手順①にその場で書き出せるボタン ⑩バックアップを押したら書き出した時刻を出す ⑪読み込み直しで消えるアプリ設定の未保存を確認する ⑫例外の英文を小さい添え字へ ⑬ホームのフッタの版表示から1タップで来られるようにした ⑭取り込み中の待ち時間を4秒→8秒／v3.28 更新が降りてこない件を直した。原因は Service Worker の install が ASSETS を HTTP キャッシュから取っていたこと（GitHub Pages は index.html に max-age=600 を付ける）。前の版を取ってから10分以内に次の版を出すと、新しいキャッシュに古い index.html が入り、SW は最新・中身は古い状態で固まる＝更新バーが二度と出ない（2026-12-05 に発生。transferSize=0 を実測）。install を cache:'reload' にして根を断ち、アプリ設定に「🔄 更新を確認する」ボタンを足した（押せば必ず結果が出る：最新です／新しい版があります／本体だけ古い→入れ直す／確認できませんでした）。前面に戻ったときと1時間ごとに自動でも確認する（ラウンド中と取り込み中はしない）。当たるのは従来どおり「更新する」を押したときだけ＝同意制は変えていない。固まった端末を再インストールせずに直す「本体を入れ直す」（SW の REFRESH_ASSETS。触るのは本体のキャッシュだけで、地図タイル・共有の一時置き場・記録には触らない）と、それでも駄目なときのホーム画面の入れ直し手順を足した。保存キーとスキーマは変えていない／v3.24 打点の「出どころ」を記録して見分けられるようにした（shot.src＝watch 時計で押した／gps このアプリの「いまの場所」／無印 手。ショット欄の各打に ⌚📡✋ の印を出す。印が無い古い記録は「手」として読むだけで、記録は書き換えない）。時計の打点は承認をやめ、取り込んだ時点でそのままショットに入れる（空いている位置・番手・残り距離にだけ入り、すでに入れた値は1つも上書きしない。外すときはホール画面の「⌚ 時計の打点」の「戻す」）。時計が書くようになった番手（shot.club）を読んで入れる。時計がカード上のホール番号（holeNo）を書いていれば、それでホールを当てる（無ければ従来どおり回った順）。位置の無い打点（押した時点で測位が出ていなかった＝pending・0,0）を捨てずに、打と番手だけ入れる（v3.23 までは丸ごと落としていた）。スイング検知の候補（時計の autoShots＝ボタンを押していない点）は round.swingShots に分けて持ち、ショットには入れずホール画面から1件ずつ選ぶ。ショット欄に ▲▼ を足して打の順序を入れ替えられるようにした（時計の押し忘れを直す）。時計の打点とショットの対応を添字から shot.wid に変え、並べ替え・差し込み・削除でずれないようにした。スコアカードの ⌚N は廃止（出どころはショット欄だけに出す）。v3.23 の UI 点検から6件を直した（複数ファイルの案内を「一覧で行ごとの『渡す』を1件ずつ」に・その案内を取り込みボタンの直上と完了の知らせにも・共有で受け取った分は「やめる」で破棄されると明記・共有が空のときの案内に②の道・時計→スマホの⓪の段を追加・①の前提「ホーム画面に追加済み／最新版」を明記）、取り込みの確認画面を開いている間は更新バーを出さないようにした。足したのは shot.src・shot.wid・shot.club（既存）・round.swingShots・autoShots の club/holeNo/nine だけで、既存の保存キーとスキーマは変えていない／v3.23 スマホの「共有」から直接取り込めるようにした（相棒アプリの「渡す」→共有先に「100yd Sync」を選ぶと、取り込みの確認画面がそのまま開く）。Android 11 以降は /sdcard/Android/data/ 配下がファイル選択から見えないため、ファイル選択だけでは相棒アプリの置き場所に届かなかった。受け口は Service Worker（POST → Cache → ?shared=1）で、manifest に share_target を足した。あわせて、端末の保存領域がいっぱいでラウンドを保存できないとき黙って失敗していたのを直し（「★これまでの記録は消えていません」と出してバックアップと整理を案内する）、取り込みの前に「約○KB 増えます／いま○KB使用」を見せるようにした。実測：軌跡3,600点＋候補72件のラウンド1件で約200KB・保存2.7ms・地図描画0.6ms＝速さは問題にならず、効くのは容量（約25ラウンドで上限）。保存キーとスキーマは変えていない／v3.22 スマートウォッチ（Wear OS アプリ）が書き出した JSON を取り込む口を付けた（アプリ設定の「⌚ 時計の記録を取り込む」→ファイルを選ぶ→中身を確かめてから取り込む）。入れ先は既定が「新しいラウンドとして追加」で、既存のラウンドに足すのは選んだときだけ・足すのは軌跡と候補だけ（スコア・ショットは触らない）。時計の打点は round.autoShots に「候補」として入り、ホール画面の編集側の「⌚ 時計の候補」で承認して初めてショットに入る（位置が入り、飛距離は既存の recalcCarry で計算し直す＝時計の carry は「前の打点から」で意味が逆のため使わない。グリーンまでの残りは空のときだけ入れる）。同じ時計ラウンドを二度取り込むと止める（新しいラウンドとして追加するときも確かめる）。承認は「戻す」で取り消せる（自分で入れた値だけ消す）。スコアカードのホール欄に未確認の候補の数（⌚N）を出す。足したのは round.autoShots・round.watchImports・shot.pos・shot.carry だけで、既存の保存キーとスキーマは変えていない／v3.21 ショット／パットのタブを「‹前 ホール名 次›」と同じ固定ブロックに入れて画面上部に固定し、押すとショット欄まで飛ぶようにした・閲覧／編集のトグルで選んだモードを覚え、ホールを移っても保つようにした（アプリを開き直すと、入力済みかどうかで決まる既定に戻る）・「意図」の欄を廃止し、安全／普通／勝負／無謀を「その他」のタグに移した・「ホールアウト」の欄を廃止し、チップインは結果欄のライに、OK（寄せワン）はパットの距離0.5で記録することにした（チップインは簡易SGで「そこで終わり＝残り0打」として扱う）・「位置の修正」を「地図の修正」、「1打ごとの詳細」を「詳細タグ」に改名。以前に入れた意図・ホールアウトの記録は消さず、ショット欄の下に読むだけで残す。保存キーとスキーマは変えていない／v3.20 ホール詳細と地図を1つの「ホール画面」に統合し、閲覧画面と編集画面に作り直した（未入力のホールは編集・入力済みのホールは閲覧で開く。ヘッダのトグルで切替）・並びを 距離→地図（畳める・既定開く）→位置の修正（畳める・既定閉じる・ティーとグリーンを横並び）→ショット/パット切替→ショット欄（ホールアウト・意図まで）→メモ（畳める）→1打ごとの詳細（畳める）→ホール移動 にした・「‹前／ホール名／次›」をヘッダの真下に固定してスクロールせずに見えるようにした・グリーンまでの距離を1行に詰めた・v3.18 の埋め込み地図（小さい地図）は廃止し、大きい地図をその場で開くようにした。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.19 スコアカードの「番手」欄を「詳細」に改め、詳細スコア（道中-アプローチ-パット）をそこへ移した・ホール欄に「このホールの地図」ボタンを付け、地図に位置が入ったショット数／全ショット数を出す・ホール詳細の「スコアカードへ」を画面いちばん上へ移し、前／ホール番号／次／距離がスクロールなしで見えるようにした・ホールメモと録音（録音→テキスト／1打分ずつ／メモから解析）を地図画面へ移し、3つを横1列に・ホールアウト（チップイン・寄せワン）を「＋1打追加／△最後を消す」の直下へ・絵文字をそろえた（ショット📍／ティー🍵／グリーン⛳）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.18 ホール詳細のショット入力を1行に（番号→距離→クラブ→結果）・クラブと結果をプルダウン化してクラブ／着弾のボタン列を廃止・着弾ライとペナを「結果」1つへ統合（OB・ペナ→「ペナ+1」「OB・ペナ+2」）・自動○×と✕を from の行へ移して入力行を1行に・ペナの次の打の出発点を「特設ティー等」からライに変え、簡易SGでその値を使うようにした・地図ボタンを常時表示（測位エラー中・グリーン座標未登録でも地図へ行ける）・ホール詳細に小さな地図を埋め込み、地図側の導線を「スコアカードへ」「詳細スコアへ」の2つに・地図のショット点に番手と自動○×を表示・ホール詳細の「ラウンドのメモを見返す」を削除（スコアカードから開ける）。保存キーとスキーマは変えていない（既存データはそのまま読める）／v3.17 簡易SGのティー基準をPar固定から「Par＋ホール距離の補正」へ（100yで約0.25打・標準距離は設定で変更可）・「林・他」の期待打数列を追加（従来はFW扱い）・花道/カラーを距離別に・OB/ペナの行き止まりのPar依存を解消／ショットの〇×の手入力を廃止しSGからの自動判定へ（種類ごとに自分の中央値と比較・しきい値は設定で変更可・判定は shot.autoRes に保存、手入力の shot.res は読むだけで一切書き換えない）・ペナルティは専用の3択へ分離／メモからの解析でクラブ名の口語（ドライバー/パター/7番 等）を設定の番手に寄せる・AIに〇×を出させず罰打の数だけ受け取る・パット結果の二重持ちを解消。保存キーとスキーマは追加のみ（shot.autoRes・設定の teeStd/autoRes）で、既存データはそのまま読める／v3.11 ホール図の向きをティー下・グリーン上にそろえた（回転表示・🧭で北上に戻せる）・ティー座標の登録（地図を押す／いまの場所）・ショット位置を位置情報なしで手置き・ホールのレイアウト確認（ティー→グリーンの中心線と100/150/200yの目盛・ParとヤードをHUDに）・コースマスターからラウンド外でも地図を開ける／v3.10 グリーンまでの距離表示（GPS）・衛星写真の地図（地理院タイル）・軌跡とショット位置の表示と手直し・2グリーン（A/B・右/左）の切替。保存キーとスキーマは追加のみで、既存データはそのまま読める／v3.03メモから打を解析のパットを現行の1stパット形式に（2ndパット以降は記録しない）・同伴者ごとのパット記録・スコアカードを画像で共有・ホールメモを大きく＋メモを見返す画面・同伴者・出来事メモを追加・パットの結果（距離）をプルダウンに／v3.02 パットの近接度・外れの縦にOKを「距離OK・残り0.5歩」として加える／v3.01 クラブ別ミス率のバーを左から〇→-→×→ペナに戻す（数字はミス率のまま）・パットの外れの縦に「距離OK（左右に外れ）」を追加（ショート＋オーバーが常に100%だった不具合）／v3.0 クラブ別ミス率（個別設定の飛距離順）・旧形式パットのSGを1打目の歩数で補完（開発中の v2.36.0 本番＋v2.37.0〜2.37.2 をまとめて 3.0 に）／v2.37.2 クラブ別ミス率を個別設定の飛距離順に／v2.37.1 クラブ別ミス率をクラブ順に／v2.37.0 旧形式パットのSG除外を戻し、旧形式の1打目の距離で期待パットを補完／v2.36.0 クラブ別ナイス率→クラブ別ミス率（×＋ペナ・高い順・件数併記）・旧形式パットだけのホールは簡易SG分解の対象外（注記つき）／v2.35.0 旧アプローチ欄の打をショット欄へまとめる（同意制・移行前は別キーに保存）・AI解析/旧形式読込はショット欄へ・残り未入力の目印／v2.34.0 コースマスターの9hに開始ホールを保持（流し込みで反映・ラウンドで変更可）／v2.33.0 旧データ案内の修正（読み込み済み/読み込まないを除外）・「パット分析」へ改名・スタッツにスコアの推移・入力レベルを2段階（パットのみ/フル）*/
 
 /* ============ 保存（golf.v2 名前空間・旧 golf.* は温存） ============ */
@@ -861,17 +861,165 @@ function watchPos(s){
   if(Math.abs(la)<1e-9 && Math.abs(ln)<1e-9)return null;
   return {lat:la, lng:ln};
 }
+/* ========== ★v3.39 F-10 ホールの推定（2026-12-10 松本さんのご要望） ==========
+   時計の打点と軌跡を時系列に並べ、「どこからどこまでが何番ホールか」を **区間** として切る。
+
+   ★打点を1件ずつ当てない。区間で持つので「10番 → 11番 → 10番」の行ったり来たりが起きない。
+     人が直すときも、境目を1か所動かせばその区間の打点がまとめて移る。
+     区間は round.holeSpans に残す（★足すだけ。既存の保存キーとスキーマは変えていない）。
+
+   ルート＝ティー → グリーンセンターの直線。ティーとグリーンの座標が **両方** 入っているホールだけが候補。
+
+   ★精度（2026-12-10 実測。12/06 アークよかわの時計の生データ58打点・IN41/OUT17）
+       いちばん近いルートに入れるだけ          91.4%（53/58）
+       ＋時系列の単調性（この実装）            93.1%（54/58）
+     OUT/IN の別を教えても教えなくても同じでした（コースの形で決まるため）。
+     外した4件のうち3件は、どのホールのルートからも 120〜179 m 離れた打でした
+     （大きく曲げた打か、測位の誤り）。ルートから GUESS_FAR_M 以上離れた打を
+     「分からない」として人に任せれば、残りは 98.2%（54/55）です。
+     ★IP（攻略の起点）を置いても、この数字は変わりませんでした。アークよかわがほぼ直線のコースのため。
+
+   ★推定した結果で黙って動かさない。区間を見せて、人が確かめてから入れる（CLAUDE.md §12）。 */
+var GUESS_FAR_M=100;       /* これより遠い打点は「分からない」とする（1件ずつ当てるとき） */
+var GUESS_CAP_M=150;       /* 区間を切るときのコストの上限。ホール間の移動中の点に引きずられないように */
+var GUESS_TRACK_SEC=30;    /* 軌跡は何秒ごとに1点使うか */
+
+/* 緯度経度 → メートルの平面座標（コース1つぶんの広さなら、この近似で十分） */
+function gMxy(p, lat0){
+  return { x:(+p.lng)*111320*Math.cos(lat0*Math.PI/180), y:(+p.lat)*111132 }; }
+/* 点 p から線分 a–b までの距離（m） */
+function gSeg(p, a, b, lat0){
+  var P=gMxy(p,lat0), A=gMxy(a,lat0), B=gMxy(b,lat0);
+  var dx=B.x-A.x, dy=B.y-A.y, L2=dx*dx+dy*dy;
+  if(!(L2>0)) return Math.sqrt((P.x-A.x)*(P.x-A.x)+(P.y-A.y)*(P.y-A.y));
+  var t=((P.x-A.x)*dx+(P.y-A.y)*dy)/L2; if(t<0)t=0; if(t>1)t=1;
+  var qx=A.x+t*dx, qy=A.y+t*dy;
+  return Math.sqrt((P.x-qx)*(P.x-qx)+(P.y-qy)*(P.y-qy)); }
+/* このラウンドのホールのうち、ティーとグリーンの座標が両方あるものを、回る順に並べる。
+   ★holeTeePt / holeGreen は S.round を見る（nineOfHalf 経由）ので、呼ぶ側で差し替えてから呼ぶこと */
+function holeRouteList(r){
+  var out=[]; if(!r||!Array.isArray(r.holes))return out;
+  for(var i=0;i<r.holes.length;i++){
+    var h=r.holes[i], t=null, g=null;
+    try{ t=holeTeePt(h); g=holeGreen(h); }catch(e){}
+    if(t&&g&&t.lat!=null&&g.lat!=null)
+      out.push({ hi:i, no:(h.holeNo|0)||(i+1), tee:t, green:g });
+  }
+  return out; }
+/* 推定に使う時系列の点を作る。打点（時計のボタンを押した点）は全部、軌跡は間引いて足す。
+   ★軌跡を入れるのは「打点の無いホールも区間として決まる」ようにするため。
+     全部入れると移動中（カート道・次のティーへの歩き）の点に引きずられるので、
+     GUESS_TRACK_SEC ごとに1点、測位が粗い点（acc>30m）は使わない。 */
+function guessPts(j){
+  var out=[];
+  ((j&&j.shots)||[]).forEach(function(s){
+    var q=watchPos(s); if(q&&s&&s.t!=null) out.push({t:+s.t, lat:q.lat, lng:q.lng, shot:1}); });
+  var last=-1e18;
+  ((j&&j.track)||[]).forEach(function(p){
+    if(!p||p.lat==null||p.t==null)return;
+    if(p.acc!=null && +p.acc>30) return;
+    if((+p.t)-last < GUESS_TRACK_SEC*1000) return;
+    last=+p.t; out.push({t:+p.t, lat:+p.lat, lng:+p.lng, shot:0}); });
+  out.sort(function(a,b){ return a.t-b.t; });
+  return out; }
+/* 時系列の点列 → 区間。ホールは順路どおりにしか進まない（後戻りしない）という決まりで切る。
+   返すのは [{no, hi, t0, t1, n, src}]。t1 は「次の区間が始まる時刻」＝半開区間 [t0, t1)。 */
+function guessSpans(r, pts){
+  if(!r || !pts || pts.length<2) return null;
+  var keep=S.round, rs;
+  S.round=r;
+  try{ rs=holeRouteList(r); } finally{ S.round=keep; }
+  if(!rs || rs.length<2) return null;
+  var lat0=rs[0].tee.lat, n=pts.length, m=rs.length, i, j;
+  /* 各点 × 各ホールの「ルートまでの距離」。上限を切らないと、移動中の点が区間を歪める */
+  var cost=[];
+  for(i=0;i<n;i++){
+    var row=[];
+    for(j=0;j<m;j++){ var d=gSeg(pts[i], rs[j].tee, rs[j].green, lat0); row.push(d>GUESS_CAP_M?GUESS_CAP_M:d); }
+    cost.push(row);
+  }
+  /* 合計を最小にする並びを選ぶ。前の点のホール以降にしか進めない＝後戻りしない */
+  var dp=[cost[0].slice()], bk=[new Array(m)];
+  for(i=1;i<n;i++){
+    var pr=dp[i-1], cu=new Array(m), bb=new Array(m), best=Infinity, arg=0;
+    for(j=0;j<m;j++){
+      if(pr[j]<best){ best=pr[j]; arg=j; }
+      cu[j]=best+cost[i][j]; bb[j]=arg;
+    }
+    dp.push(cu); bk.push(bb);
+  }
+  var last=dp[n-1], bi=0;
+  for(j=1;j<m;j++) if(last[j]<last[bi]) bi=j;
+  var path=new Array(n); path[n-1]=bi;
+  for(i=n-1;i>0;i--) path[i-1]=bk[i][path[i]];
+  /* 同じホールが続くところを1つの区間にまとめる */
+  var sp=[], cur=null, far=0;
+  for(i=0;i<n;i++){
+    var R=rs[path[i]];
+    if(!cur || cur.hi!==R.hi){
+      cur={ no:R.no, hi:R.hi, t0:pts[i].t, t1:null, n:0, shots:0, src:'guess' };
+      sp.push(cur);
+    }
+    cur.n++; if(pts[i].shot) cur.shots++;
+    cur.tEnd=pts[i].t;
+    if(cost[i][path[i]]>=GUESS_CAP_M) far++;
+  }
+  for(i=0;i<sp.length;i++){
+    sp[i].t1=(i+1<sp.length ? sp[i+1].t0 : (sp[i].tEnd+1));
+    delete sp[i].tEnd;
+  }
+  sp.__far=far;   /* ルートから遠い点の数（当てにならない度合いの目安） */
+  /* ★v3.39 点検 C-1（Critical）：座標がそろっているホールだけを候補にしているので、
+     18ホール中9ホールしか座標が無いと、残り9ホールの打点もその9ホールのどれかに入る。
+     呼ぶ側が「何ホール中、何ホールを使ったか」を出せるように返す。 */
+  sp.__used=m;
+  sp.__total=((r.holes||[]).length)||m;
+  sp.__pts=n;
+  return sp; }
+/* 時刻 t が入る区間のホール（holes[] の添字）。区間の外は、いちばん近い端の区間に寄せる */
+function spanHiAt(sp, t){
+  if(!sp || !sp.length || t==null) return null;
+  var tt=+t;
+  if(tt < sp[0].t0) return sp[0].hi;
+  for(var i=0;i<sp.length;i++){
+    if(tt>=sp[i].t0 && (sp[i].t1==null || tt<sp[i].t1)) return sp[i].hi; }
+  return sp[sp.length-1].hi; }
+/* 1件だけ当てる（区間を作るほどの材料が無いとき・検算のとき）。
+   遠すぎる（GUESS_FAR_M 超）なら null ＝「分からない」。黙って決めない */
+function guessHoleOne(r, pos){
+  if(!r || !pos || pos.lat==null) return null;
+  var keep=S.round, rs;
+  S.round=r;
+  try{ rs=holeRouteList(r); } finally{ S.round=keep; }
+  if(!rs || rs.length<2) return null;
+  var lat0=rs[0].tee.lat, best=null, second=null;
+  for(var i=0;i<rs.length;i++){
+    var d=gSeg(pos, rs[i].tee, rs[i].green, lat0);
+    if(!best || d<best.d){ second=best; best={hi:rs[i].hi, no:rs[i].no, d:d}; }
+    else if(!second || d<second.d){ second={hi:rs[i].hi, no:rs[i].no, d:d}; }
+  }
+  if(!best || best.d>GUESS_FAR_M) return null;
+  best.gap=(second? second.d-best.d : null);
+  return best; }
+
 /* 時計の打点を、このラウンドのどのホールに当てるか（holes[] の添字を返す）。
+   ★v3.39 推定を使うときは、まず時刻から区間を引く（spans）。引けなければ従来どおり。
    ★v3.24 時計がカード上のホール番号（holeNo）を書くようになったので、入っていればそれで当てる。
      無ければ従来どおり「回った順」＝時計の hole N → holes[N-1]。
      時計の hole は回り始めてから何ホール目かなので、10番スタートでも 1 から数える。 */
-function watchHi(r, n, s){
+function watchHi(r, n, s, spans){
+  if(spans && s && s.t!=null){
+    var gi=spanHiAt(spans, +s.t);
+    if(gi!=null && r && Array.isArray(r.holes) && gi>=0 && gi<r.holes.length) return gi;
+  }
   var cardNo=(s&&(s.holeNo|0)>0)?(s.holeNo|0):0;
   if(cardNo && r && Array.isArray(r.holes)){
     for(var i=0;i<r.holes.length;i++){ if(r.holes[i] && (r.holes[i].holeNo|0)===cardNo) return i; } }
   return n-1;
 }
 function setWimpDest(v){ if(wimp){ wimp.dest=v; render(); } }
+/* ★v3.39 F-10：ホールの決め方（0＝時計のホール送り／1＝座標と時刻から推定） */
+function setWimpGuess(v){ if(wimp){ wimp.guess=(v?1:0); render(); } }
 function wimpMore(){ if(wimp){ wimp.destLimit=(wimp.destLimit||12)+24; render(); } }
 /* その時計ラウンドを、すでに取り込んであるラウンドを全部から探す（新規追加のときの二重取り込み対策） */
 function watchImportedIn(wRound){ var out=[]; if(!wRound)return out;
@@ -922,7 +1070,12 @@ function wimpMatch(r){
   (r.track     ||[]).forEach(function(p){ if(p&&p.t!=null) bump(haveTr,+p.t, 1); });
   /* ★m.fill / m.fillCand は、既に入っている候補の「実体への参照」を持つ。
      描画（renderWatchImport）からは読むだけにすること。書き換えると、押す前に記録が変わる */
-  var m={ add:[], dup:0, fill:[], fillCand:[], byHole:{}, noPos:0, nClub:0, sw:[], dupSw:0, tr:[], dupTr:0 };
+  /* ★v3.39 点検 C-2：ラウンド設定の「打点の片付け」で消した分。もう一度取り込んでも入れ直さない
+     （消したのは「使わない」と判断した打点なので、黙って戻すとユーザーの判断を取り消すことになる） */
+  var skipKey={}, skipKeySw={};
+  (r.watchSkipped  ||[]).forEach(function(k){ skipKey[k]  =(skipKey[k]  ||0)+1; });
+  (r.watchSkippedSw||[]).forEach(function(k){ skipKeySw[k]=(skipKeySw[k]||0)+1; });
+  var m={ add:[], dup:0, fill:[], fillCand:[], byHole:{}, noPos:0, nClub:0, sw:[], dupSw:0, tr:[], dupTr:0, purged:0, purgedSw:0 };
   w.holes.forEach(function(n){
     w.byHole[n].slice().sort(function(a,b){ return (a.no||0)-(b.no||0); }).forEach(function(s,k){
       /* ★点検#14：時刻の無い打点は照合できないので、毎回「新しい」と見なす（渡すたびに増える）。
@@ -938,6 +1091,8 @@ function wimpMatch(r){
           /* ★点検#1：「戻す→使わない」にした候補は、ショットには入れず候補だけ直す（別に数える） */
           (ex.st==='ok' ? m.fill : m.fillCand).push({ c:ex, s:s }); }
         return; }
+      /* ★点検 C-2：片付けで消した打点は、ここで止める（「新しい」として入れ直さない） */
+      if(key && skipKey[key]>0){ skipKey[key]--; m.purged++; return; }
       m.add.push({ n:n, s:s, k:k });
       m.byHole[n]=(m.byHole[n]||0)+1;
       if(!watchPos(s)) m.noPos++;
@@ -946,6 +1101,9 @@ function wimpMatch(r){
     var p=watchPos(s); if(!p)return;
     var n=(s&&s.hole!=null)?(s.hole|0):0; if(n<1||n>18)return;
     if(s.t!=null && takeOne(haveSw, wid+'@'+(+s.t))){ m.dupSw++; return; }
+    /* ★点検 C-2：片付けで消したスイング候補も入れ直さない */
+    var kSw=(s.t!=null)?(wid+'@'+(+s.t)):null;
+    if(kSw && skipKeySw[kSw]>0){ skipKeySw[kSw]--; m.purgedSw++; return; }
     m.sw.push(s); });
   (Array.isArray(w.j.track)?w.j.track:[]).forEach(function(p){
     if(!p||p.lat==null||p.lng==null)return;
@@ -1033,6 +1191,23 @@ function renderWatchImport(){
     return '<button type="button" class="destbtn'+(on?' on':'')+'" role="radio" aria-checked="'+(on?'true':'false')+'"'
       +(dis?' disabled':'')+' onclick="setWimpDest(&#39;'+v+'&#39;)">'
       +'<span class="dsl">'+(on?'◉ ':'○ ')+lab+'</span>'+(sub?('<span class="dsn">'+sub+'</span>'):'')+'</button>'; };
+  /* ★v3.39 F-10：ホールの決め方（時計の送り／座標と時刻から推定） */
+  var guessBtn=function(v,lab,sub){ var on=((w.guess?1:0)===v);
+    return '<button type="button" class="destbtn'+(on?' on':'')+'" role="radio" aria-checked="'+(on?'true':'false')+'"'
+      +' onclick="setWimpGuess('+v+')">'
+      +'<span class="dsl">'+(on?'◉ ':'○ ')+lab+'</span><span class="dsn">'+sub+'</span></button>'; };
+  /* 推定を選んだときは、取り込む前に「何番ホールの区間に分かれるか」を見せる。
+     ★ここでは何も書き込まない。見せるだけ（CLAUDE.md §12） */
+  var gsp=null, gspErr='';
+  if(w.guess){
+    try{
+      var gr=destRound||mkWatchRound(w);
+      gsp=guessSpans(gr, guessPts(w.j));
+      if(!gsp || gsp.length<2){ gsp=null;
+        gspErr=(destRound?'このラウンドの':'このコースの')+'ホールに、ティーとグリーンの座標が両方そろっていません（2ホール以上必要です）。'
+          +(destRound?'':'時計のコース名「'+esc(String((w.j.course&&w.j.course.name)||'（名前なし）'))+'」がコースマスターに無いのかもしれません。'); }
+    }catch(e){ gsp=null; gspErr='推定の途中でエラーが出ました（'+esc(String(e&&e.message||e))+'）。'; }
+  }
   $('app').innerHTML=
     '<div class="backbar"><button class="backbtn" onclick="closeWatchImport()">‹ アプリ設定</button></div>'
     +'<h2>⌚ 時計の記録を取り込む</h2>'
@@ -1092,7 +1267,54 @@ function renderWatchImport(){
                 :((r.watchImports||[]).length?'時計の記録あり':'')); }).join('')
         +(more?('<button type="button" class="ghostbtn" style="margin-top:4px" onclick="wimpMore()">ほか '+more+'件を表示する</button>'):'')):'')
     +'</div>'
-    +(w.holes.length?('<div class="card" style="margin-bottom:12px"><div class="taglab" style="margin:0 0 6px">ホールの対応（時計の番号＝回った順）</div>'
+    /* ★v3.39 F-10（松本さんのご要望）：ホールの決め方を選べるようにした */
+    +'<div class="card" style="margin-bottom:12px" role="radiogroup" aria-label="ホールの決め方">'
+      +'<div class="taglab" style="margin:0 0 6px">ホールの決め方</div>'
+      +guessBtn(0,'時計のホール送りに従う','いままでどおり')
+      /* ★点検 M-1：推定できないときは、選ばれたまま「使えません」と出す（選び直しは強いない） */
+      +guessBtn(1,'座標と時刻から推定する',(w.guess&&!gsp)?'使えません（時計の送りで入ります）':'時計の送り忘れを拾えます')
+      +(w.guess
+        ? (gsp
+          ? (/* ★v3.39 点検 C-1：座標がそろっていないホールがあると、そのホールの打点も
+                 座標のあるホールのどれかに入ってしまう。黙って進めない */
+             ((gsp.__used<gsp.__total)
+              ? ('<div class="sm" style="color:var(--amber); margin-top:10px; line-height:1.6; font-weight:800">'
+                 +'★'+gsp.__total+'ホールのうち、ティーとグリーンの座標が両方そろっているのは <b>'+gsp.__used+'ホール</b>だけです。'
+                 +'<div class="sm" style="color:var(--amber); font-weight:400; margin-top:2px">'
+                 +'座標の無いホールで打った打点も、この '+gsp.__used+'ホールのどれかに入ります。'
+                 +'先にアプリ設定 →「コースマスター」→ 施設 → 9h → 地図で、座標を登録することをおすすめします。</div></div>')
+              : '')
+            +'<div class="sm" style="margin-top:10px; line-height:1.7">打点と軌跡を時系列に並べて、<b>'+gsp.length+'つの区間</b>に分けました。'
+              +'<div class="sm muted">この区間のとおりに入ります。入れたあとでも、ホール画面の「↔ 別のホールへ移す」で1件ずつ直せます。</div>'
+              /* ★点検 L-2：どのホールのルートからも離れている点の数を出す（外れやすさの目安） */
+              +(gsp.__far?('<div class="sm" style="color:var(--amber); margin-top:2px">'+gsp.__pts+'点のうち <b>'+gsp.__far+'点</b>は、どのホールのルートからも離れています（コース外・測位の誤り）。その付近の打点は確かめてください。</div>'):'')
+              /* ★点検 M-5：18行は 240px に収まらない。ページごとスクロールさせる */
+              +'<div style="margin-top:8px; border:1px solid var(--line); border-radius:8px; padding:8px">'
+              + gsp.map(function(x){
+                  return '<div style="display:flex; gap:8px; padding:2px 0">'
+                    +'<b style="flex:0 0 52px">'+x.no+'番</b>'
+                    +'<span class="muted" style="flex:0 0 96px">'+autoTimeStr(x.t0)+'〜'+autoTimeStr(x.t1)+'</span>'
+                    +'<span>打点 '+(x.shots|0)+'件</span></div>'; }).join('')
+              +'</div>'
+              /* ★点検 M-3：区間の「打点」はファイル全体の件数。差分取り込みのときは数が食い違うので断る */
+              +((mt&&part)?('<div class="sm muted" style="margin-top:6px">※ ここの件数はファイル全体です。実際に新しく入るのは <b>'+mt.add.length+'件</b>です。</div>'):'')
+              +'</div>')
+          : ('<div class="sm" style="color:var(--amber); margin-top:10px; line-height:1.6">推定できません。'+gspErr
+              +'<br>このまま取り込むと、時計のホール送りに従って入ります。'
+              /* ★点検 M-2：直す経路を、押す前のここに出す */
+              +'<div style="margin-top:6px"><button type="button" class="ghostbtn" style="border-color:var(--amber); color:var(--amber)" onclick="closeWatchImport()">アプリ設定へ戻る（コースマスターで座標を登録する）</button></div>'
+              +'<div class="sm muted" style="margin-top:4px">アプリ設定 →「コースマスター」→ 施設 → 9h → 地図 で、ティーとグリーンを登録できます。</div></div>'))
+        : '')
+      +'<div class="sm muted" style="margin-top:10px; line-height:1.6">'
+        +'推定は、<b>ティー → グリーンセンターの直線</b>からの近さと、<b>ホールは後戻りしない</b>という決まりで区間に切ります。'
+        +'<br>2026-12-10 の実測（12/06 アークよかわ・時計の生データ58打点）では、<b>54件（93.1%）</b>が正しいホールに入りました。'
+        /* ★点検 L-6：ここの数字は実測の観察値。コードのしきい値（GUESS_FAR_M / GUESS_CAP_M）とは別物 */
+        +'残り4件は、<b>区間の境目のすぐ前後</b>で、隣のホールに入りました。'
+        +'<br>★<b>記録は消えません。</b>外れていても、ホール画面から1件ずつ移せます。'
+      +'</div>'
+    +'</div>'
+    /* 推定を使うときは、時計の番号との対応表は出さない（1つの時計ホールが複数のホールに分かれるため） */
+    +((w.holes.length && !w.guess)?('<div class="card" style="margin-bottom:12px"><div class="taglab" style="margin:0 0 6px">ホールの対応（時計の番号＝回った順）</div>'
       +'<table style="font-size:13px; line-height:1.5">'+mapRows+'</table>'
       +'<div class="sm muted" style="margin-top:8px; line-height:1.5">時計のホール番号は「回り始めてから何ホール目か」です。スタートが10番でも、時計は 1 から数えます。ここが違っていたら、取り込まずに時計側の番号を直してください。</div></div>'):'')
     /* ★2026-12-09 点検 C-3③：一部だけ取り込み済みのときは、丸ごと拒否せず「新しいのは何件か」を出す。
@@ -1106,6 +1328,8 @@ function renderWatchImport(){
         /* ★2026-12-09 点検#1：戻してある打点は、こちらでショットに入れ直さない */
         +(mt.fillCand.length?('<br>・<b>'+mt.fillCand.length+'件</b>は、<b>戻してある打点</b>なので候補にだけ位置を入れます（ショットには入れません）'):'')
         +(mt.sw.length||mt.dupSw?('<br>・スイング検知の候補 <b>'+mt.sw.length+'件</b>'+(mt.dupSw?('　<span class="muted">（'+mt.dupSw+'件は取り込み済み）</span>'):'')):'')
+        /* ★v3.39 点検 C-2：片付けで消した分は、黙って飛ばさずに件数を出す */
+        +((mt.purged||mt.purgedSw)?('<br>・<b>'+(mt.purged+mt.purgedSw)+'件</b>は、このラウンドで「使わない」にして<b>片付けで消した</b>打点なので入れません（消したことを覚えています）'):'')
         +'<br>・軌跡 <b>'+mt.tr.length+'点</b>'+(mt.dupTr?('　<span class="muted">（'+mt.dupTr+'点は取り込み済み）</span>'):'')
         +'</div></div>')
       :(already.length?('<div class="card" style="border-color:var(--amber); margin-bottom:12px"><div class="sm" style="color:var(--amber); font-weight:800">この時計の記録は、すでに取り込んであります。</div>'
@@ -1140,16 +1364,38 @@ function renderWatchImport(){
   $('topsub').textContent='時計の記録の取り込み'; $('topbtns').innerHTML='';
 }
 /* 時計の記録だけから作る、まっさらなラウンド。コースは未設定（あとでラウンド設定から直せる） */
+/* ★v3.39 F-10：時計が書いてきたコース名で、コースマスターの 9h を当てる。
+   当たれば Par・距離・ティー／グリーンの座標がそのまま使える＝ホールの推定も距離表示も効く。
+   当たらなければ null を返し、従来どおり「コース未設定」で作る（記録は必ず残す）。 */
+function watchCourseHalves(w){
+  try{
+    var key=String((w&&w.j&&w.j.course&&w.j.course.name)||'').trim(); if(!key) return null;
+    var fac=coursesCached().find(function(c){ return (c.name||'').trim()===key; }); if(!fac||!fac.nines) return null;
+    var ord=(((w.j.course&&w.j.course.order)||[])+'').split(',').map(function(x){ return String(x).trim(); }).filter(Boolean);
+    if(ord.length<2) ord=fac.nines.slice(0,2).map(function(n){ return n.name; });
+    var ns=ord.slice(0,2).map(function(nm){
+      return fac.nines.find(function(n){ return (n.name||'').trim()===nm; })||null; });
+    if(ns.length<2 || ns.some(function(n){ return !n; })) return null;
+    return { fac:fac, halves:ns.map(function(n){
+      return { name:n.name, startHole:(n.startHole|0)||1, pars:(n.pars||[]).slice(), yards:(n.yards||[]).slice() }; }) };
+  }catch(e){ return null; }
+}
 function mkWatchRound(w){
   var st=DB.settings();
-  var halves=[0,1].map(function(hi){ return { name:'', startHole:hi?10:1, pars:Array(9).fill(4),
-    yards:Array(9).fill((st.teeDefault&&st.teeDefault[4])||350) }; });
+  /* ★v3.39 コースマスターに当たれば、そのコースで作る（ティー・グリーンの座標が引けるようになる） */
+  var mc=watchCourseHalves(w);
+  var halves=mc ? mc.halves
+    : [0,1].map(function(hi){ return { name:'', startHole:hi?10:1, pars:Array(9).fill(4),
+        yards:Array(9).fill((st.teeDefault&&st.teeDefault[4])||350) }; });
   var holes=[...Array(18)].map(function(_,i){ var hi=i<9?0:1, pos=i%9, HH=halves[hi];
-    return { holeNo:HH.startHole+pos, half:hi, posInHalf:pos, par:HH.pars[pos], yard:HH.yards[pos],
+    return { holeNo:HH.startHole+pos, half:hi, posInHalf:pos, par:(HH.pars[pos]!=null?HH.pars[pos]:4),
+      yard:(HH.yards[pos]!=null?HH.yards[pos]:350),
       scores:{}, puttScore:null, note:'', owner:null }; });
   return { roundId:w.date+'-'+String(Date.now()).slice(-4)+'-'+String(Math.floor(Math.random()*1000)),
     date:w.date, logLevel:st.logLevel,
-    course:{ name:'時計の記録（コース未設定）', facName:'', halves:halves },
+    course:(mc
+      ? { name:mc.fac.name+'（'+halves[0].name+'→'+halves[1].name+'）', facName:mc.fac.name, halves:halves }
+      : { name:'時計の記録（コース未設定）', facName:'', halves:halves }),
     players:playersOf([st.nickname||'自分','','',''],[true,false,false,false],[0,0,0,0]),
     holes:holes, themes:['',''], priorityTags:{pre:[],post:[],misc:[]} };
 }
@@ -1180,7 +1426,13 @@ function doWatchImport(){
     alert(isNew
       ? ('このファイルには、取り込める打点も軌跡もありませんでした。'
         +(w.bad?('\n\n'+w.bad+'件は、ホールの番号が 1〜18 の外なので取り込めません。\n時計側のホール番号を直してから、もう一度渡してください。'):''))
-      : '新しく入るものがありませんでした。\n\nこの記録は、このラウンドにすべて入っています。');
+      /* ★v3.39 点検 C-2：片付けで消した分しか無いときに「すべて入っています」と言うと嘘になる */
+      : ((m.purged+m.purgedSw)
+        ? ('新しく入るものがありませんでした。\n\n'
+          +'うち '+(m.purged+m.purgedSw)+'件は、このラウンドで「使わない」にして片付けで消した打点です。\n'
+          +'消したことを覚えているので、入れ直しません。\n\n'
+          +'入れ直したいときは、「新しいラウンドとして追加」を選んでください。')
+        : '新しく入るものがありませんでした。\n\nこの記録は、このラウンドにすべて入っています。'));
     return; }
   if(!isNew){
     /* ★v3.25 点検#1（Critical）：押す直前のこの confirm が、いちばん読まれる文だった */
@@ -1196,6 +1448,29 @@ function doWatchImport(){
       /* ★2026-12-10 点検#4-H4：間違いに気づくのはここ。新しい一括の戻し口を案内する */
       +'入れ先を間違えたときは、アプリ設定の「↩ 取り込んだ記録を戻す」で、この1回ぶんをまとめて外せます。\n\n'
       +'よろしいですか？')) return;
+  }
+  /* ★v3.39 F-10：ホールの決め方。「座標と時刻から推定する」を選んだときは、ここで区間を切る。
+     ★切るだけで、まだ何も書き込まない。下の watchHi が、打点の時刻からこの区間を引く。
+     推定できなければ（ティー座標が足りない等）黙って従来の決め方に落ちる＝記録は必ずどこかに入る */
+  var spans=null;
+  if(w.guess){
+    spans=guessSpans(r, guessPts(w.j));
+    if(!spans || spans.length<2){
+      if(!confirm('ホールの推定ができませんでした。\n\n'
+        +'コースマスターに、ティーとグリーンの座標が両方そろっているホールが2つ以上必要です。\n'
+        +'（アプリ設定 →「コースマスター」→ 施設 → 9h → 地図で登録できます）\n\n'
+        +'時計のホール送りに従って取り込みますか？')) return;
+      spans=null;
+    }
+    /* ★v3.39 点検 C-1（Critical）：座標がそろっていないホールがあると、そのホールの打点も
+       座標のあるホールのどれかに入る。入れる前に必ず確かめる */
+    if(spans && spans.__used<spans.__total){
+      if(!confirm('★座標がそろっていないホールがあります。\n\n'
+        +'このラウンドの '+spans.__total+'ホールのうち、ティーとグリーンの座標が両方あるのは '+spans.__used+'ホールだけです。\n\n'
+        +'座標の無いホールで打った打点も、この '+spans.__used+'ホールのどれかに入ります。\n\n'
+        +'先にアプリ設定 →「コースマスター」から座標を登録することをおすすめします。\n\n'
+        +'このまま推定で取り込みますか？')) return;
+    }
   }
   var wid0=String(w.j.roundId||'w');
   /* ★2026-12-10 点検#4：この取り込みの通し番号。足したもの（打点・候補・軌跡）すべてに付けておき、
@@ -1216,9 +1491,13 @@ function doWatchImport(){
   /* 入れるのは、wimpMatch が「新しい」と判定した分だけ（取り込み済みと同じものは m.add に入っていない） */
   m.add.forEach(function(x){
       var n=x.n, s=x.s, k=x.k, p=watchPos(s);
+      var _hiG=watchHi(r, n, s, spans), _hiW=watchHi(r, n, s, null);
       var c={ id:mkId(s.t!=null?(wid0+'-t'+(+s.t)):(wid0+'-'+n+'-'+(s.no!=null?s.no:(k+1))+'-'+add)),
         src:'watch', wRound:w.j.roundId||null, wi:imp,
-        hole:n, hi:watchHi(r, n, s), no:(s.no!=null?(s.no|0):(k+1)),
+        /* ★v3.39 点検 H-3：推定で入れたことと、時計の見立てと食い違ったことを残す。
+           食い違った打点だけ、ホール画面で印を出す（実測で 6.9% が隣のホールに入るため） */
+        hole:n, hi:_hiG, by:(spans?'guess':''), wHi:((spans&&_hiG!==_hiW)?_hiW:null),
+        no:(s.no!=null?(s.no|0):(k+1)),
         /* ★v3.24 位置が無い打点も入れる。pos は「あれば」持つ */
         pos:(p?{ lat:p.lat, lng:p.lng }:null),
         t:(s.t!=null?+s.t:null), acc:(s.acc!=null?+s.acc:null),
@@ -1261,7 +1540,7 @@ function doWatchImport(){
        従来どおり「回った順」（n-1）で読む。打点と同じ当て方になる（10番スタートのずれが消える）。
        参考用に holeNo / nine も残す（打点＝autoShots と同じ持ち方） */
     r.swingShots.push({ id:mkId(s.t!=null?(wid0+'-sw-t'+(+s.t)):(wid0+'-sw-'+sw)), src:'swing', wRound:w.j.roundId||null, wi:imp,
-      hole:n, hi:watchHi(r, n, s), pos:{lat:p.lat, lng:p.lng},
+      hole:n, hi:watchHi(r, n, s, spans), pos:{lat:p.lat, lng:p.lng},
       holeNo:((s.holeNo|0)>0?(s.holeNo|0):null), nine:(s.nine?String(s.nine):''),
       t:(s.t!=null?+s.t:null), acc:(s.acc!=null?+s.acc:null),
       /* ★2026-12-09 点検 B-1：拾った瞬間に測位が何ミリ秒前のものだったか。
@@ -1285,7 +1564,22 @@ function doWatchImport(){
   if(!Array.isArray(r.watchImports)) r.watchImports=[];
   /* n＝この取り込みの通し番号（点検#4 の「丸ごと戻す」で、足したものを探す鍵） */
   r.watchImports.push({ n:imp, wRound:w.j.roundId||null, at:new Date().toISOString(), shots:add, track:tr, file:w.file||'',
-    fill:(filled+fillCand), sw:sw, dest:(isNew?'new':'add') });
+    fill:(filled+fillCand), sw:sw, dest:(isNew?'new':'add'), guess:(spans?1:0) });
+  /* ★v3.39 F-10：切った区間を残す。あとから「どこからどこまでが何番ホールか」を見て直せるようにするため。
+     ★足すだけ（round.holeSpans）。既存の保存キーとスキーマは変えていない。
+     2回目の取り込み（別の9h を足すなど）では、時刻が重なる古い区間だけ新しいものに差し替える。
+     重ならない区間（先に取り込んだ前半など）はそのまま残す＝勝手に捨てない（CLAUDE.md §12）。 */
+  if(spans && spans.length){
+    var sNew0=spans[0].t0, sNew1=spans[spans.length-1].t1;
+    var old=(Array.isArray(r.holeSpans)?r.holeSpans:[]).filter(function(x){
+      if(!x || x.t0==null) return false;
+      var a=+x.t0, b=(x.t1==null?a+1:+x.t1);
+      return !(a < sNew1 && b > sNew0);   /* 新しい区間と時刻が重なるものだけ外す */
+    });
+    r.holeSpans=old.concat(spans.map(function(x){
+      return { no:x.no, hi:x.hi, t0:x.t0, t1:x.t1, n:x.n, shots:x.shots, src:x.src, wi:imp };
+    })).sort(function(a,b){ return (+a.t0)-(+b.t0); });
+  }
   DB.saveRound(r);
   /* ★v3.30 点検 A-6②：預かっていた共有分を消すのは、保存が済んだこの時点 */
   if(w.shared) dropShared();
@@ -1293,9 +1587,21 @@ function doWatchImport(){
   /* ★v3.22 点検C1：どのホールに入ったかを出す。スコアカードのホール欄にも ⌚ の件数が出る */
   /* ★2026-12-09 点検 N-10：ここは「届いた件数」ではなく**実際に足した件数**を出す。
      C-3③で差分だけ入れるようになったので、届いた件数のままだと常に嘘になる */
-  var brk=w.holes.filter(function(n){ return m.byHole[n]; }).map(function(n){
-    var hh=r.holes[watchHi(r, n, (w.byHole[n]||[])[0]||{})];
-    return '　・'+(hh?hh.holeNo:n)+'番に '+m.byHole[n]+'件'; }).join('\n');
+  /* ★v3.39 F-10：推定を使ったときは、時計のホール単位では数えられない
+     （1つの時計ホールの打点が、カードの複数のホールに分かれて入るため）。
+     実際に入れた候補の入れ先で数える */
+  var brk;
+  if(spans){
+    var cntHi={};
+    added.forEach(function(c){ if(c && c.hi!=null) cntHi[c.hi]=(cntHi[c.hi]|0)+1; });
+    brk=Object.keys(cntHi).sort(function(a,b){ return (a|0)-(b|0); }).map(function(hi){
+      var hh=r.holes[hi|0];
+      return '　・'+(hh?hh.holeNo:((hi|0)+1))+'番に '+cntHi[hi]+'件'; }).join('\n');
+  }else{
+    brk=w.holes.filter(function(n){ return m.byHole[n]; }).map(function(n){
+      var hh=r.holes[watchHi(r, n, (w.byHole[n]||[])[0]||{})];
+      return '　・'+(hh?hh.holeNo:n)+'番に '+m.byHole[n]+'件'; }).join('\n');
+  }
   alert('取り込みました。\n\n・打点 '+add+'件を、そのままショットに入れました'
     /* ★2026-12-09 点検#3：ここは「入れた件数」ではなく「実際に値が入った件数」を出す。
        入れ先のショットに既に位置・番手が入っていると、applyAuto は何も書かない。
@@ -1416,7 +1722,9 @@ function watchUndoList(){
         fill=wuFills(r, n).length; }
       out.push({ rid:x.id, date:String(r.date||''), course:String((r.course&&r.course.name)||'コース未設定'),
         n:n, at:String(im.at||''), file:String(im.file||''), dest:String(im.dest||''),
-        shots:(im.shots|0), track:(im.track|0), cs:cs, ok:ok, sws:sws, swOk:swOk, trs:trs, fill:fill }); }); });
+        shots:(im.shots|0), track:(im.track|0), cs:cs, ok:ok, sws:sws, swOk:swOk, trs:trs, fill:fill,
+        /* ★v3.39 点検 H-5：どの決め方で入れた回かを出す（推定が外れたときは、この回を戻して入れ直すのが早い） */
+        guess:(im.guess?1:0) }); }); });
   }catch(e){}
   out.sort(function(a,b){ return a.at<b.at?1:(a.at>b.at?-1:0); });
   return out; }
@@ -1449,6 +1757,9 @@ function renderWatchUndo(){
       +'<div class="sm" style="margin-top:4px">入れ先　<b>'+esc(x.date)+'　'+esc(x.course)+'</b>'
         +(x.dest==='new'?'<span class="muted">（この取り込みで作ったラウンドです）</span>':'')+'</div>'
       +(x.file?('<div class="sm muted" style="word-break:break-all">'+esc(x.file)+'</div>'):'')
+      /* ★v3.39 点検 H-5：ホールの決め方。推定が外れていたら、この回を戻して時計の送りで入れ直せる */
+      +'<div class="sm" style="margin-top:4px">ホールの決め方　<b>'+(x.guess?'座標と時刻から推定':'時計のホール送り')+'</b>'
+        +(x.guess?'<span class="muted">（外れていたら、戻して「時計のホール送り」で入れ直せます）</span>':'')+'</div>'
       +'<div class="sm" style="margin-top:6px">'
         +(old?('このとき足したもの　打点 '+x.shots+'件／軌跡 '+x.track+'点')
              :('いま残っているもの　打点 '+x.cs+'件'
@@ -1748,7 +2059,10 @@ function autoTimeStr(t){ try{ if(!t)return ''; var d=new Date(+t); if(isNaN(d))r
 /* ホール画面の「⌚ 時計の候補」の中身。編集側だけで出す（閲覧側は1行の案内だけ） */
 function holeAutoBody(h, hi){
   var l=autoOfHole(hi), g=holeGreen(h), u=distUnit();
-  var rows=l.map(function(c){
+  /* ★v3.39（2026-12-10 松本さんのご要望）：「使わない」にした打点は、見た目から消すだけで
+     **データとしては必ず残す**。ほかのホールにとっては要る打点かもしれないため。
+     ★ここから消す道は作らない。消すのはラウンド設定の「使っていない打点を片付ける」だけ（CLAUDE.md §12） */
+  var rowOf=function(c){
     /* ★v3.22 点検L3：残り距離は設定の単位（y/m）なのに、こちらは 'y' 固定だった。同じ行に y と m が混ざる */
     var carry=(c.carry!=null)?(Math.round(u==='m'?(c.carry/M2Y):c.carry)+u):'—';
     var rem=autoRemain(h,c), tm=autoTimeStr(c.t);
@@ -1782,7 +2096,15 @@ function holeAutoBody(h, hi){
     }
     if(tm) p.push(tm);
     if(c.acc!=null) p.push('±'+Math.round(c.acc)+'m');
-    var info='<div class="sm muted" style="margin-top:3px; line-height:1.5">'+p.join('　／　')+'</div>';
+    var info='<div class="sm muted" style="margin-top:3px; line-height:1.5">'+p.join('　／　')+'</div>'
+      /* ★v3.39 点検 H-3：推定で入れた打点のうち、時計の見立てと食い違ったものに印を出す。
+         実測で 6.9%（58件中4件）が隣のホールに入るので、ここで気づけるようにする。
+         ★食い違った分だけ出す（全部に出すと、どれを見ればよいか分からなくなる） */
+      +((c.by==='guess' && c.wHi!=null)
+        ? ('<div class="sm" style="color:var(--amber); margin-top:2px; line-height:1.5">⤷ <b>推定でこのホールに入れました</b>（時計は'
+           +((S.round&&S.round.holes&&S.round.holes[c.wHi])?(S.round.holes[c.wHi].holeNo+'番'):'別のホール')
+           +'として届いています）。違っていたら、下の「↔ 別のホールへ移す」で移してください。</div>')
+        : '');
     var head='<b style="white-space:nowrap">'+(c.no|0)+'打目</b>';
     /* ★v3.22 点検M1：「戻す」だけ 36px で、同じ節の他のボタン（44px）より小さかった */
     var backBtn=function(fn,lab){ return '<button type="button" class="pr1" style="min-height:44px; padding:8px 14px; font-size:13px; margin-left:auto; flex:0 0 auto; white-space:nowrap" onclick="'+fn+'(&#39;'+esc(c.id)+'&#39;)">'+lab+'</button>'; };
@@ -1812,7 +2134,11 @@ function holeAutoBody(h, hi){
       +'<div class="fix2" style="margin-top:7px">'
         +'<button type="button" class="ghostbtn" style="border-color:var(--accent); color:var(--accent)" onclick="approveAuto(&#39;'+esc(c.id)+'&#39;)">'+(c.no|0)+'打目に入れる</button>'
         +'<button type="button" class="ghostbtn" onclick="dismissAuto(&#39;'+esc(c.id)+'&#39;)">使わない</button></div>'
-      +moveBtn+movePanel()+'</div>'; }).join('');
+      +moveBtn+movePanel()+'</div>'; };
+  /* 「使わない」にした打点は畳んでおく（一覧に薄く並び続けると、ほかの打が見づらいため） */
+  var lNo=l.filter(function(c){ return c && c.st==='no'; });
+  var rows=l.filter(function(c){ return !(c && c.st==='no'); }).map(rowOf).join('');
+  var rowsNo=lNo.map(rowOf).join('');
   var newN=l.filter(function(c){ return c.st==='new'; }).length;
   /* ★v3.22 点検M5：「グリーン座標が未登録」を候補1件ごとに繰り返していた。節の先頭に1回だけ出し、登録する道も付ける */
   /* ★v3.25 点検#3：案内どおりグリーンを登録すると、その案内文がまるごと消えていた（g が真になると出さないため）。
@@ -1833,8 +2159,87 @@ function holeAutoBody(h, hi){
     +gWarn
     +(newN>1?('<button type="button" class="ghostbtn" style="margin:0 0 9px; border-color:var(--accent); color:var(--accent)" onclick="approveAutoHole('+hi+')">入っていない'+newN+'件をまとめて入れる</button>'):'')
     +rows
+    /* ★v3.39：「使わない」にした打点。畳んであるだけで、消えていません */
+    +(lNo.length?('<div style="margin-top:8px; border-top:1px dashed var(--line); padding-top:8px">'
+      +'<button type="button" class="ghostbtn" style="width:100%; text-align:left" onclick="toggleNoAuto()">'
+        +(S.showNoAuto?'▼':'▶')+' 使わないにした打点 '+lNo.length+'件</button>'
+      +'<div class="sm muted" style="margin-top:4px; line-height:1.5">★<b>消していません。</b>記録として残してあります（ほかのホールの打点かもしれないため）。'
+        +(S.showNoAuto?'「使う」で戻せます。':'開くと中身が見られます。')
+        /* ★点検 H-2：項目名と経路を実物に合わせる */
+        +'<br>本当に消すときは、スコアカードの「⚙ 設定」→ いちばん下の<b>「打点の片付け」</b>からまとめて消せます。</div>'
+      +(S.showNoAuto?('<div style="margin-top:6px">'+rowsNo+'</div>'):'')
+      +'</div>'):'')
     +holeSwingBody(h, hi);
 }
+/* ★v3.39：「使わない」にした打点の開け閉め（画面の状態だけ。記録は触りません） */
+function toggleNoAuto(){ S.showNoAuto=!S.showNoAuto; render(); }
+/* ★v3.39（2026-12-10 松本さんのご要望）：「使わない」にした打点を**消せるのはここだけ**。
+   ホールの画面からは消せない（そのホールでは要らなくても、ほかのホールの打点かもしれないため）。
+   記録が増えて重いと感じたときに、ラウンド設定からまとめて片付ける。 */
+/* ★v3.39 点検 H-4：切った区間を、取り込んだあとに見る場所。
+   保存していたのに読む画面が無く、「どこで切れたか」を取り込み画面を閉じると確かめられなかった。 */
+function holeSpansCard(){
+  var r=S.round; if(!r||!Array.isArray(r.holeSpans)||!r.holeSpans.length) return '';
+  return '<h2>ホールの区間</h2><div class="card">'
+    +'<div class="sm muted" style="line-height:1.6">時計の記録を「<b style="color:var(--text)">座標と時刻から推定する</b>」で取り込んだときに切った区間です。'
+      +'打点がどのホールに入ったかの根拠になります。<br>★境目のすぐ前後の打点は、隣のホールに入っていることがあります（実測で 6.9%）。'
+      +'違っていたら、そのホールの ⌚ の節から「↔ 別のホールへ移す」で移してください。</div>'
+    +'<div style="margin-top:8px; border:1px solid var(--line); border-radius:8px; padding:8px">'
+    + r.holeSpans.map(function(x){
+        return '<div style="display:flex; gap:8px; padding:2px 0; font-size:13px">'
+          +'<b style="flex:0 0 46px">'+x.no+'番</b>'
+          +'<span class="muted" style="flex:0 0 94px">'+autoTimeStr(x.t0)+'〜'+autoTimeStr(x.t1)+'</span>'
+          +'<span>打点 '+(x.shots|0)+'件</span></div>'; }).join('')
+    +'</div></div>'; }
+function purgeAutoCard(){
+  var r=S.round; if(!r) return '';
+  var n=(r.autoShots||[]).filter(function(c){ return c&&c.st==='no'; }).length;
+  var ns=(r.swingShots||[]).filter(function(c){ return c&&c.st==='no'; }).length;
+  /* ★点検 M-6：0件のときは、押せるボタンの無いカードを常設しない */
+  if(!(n+ns)) return '';
+  return '<h2>打点の片付け</h2><div class="card">'
+    +'<div class="sm" style="line-height:1.6">「使わない」にした打点が <b>'+n+'件</b>'
+      +(ns?('、スイング検知の候補が <b>'+ns+'件</b>'):'')+'あります。</div>'
+    +'<div class="sm muted" style="margin-top:6px; line-height:1.6">ホールの画面で「使わない」にした打点は、'
+      +'<b style="color:var(--text)">消さずに残して</b>あります（そのホールでは要らなくても、ほかのホールの打点かもしれないため）。'
+      +'画面には出さずに畳んであるだけです。</div>'
+    /* ★点検 H-1：ここが削除の直前にある唯一のバックアップ案内。ボタン名を実物と合わせ、押す口も置く */
+    +'<button type="button" class="ghostbtn" style="margin-top:8px" onclick="exportData()">📥 バックアップ書き出し（JSON・復元可）</button>'
+    /* ★点検 M-4：畳んだのは打点だけ。消す件数も打点とスイング候補で分けて書く */
+    +'<button type="button" class="ghostbtn" style="margin-top:8px; border-color:var(--bad); color:var(--bad)" onclick="purgeUnusedAuto()">'
+      +'打点 '+n+'件'+(ns?('・スイング候補 '+ns+'件'):'')+'を消す</button>'
+    +'<div class="sm muted" style="margin-top:4px; line-height:1.5">★<b style="color:var(--bad)">元に戻せません。</b>上の「📥 バックアップ書き出し」で控えを取ってからにしてください。'
+      +'<br>ショットに入っている打点・まだ選んでいない候補・軌跡は消しません。'
+      /* ★点検 L-4：この画面の他の設定は「保存」を押すまで確定しないが、ここだけ押した時点で確定する */
+      +'<br>★このボタンだけは、<b style="color:var(--text)">押した時点で消えます</b>（「保存」を押さなくても、「ホームへ」で引き返しても戻りません）。'
+      /* ★点検 C-2：消したあとの挙動を、消す前に書いておく */
+      +'<br>消した打点は、同じ時計の記録をもう一度取り込んでも<b style="color:var(--text)">戻りません</b>（消したことを覚えています）。</div>'
+    +'</div>'; }
+function purgeUnusedAuto(){
+  var r=S.round; if(!r)return;
+  var n=(r.autoShots||[]).filter(function(c){ return c&&c.st==='no'; }).length;
+  var ns=(r.swingShots||[]).filter(function(c){ return c&&c.st==='no'; }).length;
+  if(!(n+ns)){ alert('「使わない」にした打点はありません。'); return; }
+  /* ★消すのは2回確かめてから（CLAUDE.md §12）。1回目で中身、2回目で取り返しがつかないことを出す */
+  if(!confirm('「使わない」にした打点を消します。\n\n'
+    +'・打点 '+n+'件\n'+(ns?('・スイング検知の候補 '+ns+'件\n'):'')
+    +'\n消さないもの：\n'
+    +'・ショットに入っている打点\n・まだ選んでいない候補\n・軌跡\n\n続けますか？')) return;
+  /* ★点検 L-5：2つ目は問いにしない（「はい」が「消す」になるのは、問いと結果がずれている） */
+  if(!confirm('★元に戻せません。\n\n'+(n+ns)+'件を消します。\n\n'
+    +'［OK］消す\n［キャンセル］やめる（先に「📥 バックアップ書き出し」を取る）')) return;
+  /* ★点検 C-2（Critical）：消しただけでは、同じ時計の記録をもう一度取り込んだときに
+     「新しい打点」として戻ってきて、今度はショットに入る＝打数が増える。
+     突き合わせの鍵（時計のラウンドID＠時刻）を残して、取り込み時に除く。
+     ★鍵だけ（1件あたり数十バイト）で、打点そのものは消えます。 */
+  if(!Array.isArray(r.watchSkipped)) r.watchSkipped=[];
+  if(!Array.isArray(r.watchSkippedSw)) r.watchSkippedSw=[];
+  (r.autoShots ||[]).forEach(function(c){ if(c&&c.st==='no'&&c.t!=null) r.watchSkipped.push((c.wRound||'')+'@'+(+c.t)); });
+  (r.swingShots||[]).forEach(function(c){ if(c&&c.st==='no'&&c.t!=null) r.watchSkippedSw.push((c.wRound||'')+'@'+(+c.t)); });
+  r.autoShots=(r.autoShots||[]).filter(function(c){ return !(c&&c.st==='no'); });
+  r.swingShots=(r.swingShots||[]).filter(function(c){ return !(c&&c.st==='no'); });
+  DB.saveRound(r); render();
+  alert((n+ns)+'件を消しました。\n\n同じ時計の記録をもう一度取り込んでも、この'+(n+ns)+'件は入りません（消したことを覚えています）。'); }
 /* ★v3.24（2026-12-05 松本さん）：スイング検知で拾った点は、ボタンを押していない＝素振りかもしれないので
    ショットには入れない。ここから1件ずつ選んで入れる。入れると、そのホールの最後に1打足される。
    並び順は、ショット欄の ▲▼ で直す。 */
@@ -1859,7 +2264,8 @@ function swingPrevDist(h,c){ try{
 function holeSwingBody(h, hi){
   var l=swingOfHole(hi); if(!l.length)return '';
   var u=distUnit();
-  var rows=l.map(function(c){
+  /* ★v3.39 点検 M-4：打点と同じく、「使わない」にした候補は畳む（消していない） */
+  var rowOfSw=function(c){
     var tm=autoTimeStr(c.t), p=[];
     var pd=swingPrevDist(h,c);
     /* ★2026-12-09 点検 B-1：時計の GPS は常時は回っていないので、スイングを拾った瞬間に
@@ -1890,11 +2296,23 @@ function holeSwingBody(h, hi){
     return '<div class="vrow" style="display:block"><div><b>候補</b></div>'+info
       +'<div class="fix2" style="margin-top:7px">'
         +'<button type="button" class="ghostbtn" style="border-color:var(--accent); color:var(--accent)" onclick="applySwing(&#39;'+esc(c.id)+'&#39;)">1打として足す</button>'
-        +'<button type="button" class="ghostbtn" onclick="dismissSwing(&#39;'+esc(c.id)+'&#39;)">使わない</button></div></div>'; }).join('');
+        +'<button type="button" class="ghostbtn" onclick="dismissSwing(&#39;'+esc(c.id)+'&#39;)">使わない</button></div></div>'; };
+  var lNoSw=l.filter(function(c){ return c && c.st==='no'; });
+  var rows=l.filter(function(c){ return !(c && c.st==='no'); }).map(rowOfSw).join('');
+  var rowsNoSw=lNoSw.map(rowOfSw).join('');
   return '<div style="border-top:1px solid var(--line); margin-top:10px; padding-top:9px">'
     +'<div class="sm muted" style="margin:0 0 6px; line-height:1.5"><b>スイング検知で拾った点</b>です。<b>時計のボタンは押されていません</b>（素振りかもしれません）。'
-    +'ショットには入れていないので、打ったものだけ「1打として足す」を押してください。足した打は、ショット欄の ▲▼ で正しい順に動かせます。</div>'+rows+'</div>';
+    +'ショットには入れていないので、打ったものだけ「1打として足す」を押してください。足した打は、ショット欄の ▲▼ で正しい順に動かせます。</div>'+rows
+    +(lNoSw.length?('<div style="margin-top:8px; border-top:1px dashed var(--line); padding-top:8px">'
+      +'<button type="button" class="ghostbtn" style="width:100%; text-align:left" onclick="toggleNoSwing()">'
+        +(S.showNoSwing?'▼':'▶')+' 使わないにしたスイング候補 '+lNoSw.length+'件</button>'
+      +'<div class="sm muted" style="margin-top:4px; line-height:1.5">★<b>消していません。</b>記録として残してあります。'
+        +(S.showNoSwing?'「使う」で戻せます。':'開くと中身が見られます。')+'</div>'
+      +(S.showNoSwing?('<div style="margin-top:6px">'+rowsNoSw+'</div>'):'')+'</div>'):'')
+    +'</div>';
 }
+/* ★v3.39：使わないにしたスイング候補の開け閉め（画面の状態だけ） */
+function toggleNoSwing(){ S.showNoSwing=!S.showNoSwing; render(); }
 function swingById(id){ var r=S.round; if(!r)return null;
   return (r.swingShots||[]).filter(function(x){ return x.id===id; })[0]||null; }
 function applySwing(id){ var c=swingById(id); if(!c||c.st!=='new')return;
@@ -3119,7 +3537,9 @@ function renderSetup(){
     <div class="sm muted" style="margin-top:2px; line-height:1.5">マイパーを決めると、<b style="color:var(--text)">「🖼 画像で共有」のスコアカードだけ</b>、その人の○□がマイパー基準になります（ボギーなら、ボギーでマークなし・パーで○）。合計の ± はこれまでどおりコースの Par に対する差です。</div>
       <div class="sm muted">「パット記録」に✓を付けた同伴者は、スコアカードでパット数を、ホール詳細のパットで1stパットを記録できます（自分は常に記録）。</div></div>
     <h2>記録レベル</h2><div class="card"><div class="seg">${LV.map(([v,l])=>`<div class="segopt ${lvNorm(setup.logLevel)===v?'on':''}" onclick="setup.logLevel=${v};render()">${l}</div>`).join('')}</div></div>
-    ${lvNorm(setup.logLevel)===3?priCard():''}`;
+    ${lvNorm(setup.logLevel)===3?priCard():''}
+    ${editing?holeSpansCard():''}
+    ${editing?purgeAutoCard():''}`;
   $('topsub').textContent=editing?'ラウンド設定':'新規ラウンド';
   $('topbtns').innerHTML=`${editing?`<button class="iconbtn" onclick="goHome()">ホームへ</button> `:''}<button class="iconbtn primary" onclick="commitSetup()">${editing?'保存':'開始'}</button>`;
 }
@@ -4572,7 +4992,13 @@ function renderDetail(){
   const autoSec=(!autoL.length && !swingL.length) ? ''
     : (ro
       /* ★v3.22 点検M6：すべて確認済みのホールではボタンが出ず、「使わない」にした候補を見直す道が閲覧側から断たれていた */
-      ? ('<div class="hsec"><div class="vrow" style="margin-top:0"><span>⌚ 時計の打点が'+autoL.length+'件'+(autoN?('（うち'+autoN+'件は入っていません）'):'（すべて入っています）')+'あります</span>'
+      /* ★v3.39 点検 M-7：autoN は st==='new' しか数えない。「使わない」にした打点があるのに
+         「すべて入っています」と出ると、編集側で畳んだぶん、閲覧側から存在が読めなくなる */
+      ? ('<div class="hsec"><div class="vrow" style="margin-top:0"><span>⌚ 時計の打点が'+autoL.length+'件'
+         +(autoN?('（うち'+autoN+'件は入っていません）')
+            :(autoL.filter(function(c){ return c&&c.st==='no'; }).length
+              ? ('（うち'+autoL.filter(function(c){ return c&&c.st==='no'; }).length+'件は使わないにしてあります）')
+              : '（すべて入っています）'))+'あります</span>'
          +'<button type="button" class="pr1" style="min-height:44px; padding:8px 12px; font-size:13px; margin-left:auto" onclick="setHoleMode(&#39;edit&#39;)">'+(autoN?'編集にして確認':'編集で見る')+'</button></div></div>')
       /* ★v3.22 点検L1：「1件 未確認」だと全体が何件あるか分からなかった */
       : holeSecHtml(holeAutoOpen, 'toggleHoleAuto()', '⌚ 時計の打点',
