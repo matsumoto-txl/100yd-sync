@@ -500,9 +500,21 @@ footer{ margin-top:40px; padding-top:14px; border-top:1px solid var(--border); c
 <tr><th>デフォルト記録レベル</th><td>新しいラウンドの既定。</td></tr>
 <tr><th>バックアップ・復元</th><td>記録の書き出しと復元（→ <a href="#backup">3-12</a>）。</td></tr>
 <tr><th>⌚ 時計の記録を取り込む</th><td>→ <a href="#import">3-7</a>。</td></tr>
-<tr><th>Gemini（AI連携）</th><td>文字起こし・AI解析に使うキー。<b>この端末にだけ保存</b>され、バックアップにも入りません。</td></tr>
+<tr><th>Gemini（AI連携）</th><td>文字起こし・AI解析に使うキー。<b>この端末にだけ保存</b>され、バックアップにも入りません。取り方は下の「キーの取り方」。</td></tr>
 <tr><th>バージョン情報</th><td>版番号と更新の確認（→ <a href="#update">3-13</a>）。</td></tr>
 </table></div></details>
+
+<div class="note"><span class="h">Gemini のキーの取り方（初めての方へ）</span>
+文字起こしと AI 解析には、Google の Gemini のキーが要ります。<b>キーが無くても、ほかの機能は全部使えます。</b>
+<ol>
+<li>Google のアカウントで <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio（aistudio.google.com/apikey）</a> を開きます。</li>
+<li>「Create API key」（APIキーを作成）を押します。Google Cloud のプロジェクトを聞かれたら、あるものを選ぶか、新しく作ります。</li>
+<li>出てきた文字列（<code>AIza</code> で始まります）をコピーし、<b>このアプリに戻って</b>、アプリ設定の「Gemini（AI連携）」の欄に貼り付けます。</li>
+<li>「接続テスト」を押して、「接続OK」と出れば終わりです。</li>
+</ol>
+キーは<b>この端末にだけ</b>保存され、バックアップにも入りません（Google の Gemini を呼ぶときには使います）。<br>
+<b>文字起こしは録音した音声を、AI 解析は記録の中身を、Google に送ります。</b>同行者の声が入っている録音も、そのまま送られます。送りたくないものは、送る前に消してください。<br>
+料金・無料枠・使えるかどうかは、<b>Google AI Studio の画面と規約で確かめてください</b>（2026-12 の時点では、個人で使う範囲の無料枠があります）。</div>
 
 <h3 id="backup"><span class="num">3-12</span> 書き出しとバックアップ</h3>
 <div class="tw"><table>
